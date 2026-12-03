@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sansai Maintenance System</title>
+<meta name="theme-color" content="#14246b">
+<link rel="icon" href="logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14246b;--tx:#1d2540;--mut:#5d6788;--bg:#f3f5fb;--sf:#fff;--ln:#e1e5f0;--pri:#4338ca;--pri-h:#3730a3;--teal:#0d9488;--pink:#d9345f;
+--s-new:#d9345f;--s-accepted:#2563eb;--s-in_progress:#7c3aed;--s-waiting_parts:#b45309;--s-outsourced:#475569;--s-ready_return:#0d9488;--s-closed:#15803d;--s-unrepairable:#9f1239;
+--r:10px;--f:'IBM Plex Sans Thai',system-ui,sans-serif}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:400 15px/1.5 var(--f);color:var(--tx);background:var(--bg);-webkit-font-smoothing:antialiased}
+::selection{background:#c7d2fe}
+:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--ln);background:var(--sf);border-radius:8px;padding:8px 14px;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:#eef0fa;border-color:#c9cfe6}
+.btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{background:var(--pri-h)}
+.btn.d{color:var(--pink)}.btn:disabled{opacity:.5;cursor:default}
+.btn.sm{padding:5px 10px;font-size:13px}
+.ibtn{border:0;background:none;padding:6px;border-radius:8px;color:var(--mut);display:grid;place-items:center}.ibtn:hover{background:#e8ebf7}
+input,select,textarea{width:100%;border:1px solid #cdd3e8;border-radius:8px;padding:9px 11px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--pri);outline:2px solid #c7d2fe;outline-offset:0}
+textarea{resize:vertical;min-height:80px}
+label{display:block;font-size:13px;font-weight:600;color:var(--mut);margin:12px 0 4px}
+.row{display:flex;gap:12px}.row>*{flex:1;min-width:0}
+::-webkit-scrollbar{width:10px;height:10px}::-webkit-scrollbar-thumb{background:#c5cbe3;border-radius:6px;border:2px solid var(--bg)}
+/* login */
+#login{min-height:100%;display:grid;grid-template-columns:1.1fr 1fr}
+.hero{background:linear-gradient(160deg,#fff 0%,#eef0fd 55%,#e2f6f4 100%);display:grid;place-items:center;padding:40px;border-right:1px solid var(--ln)}
+.hero img{width:min(420px,80%)}.hero p{margin-top:18px;color:var(--mut);text-align:center;max-width:34ch}
+.lcard{display:grid;place-items:center;padding:32px}.lcard>div{width:min(380px,100%)}
+.lcard h1{font-size:24px;color:var(--ink);margin-bottom:4px}.lcard .sub{color:var(--mut);margin-bottom:8px}
+.err{color:var(--pink);font-size:14px;margin-top:10px;min-height:20px}
+.lnk{background:none;border:0;color:var(--pri);padding:0;font-weight:500;text-decoration:underline;text-underline-offset:3px}
+/* shell */
+header.top{position:sticky;top:0;z-index:20;background:var(--ink);color:#fff;display:flex;align-items:center;gap:16px;padding:8px 16px;height:56px}
+header.top .brand{display:flex;align-items:center;gap:10px;font-weight:600;white-space:nowrap}
+header.top .brand img{height:34px;background:#fff;border-radius:8px;padding:3px}
+nav.tabs{display:flex;gap:2px;overflow-x:auto;flex:1}
+nav.tabs button{background:none;border:0;color:#c9d0f0;padding:8px 12px;border-radius:8px;display:flex;gap:6px;align-items:center;white-space:nowrap}
+nav.tabs button:hover{background:#ffffff1a}nav.tabs button[aria-current=page]{background:#fff;color:var(--ink);font-weight:600}
+.who{display:flex;align-items:center;gap:8px;font-size:13px;white-space:nowrap}.who small{display:block;color:#aab3e0}
+.who .ibtn{color:#dfe3fa}.who .ibtn:hover{background:#ffffff1a}
+main{padding:16px;max-width:1800px;margin:0 auto}
+.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.bar input[type=search]{max-width:260px}.bar select{width:auto;max-width:220px}.bar .sp{flex:1}
+.note{background:#fff7e6;border:1px solid #f4d9a3;color:#7a4b00;padding:8px 12px;border-radius:8px;margin-bottom:12px;font-size:14px}
+/* board */
+#boardScroll{overflow-x:auto;padding-bottom:12px;margin:0 -16px;padding-inline:16px;height:calc(100vh - 56px - 16px*2 - 62px)}
+#cols{display:flex;gap:12px;align-items:flex-start;height:100%}
+.col{flex:0 0 288px;max-height:100%;display:flex;flex-direction:column;background:#e9ecf6;border-radius:12px;border:2px solid transparent}
+.col.over{border-color:var(--c);background:#e2e6f5}
+.col-head{display:flex;align-items:center;gap:8px;padding:10px 12px;font-weight:600;font-size:14px}
+.col-head i{width:10px;height:10px;border-radius:50%;background:var(--c);flex:none}
+.col-head b{margin-left:auto;font-weight:600;color:var(--mut);background:#fff;border-radius:99px;padding:0 8px;font-size:12px}
+.col-cards{overflow-y:auto;padding:0 8px 8px;display:flex;flex-direction:column;gap:8px;min-height:60px;flex:1}
+.col-empty{color:#8a93b4;font-size:13px;text-align:center;padding:16px 8px}
+.card{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:10px 12px;cursor:grab;box-shadow:0 1px 2px #14246b14;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.card:hover{border-color:#b9c0e0}
+.card.ro{cursor:pointer}
+.card .no{font-size:12px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.card .t{font-weight:500;margin:2px 0 6px;overflow-wrap:anywhere}
+.card .m{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px;color:var(--mut);align-items:center}
+.card .m span{display:inline-flex;align-items:center;gap:4px}.card .m svg{width:14px;height:14px}
+.card.is-dragging{background:transparent;border:2px dashed var(--pri);box-shadow:none}.card.is-dragging>*{visibility:hidden}
+.card.ghost{position:fixed;z-index:999;pointer-events:none;box-shadow:0 14px 30px #14246b40;transform:rotate(2deg);opacity:.95}
+body.dragging,body.dragging *{cursor:grabbing!important}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:99px;padding:1px 9px;background:color-mix(in srgb,var(--c) 12%,#fff);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 30%,#fff);white-space:nowrap}
+.chip i{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.pr-high{--c:#b45309}.pr-urgent{--c:var(--pink)}.late{color:var(--pink);font-weight:600}
+/* table */
+.tw{overflow-x:auto;background:#fff;border:1px solid var(--ln);border-radius:var(--r)}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--ln);vertical-align:top}
+th{font-size:13px;color:var(--mut);background:#f8f9fd;white-space:nowrap}tbody tr{cursor:pointer}tbody tr:hover{background:#f5f6fc}td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.empty{background:#fff;border:1px dashed #c5cbe3;border-radius:var(--r);padding:36px 20px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--tx);font-size:16px;margin-bottom:4px}
+/* forms */
+.panel{background:#fff;border:1px solid var(--ln);border-radius:12px;padding:20px;max-width:760px}
+.panel h2{font-size:20px;color:var(--ink);margin-bottom:2px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cats input{position:absolute;opacity:0;width:0}
+.cats label{margin:0;border:1px solid #cdd3e8;border-radius:10px;padding:10px;display:flex;gap:8px;align-items:center;font-weight:500;color:var(--tx);font-size:14px;cursor:pointer}
+.cats label:hover{background:#f3f4fc}
+.cats input:checked+label{border-color:var(--pri);background:#eef0ff;color:var(--pri-h);box-shadow:inset 0 0 0 1px var(--pri)}
+.cats input:focus-visible+label{outline:2px solid var(--pri);outline-offset:2px}
+.seg{display:flex;border:1px solid #cdd3e8;border-radius:8px;overflow:hidden}.seg input{position:absolute;opacity:0;width:0}
+.seg label{flex:1;margin:0;text-align:center;padding:8px 4px;color:var(--mut);cursor:pointer;border-right:1px solid #cdd3e8}.seg label:last-of-type{border:0}
+.seg input:checked+label{background:var(--pri);color:#fff}
+.seg input:focus-visible+label{outline:2px solid var(--pri);outline-offset:-2px}
+/* drawer & dialog */
+#drawer{position:fixed;inset:0 0 0 auto;width:min(520px,100%);background:#fff;z-index:50;box-shadow:-12px 0 30px #14246b26;transform:translateX(100%);transition:transform .22s cubic-bezier(.2,.9,.3,1);display:flex;flex-direction:column}
+#drawer.open{transform:none}
+#drawer .dh{padding:14px 16px;border-bottom:1px solid var(--ln);display:flex;gap:8px;align-items:flex-start}
+#drawer .db{padding:4px 16px 24px;overflow-y:auto;flex:1}
+.dl{display:grid;grid-template-columns:110px 1fr;gap:6px 10px;font-size:14px;margin:8px 0}.dl dt{color:var(--mut)}.dl dd{margin:0;overflow-wrap:anywhere}
+h3{font-size:15px;color:var(--ink);margin:20px 0 6px}
+.tl{list-style:none;padding:0;margin:8px 0;border-left:2px solid var(--ln);margin-left:6px}
+.tl li{padding:0 0 14px 14px;position:relative;font-size:14px}.tl li:before{content:"";position:absolute;left:-6px;top:6px;width:10px;height:10px;border-radius:50%;background:#fff;border:2px solid #aab3d6}
+.tl li.status:before{border-color:var(--c);background:var(--c)}.tl li small{display:block;color:var(--mut);font-size:12px}
+.tl li.comment .bub{background:#f1f3fb;border-radius:8px;padding:6px 10px;margin-top:3px;white-space:pre-wrap}
+dialog{border:0;border-radius:14px;padding:22px;width:min(560px,calc(100% - 24px));box-shadow:0 24px 60px #14246b40;max-height:92vh}
+dialog::backdrop{background:#14246b66}dialog h2{font-size:18px;color:var(--ink)}
+.acts{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;z-index:99;opacity:0;pointer-events:none;transition:opacity .2s}#toast.on{opacity:1}#toast.bad{background:var(--pink)}
+.skel{height:90px;border-radius:10px;background:linear-gradient(90deg,#e9ecf6,#f4f6fc,#e9ecf6);background-size:200% 100%;animation:sk 1.2s infinite}@keyframes sk{to{background-position:-200% 0}}
+@media(max-width:820px){#login{grid-template-columns:1fr}.hero{padding:20px;border:0}.hero img{width:200px}.hero p{display:none}.who span{display:none}.row{flex-direction:column;gap:0}
+#boardScroll{height:calc(100vh - 56px - 32px - 110px)}.col{flex-basis:84vw}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="app"></div><div id="toast" role="status"></div>
+<script>
+const CFG={url:'https://zkvjkbwveynakoylkbxp.supabase.co',key:'sb_publishable_UbAPPH9NDun4Vbxmgjq0Ug_L1opxeY4'};
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IC={bolt:'M13 2 4 14h7l-1 8 9-12h-7z',drop:'M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z',wind:'M3 8h11a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h7',pulse:'M3 12h4l2-6 4 12 2-6h6',monitor:'M3 4h18v12H3zM8 20h8M12 16v4',chair:'M7 4h10v8H7zM5 12h14v3H5zM8 15v5M16 15v5',building:'M5 21V4h9v17M14 9h5v12M3 21h18M8 8h2M8 12h2M8 16h2',car:'M5 16V11l2-5h10l2 5v5zM3 16h18M7.5 13h.01M16.5 13h.01M6 16v3M18 16v3',dots:'M5 12h.01M12 12h.01M19 12h.01',plus:'M12 5v14M5 12h14',x:'M6 6l12 12M18 6 6 18',search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4',out:'M9 4H4v16h5M16 8l4 4-4 4M20 12H9',board:'M4 4h5v16H4zM10 4h5v10h-5zM16 4h4v13h-4z',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',users:'M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2 20c0-3.5 3-6 7-6s7 2.5 7 6M17 4a3.5 3.5 0 0 1 0 7M22 20c0-2.5-1.5-4.5-4-5.5',route:'M6 4a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 16a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8 6h6a3 3 0 0 1 0 6h-4a3 3 0 0 0 0 6h6',send:'M21 3 10 14M21 3l-7 18-4-7-7-4z',clock:'M12 4a8 8 0 1 0 0 16 8 8 0 0 0 0-16zM12 8v4l3 2',phone:'M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z',pin:'M12 21s7-6 7-11a7 7 0 1 0-14 0c0 5 7 11 7 11zM12 7.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',user:'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.5-6 8-6s8 2 8 6'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[n]||IC.dots}"/></svg>`;
+const PRI={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'ด่วน'};
+const ROLE={reporter:'ผู้แจ้งซ่อม',technician:'ช่างซ่อม',admin:'ผู้ดูแลระบบ'};
+const NOTE_FIELD={waiting_parts:['parts_note','อะไหล่/รายการที่รอจัดซื้อ'],outsourced:['vendor','ส่งซ่อมที่ไหน (ชื่อร้าน/บริษัท)'],ready_return:['resolution','สรุปงานที่ซ่อม (ไม่บังคับ)'],closed:['resolution','สรุปผลการซ่อม (ไม่บังคับ)'],unrepairable:['resolution','เหตุผลที่ซ่อมไม่ได้ / ข้อเสนอจำหน่าย']};
+const S={token:localStorage.getItem('sm_token'),me:null,statuses:[],cats:[],tickets:[],users:[],view:null,q:'',cat:'',tech:'',open:null,busy:false};
+const fmt=d=>d?new Date(d).toLocaleString('th-TH',{dateStyle:'medium',timeStyle:'short'}):'—';
+const fmtD=d=>d?new Date(d+'T00:00:00').toLocaleDateString('th-TH',{dateStyle:'medium'}):'—';
+const stName=k=>(S.statuses.find(s=>s.key===k)||{}).name||k, cat=k=>S.cats.find(c=>c.key===k)||{name:k,icon:'dots'};
+const isAdmin=()=>S.me.role==='admin',isTech=()=>S.me.role==='technician',canWork=t=>isAdmin()||(isTech()&&t.assigned_to===S.me.id);
+const stChip=k=>`<span class="chip" style="--c:var(--s-${k})"><i></i>${esc(stName(k))}</span>`;
+function toast(m,bad){const t=$('#toast');t.textContent=m;t.className='on'+(bad?' bad':'');clearTimeout(toast.t);toast.t=setTimeout(()=>t.className='',bad?4500:2200)}
+async function rpc(fn,a={}){let r;try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,'Content-Type':'application/json'},body:JSON.stringify(a)})}catch(e){throw new Error('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่')}
+ const j=await r.json().catch(()=>null);if(!r.ok){const m=(j&&j.message)||'เกิดข้อผิดพลาด';if(m==='AUTH_EXPIRED'){signOut(true);throw new Error('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่')}throw new Error(m)}return j}
+const call=(fn,a={})=>rpc(fn,{p_token:S.token,...a});
+/* ---------- auth ---------- */
+function loginView(mode='in',err=''){S.me=null;const reg=mode==='reg';
+$('#app').innerHTML=`<div id="login"><div class="hero"><div><img src="logo.png" alt="โรงพยาบาลสันทราย Sansai Hospital"><p>ระบบแจ้งและติดตามงานซ่อมบำรุงของโรงพยาบาล</p></div></div>
+<div class="lcard"><div><h1>${reg?'ขอสร้างบัญชีผู้แจ้งซ่อม':'เข้าสู่ระบบ'}</h1><p class="sub">Sansai Maintenance System</p>
+<form id="lf" autocomplete="on"><label for="u">ชื่อผู้ใช้</label><input id="u" name="username" autocomplete="username" autocapitalize="none" required>
+${reg?`<label for="nm">ชื่อ-นามสกุล</label><input id="nm" required><div class="row"><div><label for="dp">หน่วยงาน/แผนก</label><input id="dp"></div><div><label for="ph">เบอร์ติดต่อภายใน</label><input id="ph" inputmode="tel"></div></div>`:''}
+<label for="p">รหัสผ่าน${reg?' (อย่างน้อย 8 ตัว)':''}</label><input id="p" type="password" autocomplete="${reg?'new-password':'current-password'}" required>
+<div class="err" role="alert">${esc(err)}</div><button class="btn p" style="width:100%;justify-content:center;margin-top:6px" id="lb">${reg?'ส่งคำขอสร้างบัญชี':'เข้าสู่ระบบ'}</button></form>
+<p style="margin-top:16px;font-size:14px;color:var(--mut)">${reg?'มีบัญชีแล้ว?':'ยังไม่มีบัญชี?'} <button class="lnk" id="sw">${reg?'เข้าสู่ระบบ':'ขอสร้างบัญชี'}</button></p></div></div></div>`;
+$('#sw').onclick=()=>loginView(reg?'in':'reg');
+$('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb');b.disabled=true;
+ try{if(reg){await rpc('sm_api_register',{p_username:$('#u').value,p_password:$('#p').value,p_name:$('#nm').value,p_dept:$('#dp').value,p_phone:$('#ph').value});loginView('in','ส่งคำขอแล้ว รอผู้ดูแลระบบอนุมัติก่อนเข้าใช้งาน')}
+ else{const r=await rpc('sm_api_login',{p_username:$('#u').value,p_password:$('#p').value});if(!r.ok){b.disabled=false;return loginView('in',r.error)}S.token=r.token;localStorage.setItem('sm_token',r.token);await boot()}}
+ catch(x){loginView(mode,x.message)}}}
+function signOut(silent){if(S.token&&!silent)rpc('sm_api_logout',{p_token:S.token}).catch(()=>{});S.token=null;localStorage.removeItem('sm_token');clearInterval(S.poll);loginView('in',silent?'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่':'')}
+async function boot(){try{await load();const home=S.me.role==='reporter'?'new':'board';S.view=S.view||home;shell();if(S.me.must_change)pwDialog(true)}catch(x){if(S.token)loginView('in',x.message)}
+ clearInterval(S.poll);S.poll=setInterval(()=>{if(!document.hidden&&!D.on&&!$('dialog[open]')&&S.me)refresh()},30000)}
+async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;S.statuses=b.statuses;S.cats=b.categories;S.tickets=b.tickets;S.users=b.users||[]}
+async function refresh(){try{await load();view();if(S.open)openDrawer(S.open,true)}catch(x){}}
+/* ---------- shell ---------- */
+function tabs(){const r=S.me.role;return r==='reporter'?[['new','plus','แจ้งซ่อม'],['mine','list','งานของฉัน']]:[['board','board','กระดานงาน'],['list','list','รายการ'],...(r==='admin'?[['users','users','ผู้ใช้'],['route','route','การส่งงานตามประเภท']]:[])]}
+function shell(){$('#app').innerHTML=`<header class="top"><div class="brand"><img src="logo.png" alt=""><span>Sansai Maintenance System</span></div><nav class="tabs" aria-label="เมนูหลัก">${tabs().map(([k,i,n])=>`<button data-v="${k}">${ic(i)}${n}</button>`).join('')}</nav>
+<div class="who"><div><span>${esc(S.me.display_name)}</span><small>${ROLE[S.me.role]}</small></div><button class="ibtn" id="pw" title="เปลี่ยนรหัสผ่าน" aria-label="เปลี่ยนรหัสผ่าน">${ic('user')}</button><button class="ibtn" id="lo" title="ออกจากระบบ" aria-label="ออกจากระบบ">${ic('out')}</button></div></header>
+<main id="main"></main><aside id="drawer" aria-label="รายละเอียดงานซ่อม"></aside><div id="dlg"></div>`;
+$$('nav.tabs button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;view()});$('#lo').onclick=()=>signOut();$('#pw').onclick=()=>pwDialog(false);view()}
+function view(){$$('nav.tabs button').forEach(b=>b.setAttribute('aria-current',b.dataset.v===S.view?'page':'false'));const m=$('#main');
+ ({board:viewBoard,list:viewList,new:viewNew,mine:viewList,users:viewUsers,route:viewRoute}[S.view]||viewBoard)(m)}
+/* ---------- filters ---------- */
+const pass=t=>(!S.cat||t.category===S.cat)&&(!S.tech||(S.tech==='none'?!t.assigned_to:t.assigned_to===S.tech))&&(!S.q||(t.no+t.title+t.location+t.asset+(t.reporter_name||'')+(t.description||'')).toLowerCase().includes(S.q.toLowerCase()));
+function filterBar(){const techs=S.users.filter(u=>u.role==='technician');return `<div class="bar"><input type="search" id="fq" placeholder="ค้นหา เลขที่งาน อาการ สถานที่" value="${esc(S.q)}" aria-label="ค้นหา"><select id="fc" aria-label="ประเภทงาน"><option value="">ทุกประเภท</option>${S.cats.map(c=>`<option value="${c.key}"${S.cat===c.key?' selected':''}>${esc(c.name)}</option>`).join('')}</select>
+${isAdmin()?`<select id="ft" aria-label="ช่าง"><option value="">ช่างทุกคน</option><option value="none"${S.tech==='none'?' selected':''}>ยังไม่มอบหมาย</option>${techs.map(u=>`<option value="${u.id}"${S.tech===u.id?' selected':''}>${esc(u.display_name)}</option>`).join('')}</select>`:''}<span class="sp"></span>${S.me.role!=='reporter'?`<button class="btn p" id="nw">${ic('plus')}แจ้งซ่อม</button>`:''}</div>`}
+function bindBar(redraw){let tm;$('#fq').oninput=e=>{S.q=e.target.value;clearTimeout(tm);tm=setTimeout(()=>{redraw();const f=$('#fq');f.focus();f.setSelectionRange(99,99)},180)};$('#fc').onchange=e=>{S.cat=e.target.value;redraw()};if($('#ft'))$('#ft').onchange=e=>{S.tech=e.target.value;redraw()};if($('#nw'))$('#nw').onclick=newDialog}
+const age=t=>{const d=Math.floor((Date.now()-new Date(t.created_at))/864e5);return d<1?'วันนี้':d+' วันก่อน'};
+function cardHtml(t,drag){const c=cat(t.category),late=t.due_date&&t.due_date<new Date().toISOString().slice(0,10)&&!['closed','unrepairable','ready_return'].includes(t.status);
+ return `<div class="card${drag?'':' ro'}" data-id="${t.id}" tabindex="0"><div class="no">${esc(t.no)}${t.priority==='urgent'||t.priority==='high'?`<span class="chip pr-${t.priority}"><i></i>${PRI[t.priority]}</span>`:''}</div><div class="t">${esc(t.title)}</div>
+ <div class="m"><span>${ic(c.icon)}${esc(c.name)}</span>${t.location?`<span>${ic('pin')}${esc(t.location)}</span>`:''}${isAdmin()?`<span>${ic('user')}${esc(t.assignee_name||'ยังไม่มอบหมาย')}</span>`:''}<span>${ic('clock')}${age(t)}</span>${t.due_date?`<span class="${late?'late':''}">กำหนด ${fmtD(t.due_date)}</span>`:''}</div></div>`}
+/* ---------- board ---------- */
+function viewBoard(m){const un=isAdmin()?S.tickets.filter(t=>!t.assigned_to&&!['closed','unrepairable'].includes(t.status)).length:0;
+ m.innerHTML=(un?`<div class="note">มี ${un} งานที่ยังไม่มีช่างรับผิดชอบ — ตั้งค่าช่างประจำประเภทได้ที่เมนู “การส่งงานตามประเภท” หรือมอบหมายในแต่ละงาน</div>`:'')+filterBar()+`<div id="boardScroll"><div id="cols"></div></div>`;bindBar(drawCols);drawCols()}
+function drawCols(){const box=$('#cols');if(!box)return;const list=S.tickets.filter(pass);
+ box.innerHTML=S.statuses.map(s=>{const l=list.filter(t=>t.status===s.key).sort((a,b)=>a.sort_key-b.sort_key);
+ return `<section class="col" data-id="${s.key}" style="--c:var(--s-${s.key})"><div class="col-head"><i></i>${esc(s.name)}<b>${l.length}</b></div><div class="col-cards">${l.map(t=>cardHtml(t,canWork(t))).join('')||'<div class="col-empty">ไม่มีงาน</div>'}</div></section>`}).join('');
+ $$('.card',box).forEach(c=>{c.onclick=()=>openDrawer(c.dataset.id);c.onkeydown=e=>{if(e.key==='Enter')openDrawer(c.dataset.id)}})}
+/* ---------- drag & drop (pointer events: เมาส์ ปากกา และนิ้วบนมือถือ) ---------- */
+const D={cand:null,on:false,el:null,ghost:null,dx:0,dy:0,x:0,y:0,raf:0,just:0,timer:0,from:null};
+document.addEventListener('pointerdown',e=>{if(D.on||e.button>0||!e.isPrimary)return;const el=e.target.closest('#cols .card[data-id]:not(.ro)');if(!el)return;
+ D.cand={el,x:e.clientX,y:e.clientY,type:e.pointerType};
+ if(e.pointerType==='touch'){clearTimeout(D.timer);D.timer=setTimeout(()=>{if(D.cand){dragStart(D.cand.x,D.cand.y);if(navigator.vibrate)try{navigator.vibrate(12)}catch(x){}}},260)}});
+document.addEventListener('pointermove',e=>{if(D.on){D.x=e.clientX;D.y=e.clientY;dragMove();return}const c=D.cand;if(!c)return;const d=Math.hypot(e.clientX-c.x,e.clientY-c.y);
+ if(c.type==='touch'){if(d>9){clearTimeout(D.timer);D.cand=null}return}if(d>5)dragStart(e.clientX,e.clientY)});
+document.addEventListener('pointerup',()=>{clearTimeout(D.timer);if(D.on)dragEnd(false);D.cand=null});
+document.addEventListener('pointercancel',()=>{clearTimeout(D.timer);if(D.on)dragEnd(true);D.cand=null});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&D.on){e.preventDefault();dragEnd(true)}});
+document.addEventListener('touchmove',e=>{if(D.on)e.preventDefault()},{passive:false});
+document.addEventListener('contextmenu',e=>{if(D.on||(D.cand&&D.cand.type==='touch'))e.preventDefault()});
+document.addEventListener('click',e=>{if(Date.now()-D.just<250){e.stopPropagation();e.preventDefault()}},true);
+function dragStart(x,y){const c=D.cand;if(!c||!c.el.isConnected)return;D.on=true;D.el=c.el;D.x=x;D.y=y;D.from=c.el.closest('.col').dataset.id;const r=c.el.getBoundingClientRect();D.dx=x-r.left;D.dy=y-r.top;D.cand=null;
+ const g=c.el.cloneNode(true);g.classList.add('ghost');g.removeAttribute('data-id');g.style.cssText=`width:${r.width}px;left:${r.left}px;top:${r.top}px`;document.body.appendChild(g);D.ghost=g;
+ c.el.classList.add('is-dragging');document.body.classList.add('dragging');loop();dragMove()}
+function dragMove(){const g=D.ghost;if(!g)return;g.style.left=(D.x-D.dx)+'px';g.style.top=(D.y-D.dy)+'px';
+ const col=(document.elementFromPoint(D.x,D.y)||document.body).closest('.col');$$('.col.over').forEach(c=>{if(c!==col)c.classList.remove('over')});if(!col)return;col.classList.add('over');
+ const box=$('.col-cards',col);let before=null;for(const o of $$('.card:not(.is-dragging)',box)){const r=o.getBoundingClientRect();if(D.y<r.top+r.height/2){before=o;break}}
+ const ref=before||$('.col-empty',box)||null;if(D.el.parentNode!==box||D.el.nextElementSibling!==ref)box.insertBefore(D.el,ref)}
+function loop(){cancelAnimationFrame(D.raf);const tick=()=>{if(!D.on)return;const bs=$('#boardScroll');if(bs){const r=bs.getBoundingClientRect(),ed=60;let dx=0;
+ if(D.x<r.left+ed)dx=-Math.ceil((r.left+ed-D.x)/4);else if(D.x>r.right-ed)dx=Math.ceil((D.x-(r.right-ed))/4);if(dx){bs.scrollLeft+=dx;dragMove()}
+ const col=(document.elementFromPoint(D.x,D.y)||document.body).closest('.col'),bx=col&&$('.col-cards',col);
+ if(bx){const b=bx.getBoundingClientRect();let dy=0;if(D.y<b.top+40)dy=-Math.ceil((b.top+40-D.y)/4);else if(D.y>b.bottom-40)dy=Math.ceil((D.y-(b.bottom-40))/4);if(dy){bx.scrollTop+=dy;dragMove()}}}D.raf=requestAnimationFrame(tick)};D.raf=requestAnimationFrame(tick)}
+function dragEnd(cancel){cancelAnimationFrame(D.raf);const el=D.el,from=D.from;if(D.ghost)D.ghost.remove();document.body.classList.remove('dragging');$$('.col.over').forEach(c=>c.classList.remove('over'));D.on=false;D.ghost=null;D.el=null;D.just=Date.now();
+ if(!el)return;const col=el.closest('.col');if(cancel||!col){drawCols();return}
+ const to=col.dataset.id,id=el.dataset.id,sib=(n)=>n&&n.matches&&n.matches('.card')?S.tickets.find(t=>t.id===n.dataset.id).sort_key:null,p=sib(el.previousElementSibling),n=sib(el.nextElementSibling);
+ const key=p!=null&&n!=null?(p+n)/2:p!=null?p+1:n!=null?n-1:Date.now()/1000;moveTo(id,to,key,from)}
+async function moveTo(id,to,key,from){const t=S.tickets.find(x=>x.id===id);if(!t)return;const same=t.status===to;let patch={},note='';
+ if(!same&&NOTE_FIELD[to]){const r=await askNote(t,to);if(r===null){drawCols();return}note=r;if(r)patch[NOTE_FIELD[to][0]]=r}
+ const old={status:t.status,sort_key:t.sort_key};t.status=to;t.sort_key=key;drawCols();
+ try{const nt=await call('sm_api_move_ticket',{p_id:id,p_status:to,p_sort:key,p_note:note,p:patch});Object.assign(t,nt);if(!same)toast('ย้ายไป “'+stName(to)+'” แล้ว');if(S.open===id)openDrawer(id,true);if(S.view==='list')view()}
+ catch(x){Object.assign(t,old);drawCols();toast(x.message,true)}}
+function askNote(t,to){return new Promise(res=>{const [f,lbl]=NOTE_FIELD[to],req=['waiting_parts','outsourced','unrepairable'].includes(to);
+ const d=document.createElement('dialog');d.innerHTML=`<form method="dialog"><h2>ย้ายไป “${esc(stName(to))}”</h2><p style="color:var(--mut);font-size:14px">${esc(t.no)} · ${esc(t.title)}</p><label for="an">${lbl}</label><textarea id="an" ${req?'required':''} maxlength="500">${esc(t[f]||'')}</textarea><div class="acts"><button type="button" class="btn" value="x">ยกเลิก</button><button class="btn p">ย้ายงาน</button></div></form>`;
+ document.body.appendChild(d);d.showModal();let out=null;$('button[type=button]',d).onclick=()=>d.close();$('form',d).onsubmit=()=>{out=$('#an',d).value.trim()};d.onclose=()=>{d.remove();res(out)}})}
+/* ---------- list ---------- */
+function viewList(m){const mine=S.view==='mine';m.innerHTML=filterBar()+`<div id="lt"></div>`;bindBar(drawList);drawList()}
+function drawList(){const l=S.tickets.filter(pass),el=$('#lt');if(!el)return;
+ if(!l.length){el.innerHTML=`<div class="empty"><b>${S.tickets.length?'ไม่พบงานตามที่ค้นหา':'ยังไม่มีงานซ่อม'}</b>${S.me.role==='reporter'?'กดเมนู “แจ้งซ่อม” เพื่อส่งเรื่องถึงช่างได้ทันที':'งานที่ส่งถึงคุณจะแสดงที่นี่'}</div>`;return}
+ el.innerHTML=`<div class="tw"><table><thead><tr><th>เลขที่</th><th>อาการ</th><th>ประเภท</th><th>สถานะ</th><th>ความเร่งด่วน</th>${S.me.role==='reporter'?'<th>ช่างผู้รับผิดชอบ</th>':'<th>ผู้แจ้ง</th>'}${isAdmin()?'<th>ช่าง</th>':''}<th>แจ้งเมื่อ</th></tr></thead><tbody>${l.map(t=>`<tr data-id="${t.id}" tabindex="0"><td class="n">${esc(t.no)}</td><td>${esc(t.title)}<div style="font-size:12.5px;color:var(--mut)">${esc(t.location)}</div></td><td>${esc(cat(t.category).name)}</td><td>${stChip(t.status)}</td><td>${PRI[t.priority]}</td>${S.me.role==='reporter'?`<td>${esc(t.assignee_name||'รอมอบหมาย')}</td>`:`<td>${esc(t.reporter_name)}<div style="font-size:12.5px;color:var(--mut)">${esc(t.reporter_dept||'')}</div></td>`}${isAdmin()?`<td>${esc(t.assignee_name||'—')}</td>`:''}<td>${fmt(t.created_at)}</td></tr>`).join('')}</tbody></table></div>`;
+ $$('tbody tr',el).forEach(r=>{r.onclick=()=>openDrawer(r.dataset.id);r.onkeydown=e=>{if(e.key==='Enter')openDrawer(r.dataset.id)}})}
+/* ---------- new request ---------- */
+function formHtml(){return `<form id="nf"><label>ประเภทงานซ่อม</label><div class="cats" role="radiogroup">${S.cats.map((c,i)=>`<input type="radio" name="cat" id="c_${c.key}" value="${c.key}" ${i===0?'required':''}><label for="c_${c.key}">${ic(c.icon)}${esc(c.name)}</label>`).join('')}</div>
+<label for="nt">อาการ/ปัญหาที่พบ</label><input id="nt" required maxlength="200" placeholder="เช่น หลอดไฟห้องตรวจ 3 กระพริบ">
+<div class="row"><div><label for="nl">สถานที่ (ตึก/ชั้น/ห้อง)</label><input id="nl" maxlength="200"></div><div><label for="na">ครุภัณฑ์/รหัสเครื่อง (ถ้ามี)</label><input id="na" maxlength="200"></div></div>
+<div class="row"><div><label for="np">เบอร์ติดต่อกลับ</label><input id="np" inputmode="tel" value="${esc(S.me.phone||'')}"></div><div><label>ความเร่งด่วน</label><div class="seg">${['low','normal','high','urgent'].map(p=>`<input type="radio" name="pr" id="p_${p}" value="${p}" ${p==='normal'?'checked':''}><label for="p_${p}">${PRI[p]}</label>`).join('')}</div></div></div>
+<label for="nd">รายละเอียดเพิ่มเติม</label><textarea id="nd" maxlength="4000"></textarea><div class="err" id="ne" role="alert"></div><div class="acts" id="nacts"><button class="btn p" id="ns">${ic('send')}ส่งแจ้งซ่อม</button></div></form>`}
+function bindForm(done){const f=$('#nf');f.onsubmit=async e=>{e.preventDefault();const b=$('#ns');b.disabled=true;
+ try{const t=await call('sm_api_create_ticket',{p:{category:f.cat.value,title:$('#nt').value,location:$('#nl').value,asset:$('#na').value,contact_phone:$('#np').value,priority:f.pr.value,description:$('#nd').value}});
+ toast('ส่งแจ้งซ่อมแล้ว เลขที่ '+t.no+(t.assignee_name?' · ส่งถึง '+t.assignee_name:' · รอผู้ดูแลมอบหมายช่าง'));await load();done()}catch(x){b.disabled=false;$('#ne').textContent=x.message}}}
+function viewNew(m){m.innerHTML=`<div class="panel"><h2>แจ้งซ่อม</h2><p style="color:var(--mut)">เลือกประเภทงาน ระบบจะส่งเรื่องถึงช่างที่รับผิดชอบโดยอัตโนมัติ</p>${formHtml()}</div>`;bindForm(()=>{S.view='mine';view()})}
+function newDialog(){const d=document.createElement('dialog');d.innerHTML=`<h2>แจ้งซ่อมใหม่</h2>${formHtml()}`;document.body.appendChild(d);d.showModal();
+ $('#nacts').insertAdjacentHTML('afterbegin','<button type="button" class="btn" id="nx">ยกเลิก</button>');$('#nx').onclick=()=>d.close();d.onclose=()=>d.remove();bindForm(()=>{d.close();view()})}
+/* ---------- drawer ---------- */
+async function openDrawer(id,quiet){S.open=id;const dr=$('#drawer');if(!quiet){dr.innerHTML='<div class="db"><div class="skel" style="margin-top:20px"></div></div>';dr.classList.add('open')}
+ try{const r=await call('sm_api_ticket_detail',{p_id:id}),t=r.ticket;if(S.open!==id)return;const w=canWork(t),sc=$('.db',dr)?.scrollTop||0,techs=S.users.filter(u=>u.role==='technician'&&u.status==='active');
+ dr.innerHTML=`<div class="dh"><div style="flex:1"><div style="font-size:13px;color:var(--mut)">${esc(t.no)}</div><h2 style="font-size:18px;color:var(--ink);overflow-wrap:anywhere">${esc(t.title)}</h2><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${stChip(t.status)}<span class="chip pr-${t.priority}" style="--c:${t.priority==='urgent'?'var(--pink)':t.priority==='high'?'#b45309':'var(--mut)'}"><i></i>${PRI[t.priority]}</span></div></div><button class="ibtn" id="dx" aria-label="ปิด">${ic('x')}</button></div>
+ <div class="db">${w?`<label for="ds">เปลี่ยนสถานะ</label><select id="ds">${S.statuses.map(s=>`<option value="${s.key}"${s.key===t.status?' selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}
+ <dl class="dl"><dt>ประเภท</dt><dd>${esc(cat(t.category).name)}</dd><dt>ผู้แจ้ง</dt><dd>${esc(t.reporter_name)}${t.reporter_dept?' · '+esc(t.reporter_dept):''}</dd><dt>เบอร์ติดต่อ</dt><dd>${esc(t.contact_phone)||'—'}</dd><dt>สถานที่</dt><dd>${esc(t.location)||'—'}</dd><dt>ครุภัณฑ์</dt><dd>${esc(t.asset)||'—'}</dd><dt>ช่างผู้รับผิดชอบ</dt><dd>${esc(t.assignee_name||'รอมอบหมาย')}</dd><dt>แจ้งเมื่อ</dt><dd>${fmt(t.created_at)}</dd>${t.closed_at?`<dt>ปิดงานเมื่อ</dt><dd>${fmt(t.closed_at)}</dd>`:''}</dl>
+ ${t.description?`<h3>รายละเอียด</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.description)}</p>`:''}
+ ${!w&&(t.parts_note||t.vendor||t.resolution)?`<h3>ความคืบหน้าจากช่าง</h3><dl class="dl">${t.parts_note?`<dt>รออะไหล่</dt><dd>${esc(t.parts_note)}</dd>`:''}${t.vendor?`<dt>ส่งซ่อมที่</dt><dd>${esc(t.vendor)}</dd>`:''}${t.resolution?`<dt>สรุป</dt><dd>${esc(t.resolution)}</dd>`:''}</dl>`:''}
+ ${isAdmin()?`<h3>มอบหมายช่าง</h3><select id="da"><option value="">— ยังไม่มอบหมาย —</option>${techs.map(u=>`<option value="${u.id}"${u.id===t.assigned_to?' selected':''}>${esc(u.display_name)}</option>`).join('')}</select>`:''}
+ ${w?`<h3>บันทึกของช่าง</h3><div class="row"><div><label for="dd">กำหนดเสร็จ</label><input type="date" id="dd" value="${t.due_date||''}"></div><div><label for="dc">ค่าใช้จ่าย (บาท)</label><input type="number" min="0" step="0.01" id="dc" value="${t.cost??''}"></div></div><label for="dp">รออะไหล่/รายการจัดซื้อ</label><input id="dp" value="${esc(t.parts_note)}"><label for="dv">ส่งซ่อมภายนอกที่</label><input id="dv" value="${esc(t.vendor)}"><label for="dr">สรุปผลการซ่อม</label><textarea id="dr">${esc(t.resolution)}</textarea><div class="acts"><button class="btn p" id="dsv">บันทึก</button></div>`:''}
+ <h3>ความเคลื่อนไหว</h3><ul class="tl">${r.events.map(e=>`<li class="${e.kind}" style="${e.to_status?`--c:var(--s-${e.to_status})`:''}">${e.kind==='created'?'แจ้งซ่อม':e.kind==='status'?`${esc(stName(e.from_status))} → <b>${esc(stName(e.to_status))}</b>`:e.kind==='comment'?'':esc(e.message)}${e.kind==='comment'?`<div class="bub">${esc(e.message)}</div>`:e.kind==='status'&&e.message?`<div class="bub" style="background:#f1f3fb;border-radius:8px;padding:4px 10px;margin-top:3px">${esc(e.message)}</div>`:''}<small>${esc(e.actor||'ระบบ')} · ${fmt(e.created_at)}</small></li>`).join('')}</ul>
+ <label for="cm">ส่งข้อความถึงผู้เกี่ยวข้อง</label><textarea id="cm" maxlength="2000" style="min-height:60px"></textarea><div class="acts"><button class="btn" id="cs">ส่งข้อความ</button>${isAdmin()?`<button class="btn d" id="dl">ลบงาน</button>`:''}</div></div>`;
+ dr.classList.add('open');$('.db',dr).scrollTop=sc;$('#dx').onclick=closeDrawer;
+ if($('#ds'))$('#ds').onchange=e=>{const v=e.target.value;if(v===t.status)return;moveTo(t.id,v,t.sort_key,t.status).then(()=>openDrawer(id,true))};
+ if($('#da'))$('#da').onchange=async e=>{try{await call('sm_api_assign_ticket',{p_id:id,p_tech:e.target.value||null});toast('มอบหมายแล้ว');await refresh()}catch(x){toast(x.message,true)}};
+ if($('#dsv'))$('#dsv').onclick=async()=>{try{await call('sm_api_update_ticket',{p_id:id,p:{due_date:$('#dd').value,cost:$('#dc').value,parts_note:$('#dp').value,vendor:$('#dv').value,resolution:$('#dr').value}});toast('บันทึกแล้ว');await refresh()}catch(x){toast(x.message,true)}};
+ $('#cs').onclick=async()=>{const v=$('#cm').value.trim();if(!v)return;try{await call('sm_api_add_comment',{p_id:id,p_msg:v});openDrawer(id,true)}catch(x){toast(x.message,true)}};
+ if($('#dl'))$('#dl').onclick=async()=>{if(!confirm('ลบงาน '+t.no+' ถาวร? ไม่สามารถกู้คืนได้'))return;try{await call('sm_api_delete_ticket',{p_id:id});closeDrawer();toast('ลบงานแล้ว');await refresh()}catch(x){toast(x.message,true)}}
+ }catch(x){toast(x.message,true);closeDrawer()}}
+function closeDrawer(){S.open=null;$('#drawer').classList.remove('open')}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open&&!$('dialog[open]'))closeDrawer()});
+/* ---------- admin: users & routing ---------- */
+function viewUsers(m){const pend=S.users.filter(u=>u.status==='pending');
+ m.innerHTML=(pend.length?`<div class="note">มี ${pend.length} คำขอสร้างบัญชีรออนุมัติ — กด “แก้ไข” แล้วเลือกบทบาทและสถานะ “ใช้งานได้”</div>`:'')+`<div class="bar"><span class="sp"></span><button class="btn p" id="nu">${ic('plus')}เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-นามสกุล</th><th>หน่วยงาน</th><th>บทบาท</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td>${esc(u.username)}</td><td>${esc(u.display_name)}</td><td>${esc(u.department)}</td><td>${ROLE[u.role]}</td><td>${{active:'ใช้งานได้',pending:'<b style="color:#b45309">รออนุมัติ</b>',disabled:'ปิดใช้งาน'}[u.status]}</td><td>${fmt(u.last_login)}</td><td><button class="btn sm" data-u="${u.id}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div>`;
+ $('#nu').onclick=()=>userDialog();$$('[data-u]').forEach(b=>b.onclick=()=>userDialog(S.users.find(u=>u.id===b.dataset.u)))}
+function userDialog(u){const n=!u;u=u||{role:'technician',status:'active'};const d=document.createElement('dialog');
+ d.innerHTML=`<h2>${n?'เพิ่มผู้ใช้':'แก้ไขผู้ใช้'}</h2><form id="uf"><div class="row"><div><label for="uu">ชื่อผู้ใช้ (a-z 0-9)</label><input id="uu" value="${esc(u.username||'')}" ${n?'required pattern="[a-z0-9._\\-]{3,30}"':'disabled'}></div><div><label for="un">ชื่อ-นามสกุล</label><input id="un" required value="${esc(u.display_name||'')}"></div></div>
+ <div class="row"><div><label for="ud">หน่วยงาน/แผนก</label><input id="ud" value="${esc(u.department||'')}"></div><div><label for="up">เบอร์โทร</label><input id="up" value="${esc(u.phone||'')}"></div></div>
+ <div class="row"><div><label for="ur">บทบาท</label><select id="ur">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}"${u.role===k?' selected':''}>${v}</option>`).join('')}</select></div><div><label for="us">สถานะ</label><select id="us"><option value="active"${u.status==='active'?' selected':''}>ใช้งานได้</option><option value="pending"${u.status==='pending'?' selected':''}>รออนุมัติ</option><option value="disabled"${u.status==='disabled'?' selected':''}>ปิดใช้งาน</option></select></div></div>
+ <label for="uw">${n?'รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัว)':'ตั้งรหัสผ่านใหม่ (เว้นว่างถ้าไม่เปลี่ยน)'}</label><input id="uw" type="text" autocomplete="off" ${n?'required':''} minlength="8"><p style="font-size:12.5px;color:var(--mut);margin-top:4px">ผู้ใช้จะถูกบังคับเปลี่ยนรหัสผ่านเมื่อเข้าสู่ระบบครั้งแรก</p><div class="err" id="ue" role="alert"></div><div class="acts"><button type="button" class="btn" id="ux">ยกเลิก</button><button class="btn p">บันทึก</button></div></form>`;
+ document.body.appendChild(d);d.showModal();$('#ux').onclick=()=>d.close();d.onclose=()=>d.remove();
+ $('#uf').onsubmit=async e=>{e.preventDefault();try{await call('sm_api_save_user',{p:{id:u.id||'',username:$('#uu').value,display_name:$('#un').value,department:$('#ud').value,phone:$('#up').value,role:$('#ur').value,status:$('#us').value,password:$('#uw').value}});d.close();toast('บันทึกผู้ใช้แล้ว');await refresh()}catch(x){$('#ue').textContent=x.message}}}
+function viewRoute(m){const techs=S.users.filter(u=>u.role==='technician'&&u.status==='active');
+ m.innerHTML=`<div class="panel" style="max-width:640px"><h2>การส่งงานตามประเภท</h2><p style="color:var(--mut);margin-bottom:8px">แจ้งซ่อมประเภทใด จะส่งถึงช่างคนที่เลือกไว้ และช่างคนอื่นจะไม่เห็นงานนั้น${techs.length?'':' — ยังไม่มีช่าง เพิ่มผู้ใช้บทบาท “ช่างซ่อม” ก่อน'}</p>
+ ${S.cats.map(c=>`<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln)"><span style="flex:1;display:flex;gap:8px;align-items:center">${ic(c.icon)}${esc(c.name)}</span><select data-k="${c.key}" style="width:220px" aria-label="ช่างประจำ ${esc(c.name)}"><option value="">— ยังไม่กำหนด —</option>${techs.map(u=>`<option value="${u.id}"${u.id===c.technician_id?' selected':''}>${esc(u.display_name)}</option>`).join('')}</select></div>`).join('')}</div>`;
+ $$('select[data-k]').forEach(s=>s.onchange=async()=>{try{await call('sm_api_set_category_tech',{p_key:s.dataset.k,p_tech:s.value||null});toast('บันทึกแล้ว งานค้างที่ยังไม่มีผู้รับผิดชอบในประเภทนี้ถูกส่งถึงช่างแล้ว');await refresh()}catch(x){toast(x.message,true)}})}
+/* ---------- password ---------- */
+function pwDialog(force){const d=document.createElement('dialog');d.innerHTML=`<h2>${force?'ตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน':'เปลี่ยนรหัสผ่าน'}</h2><form id="pf"><label for="po">รหัสผ่านเดิม</label><input id="po" type="password" autocomplete="current-password" required><label for="pn">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="pn" type="password" autocomplete="new-password" minlength="8" required><div class="err" id="pe" role="alert"></div><div class="acts">${force?'':'<button type="button" class="btn" id="px">ยกเลิก</button>'}<button class="btn p">บันทึกรหัสผ่าน</button></div></form>`;
+ document.body.appendChild(d);d.showModal();if(force)d.oncancel=e=>e.preventDefault();else $('#px').onclick=()=>d.close();d.onclose=()=>d.remove();
+ $('#pf').onsubmit=async e=>{e.preventDefault();try{await call('sm_api_change_password',{p_old:$('#po').value,p_new:$('#pn').value});S.me.must_change=false;d.close();toast('เปลี่ยนรหัสผ่านแล้ว')}catch(x){$('#pe').textContent=x.message}}}
+/* ---------- start ---------- */
+if(S.token)boot();else loginView();
+</script>
+</body>
+</html>
