@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Sansai Maintenance System</title>
-<meta name="theme-color" content="#14246b">
+<meta name="theme-color" content="#0b2a5b"><meta name="description" content="ระบบแจ้งและติดตามงานซ่อมบำรุง โรงพยาบาลสันทราย"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="logo.png"><link rel="preconnect" href="https://zkvjkbwveynakoylkbxp.supabase.co" crossorigin><link rel="preconnect" href="https://drive.google.com">
 <link rel="icon" href="logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -122,15 +122,80 @@ dialog::backdrop{background:#14246b66}dialog h2{font-size:18px;color:var(--ink)}
 .ph-empty{font-size:13.5px;color:var(--mut);padding:6px 0}
 .ph-add{margin-top:8px}
 .ph-add input[type=file]{display:none}
-#lb{position:fixed;inset:0;background:rgba(10,14,40,.92);display:grid;place-items:center;z-index:100;padding:16px}
-#lb img{max-width:100%;max-height:100%;border-radius:6px}
-#lb button{position:absolute;top:12px;right:14px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:20px}
+#phlb{position:fixed;inset:0;background:rgba(10,14,40,.92);display:grid;place-items:center;z-index:100;padding:16px}
+#phlb img{max-width:100%;max-height:100%;border-radius:6px}
+#phlb button{position:absolute;top:12px;right:14px;border:0;background:#fff;border-radius:50%;width:36px;height:36px;font-size:20px}
 
 .kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .kpi{background:var(--sf);border:1px solid var(--ln);border-radius:var(--r);padding:12px 14px}.kpi b{display:block;font-size:24px;color:var(--ink)}.kpi span{font-size:13px;color:var(--mut)}
 .bars{display:grid;gap:6px}.bar2{display:grid;grid-template-columns:150px 1fr 36px;gap:8px;align-items:center;font-size:13.5px}.bar2 i{display:block;height:10px;border-radius:6px;background:var(--c,var(--pri));min-width:2px}
 .stars button{border:0;background:none;font-size:26px;color:#cbd0e4;padding:0 2px}.stars button.on{color:#f59e0b}
 .wl{list-style:none;padding:0;display:grid;gap:6px}.wl li{background:#f6f7fc;border-radius:8px;padding:7px 10px;font-size:14px}
+
+/* ===== Professional theme layer (ธีมเดียวกับระบบจองห้องพิเศษ: navy-teal, การ์ดโค้งมน, เงานุ่ม) ===== */
+:root{--brand:#1d4f91;--brand2:#0e7c7b;--brand-dk:#0b2a5b;--soft:#e3eefb;--ink:#12325f;--tx:#17233d;--mut:#53627c;--bg:#f3f6ff;--ln:#dfe6f2;--pri:#1d4f91;--pri-h:#0b2a5b;--teal:#0e7c7b;--r:14px;--r-lg:18px;
+--grad:linear-gradient(115deg,var(--brand),var(--brand2));--hero:linear-gradient(112deg,#0b2a5b 0%,#1d4f91 52%,#0e7c7b 100%);--sh:0 6px 24px rgba(11,42,91,.07);--sh2:0 14px 32px rgba(11,42,91,.14)}
+body{background:radial-gradient(ellipse at 100% 0,#dce9f880,transparent 42%),radial-gradient(ellipse at 0 80%,#d5f4ff70,transparent 45%),var(--bg);line-height:1.6;text-rendering:optimizeLegibility}
+h1,h2,h3{letter-spacing:-.2px}
+::selection{background:#bcd7f5}
+.btn{border-radius:11px;box-shadow:0 1px 2px rgba(11,42,91,.05);transition:transform .12s,box-shadow .15s,background .15s,border-color .15s}
+.btn:hover{box-shadow:0 4px 12px rgba(11,42,91,.12);transform:translateY(-1px)}.btn:active{transform:none}
+.btn.p{background:var(--grad);border-color:transparent}.btn.p:hover{background:var(--grad);filter:brightness(1.08)}
+input,select,textarea{border-radius:11px;border-color:#cfd9ea;background:#fff;transition:border-color .15s,box-shadow .15s}
+input:focus,select:focus,textarea:focus{border-color:var(--brand);outline:0;box-shadow:0 0 0 3px #1d4f9122}
+header.top{background:var(--hero);box-shadow:0 4px 18px rgba(11,42,91,.25);height:60px}
+header.top .brand{font-size:16px;letter-spacing:.1px}
+nav.tabs button{border-radius:999px;padding:7px 14px;color:#d5e6ff;transition:background .15s,color .15s}
+nav.tabs button:hover{background:#ffffff1f;color:#fff}
+nav.tabs button[aria-current=page]{background:#fff;color:var(--brand-dk);font-weight:600;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+main{max-width:1500px;margin-inline:auto}
+.col{border-radius:var(--r-lg);background:#ffffffb8;border:1px solid var(--ln);box-shadow:var(--sh);backdrop-filter:blur(4px)}
+.col-head{font-weight:650}
+.card{border-radius:var(--r);border:1px solid var(--ln);box-shadow:0 1px 3px rgba(11,42,91,.06);transition:transform .15s,box-shadow .18s,border-color .15s}
+.card:hover{transform:translateY(-2px);box-shadow:var(--sh2);border-color:#b9cbe6}
+.chip{border-radius:999px;font-weight:600}
+.tw{border-radius:var(--r-lg);border:1px solid var(--ln);box-shadow:var(--sh);background:#fff;overflow:auto}
+th{background:#f1f5fc;color:var(--ink);position:sticky;top:0;z-index:1}
+tbody tr{transition:background .12s}tbody tr:hover{background:#eef4fd}
+.panel,.kpi{border-radius:var(--r-lg);border:1px solid var(--ln);box-shadow:var(--sh)}
+.kpi{position:relative;overflow:hidden;transition:transform .15s,box-shadow .18s}.kpi:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+.kpi:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:var(--grad)}
+.kpi b{font-size:26px;font-variant-numeric:tabular-nums;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cats label,.seg label{border-radius:11px;transition:background .15s,border-color .15s,box-shadow .15s}
+.cats input:checked+label,.seg input:checked+label{background:var(--soft);border-color:var(--brand);color:var(--brand-dk);box-shadow:0 0 0 2px #1d4f9122}
+.lcard{border-radius:var(--r-lg);box-shadow:var(--sh2)}
+#login .hero{background:var(--hero)}
+#drawer{border-radius:var(--r-lg) 0 0 var(--r-lg);box-shadow:-18px 0 44px rgba(11,42,91,.22)}
+#drawer .dh{background:linear-gradient(180deg,#f1f5fc,#fff)}
+dialog{border:0;border-radius:var(--r-lg);box-shadow:0 24px 60px rgba(11,42,91,.3);animation:pop .18s ease-out}
+dialog::backdrop{background:rgba(11,42,91,.45);backdrop-filter:blur(3px)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.98)}}
+#toast{border-radius:12px;box-shadow:var(--sh2)}
+.skel{border-radius:12px;background:linear-gradient(90deg,#e8eef8 25%,#f6f9fe 37%,#e8eef8 63%);background-size:400% 100%;animation:sh 1.3s ease infinite;min-height:90px}
+@keyframes sh{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.ph{border-radius:12px;transition:transform .15s,box-shadow .15s}.ph:hover{transform:scale(1.03);box-shadow:var(--sh2)}
+.empty{border:1.5px dashed #c5d3ea;border-radius:var(--r-lg);background:#ffffff90}
+.note{border-radius:12px}
+::-webkit-scrollbar-thumb{background:#b8c6df}
+@media (max-width:720px){
+ header.top{padding-inline:10px}header.top .brand span{display:none}
+ nav.tabs{position:fixed;inset:auto 0 0 0;z-index:30;background:#fff;border-top:1px solid var(--ln);box-shadow:0 -6px 20px rgba(11,42,91,.12);padding:6px 6px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;gap:0}
+ nav.tabs button{flex-direction:column;gap:2px;font-size:11px;color:var(--mut);padding:5px 8px;border-radius:10px}
+ nav.tabs button:hover{background:var(--soft);color:var(--brand)}
+ nav.tabs button[aria-current=page]{background:var(--soft);color:var(--brand-dk);box-shadow:none}
+ main{padding-bottom:84px}#drawer{border-radius:0;width:100%}.row{flex-wrap:wrap}.bar2{grid-template-columns:100px 1fr 30px}
+ #toast{bottom:84px}
+}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media print{header.top,nav.tabs,#drawer,#toast,.bar,.btn{display:none!important}body{background:#fff}.tw,.panel,.kpi{box-shadow:none}}
+
+.stp{display:flex;overflow:auto;padding:6px 0 2px}.stp div{flex:1;min-width:74px;text-align:center;font-size:11.5px;color:var(--mut);position:relative;line-height:1.25}
+.stp b{display:grid;place-items:center;width:26px;height:26px;margin:0 auto 4px;border-radius:50%;background:#fff;border:1px solid var(--ln);font-size:12px;position:relative;z-index:1}
+.stp div:not(:last-child):after{content:"";position:absolute;top:12px;left:50%;width:100%;height:2px;background:var(--ln)}
+.stp .done b,.stp .cur b{background:var(--grad);color:#fff;border-color:transparent}.stp .done:not(:last-child):after{background:var(--brand)}.stp .cur{color:var(--ink);font-weight:600}
+.late2{display:inline-block;background:#ffe4e6;color:#be123c;border-radius:999px;padding:1px 10px;font-size:12.5px;font-weight:600}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cmp figure{margin:0;position:relative}.cmp img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block;background:#e8ebf7}.cmp figcaption{position:absolute;left:6px;top:6px;background:var(--grad);color:#fff;border-radius:999px;padding:1px 10px;font-size:12px}
+.tm{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}.tm dt{color:var(--mut)}.tm dd{margin:0}
 </style>
 </head>
 <body>
@@ -171,7 +236,7 @@ $('#lf').onsubmit=async e=>{e.preventDefault();const b=$('#lb');b.disabled=true;
  catch(x){loginView(mode,x.message)}}}
 function signOut(silent){if(S.token&&!silent)rpc('sm_api_logout',{p_token:S.token}).catch(()=>{});S.token=null;localStorage.removeItem('sm_token');clearInterval(S.poll);loginView('in',silent?'เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่':'')}
 async function boot(){try{await load();const home=S.me.role==='reporter'?'new':'board';S.view=S.view||home;shell();if(S.me.must_change)pwDialog(true)}catch(x){if(S.token)loginView('in',x.message)}
- clearInterval(S.poll);S.poll=setInterval(()=>{if(!document.hidden&&!D.on&&!$('dialog[open]')&&S.me)refresh()},30000)}
+ clearInterval(S.poll);S.poll=setInterval(()=>{if(!document.hidden&&!D.on&&!$('dialog[open]')&&!$('#phlb')&&!(S.open&&$('#drawer').contains(document.activeElement)&&/input|textarea|select/i.test(document.activeElement.tagName))&&!uploading&&S.me)refresh()},30000)}
 async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;S.statuses=b.statuses;S.cats=b.categories;S.tickets=b.tickets;S.users=b.users||[]}
 async function refresh(){try{await load();view();if(S.open)openDrawer(S.open,true)}catch(x){}}
 /* ---------- shell ---------- */
@@ -265,17 +330,43 @@ async function gas(body){if(!CFG.gas)throw new Error('ยังไม่ได�
  const j=await r.json().catch(()=>null);if(!j||!j.ok)throw new Error((j&&j.error)||'บริการรูปภาพตอบกลับผิดพลาด');return j}
 function canAttach(t,kind){return kind==='after'?canWork(t):(canWork(t)||t.reporter_id===S.me.id)}
 function photosHtml(t,photos){return ['before','after'].map(k=>{const l=photos.filter(p=>p.kind===k);
- return `<h3>${PH_KIND[k]} (${l.length})</h3>${l.length?`<div class="ph-grid">${l.map(p=>`<div class="ph-cell"><button class="ph" data-full="${esc(p.drive_id)}" title="${esc(p.by_name||'')} · ${esc(fmt(p.created_at))}"><img loading="lazy" alt="${PH_KIND[k]}" src="${phThumb(p.drive_id)}"></button>${(isAdmin()||p.uploaded_by===S.me.id)?`<button class="ph-x" data-rm="${p.id}" aria-label="ลบรูป">×</button>`:''}</div>`).join('')}</div>`:`<div class="ph-empty">ยังไม่มีรูป</div>`}
+ return `<h3>${PH_KIND[k]} (${l.length})</h3>${l.length?`<div class="ph-grid">${l.map(p=>`<div class="ph-cell"><button class="ph" data-full="${esc(p.drive_id)}" title="${esc(p.by_name||'')} · ${esc(fmt(p.created_at))}"><img loading="lazy" decoding="async" alt="${PH_KIND[k]}" src="${phThumb(p.drive_id)}" onerror="phErr(this)"></button>${(isAdmin()||p.uploaded_by===S.me.id)?`<button class="ph-x" data-rm="${p.id}" aria-label="ลบรูป">×</button>`:''}</div>`).join('')}</div>`:`<div class="ph-empty">ยังไม่มีรูป</div>`}
  ${canAttach(t,k)&&l.length<12?`<div class="ph-add"><label class="btn sm" style="margin:0;display:inline-flex">${ic('plus')}เพิ่ม${PH_KIND[k]}<input type="file" accept="image/*" multiple data-up="${k}"></label></div>`:''}`}).join('')}
-function lightbox(id){const d=document.createElement('div');d.id='lb';d.innerHTML=`<button aria-label="ปิด">×</button><img alt="" src="${phFull(id)}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
-async function uploadPhotos(t,kind,files){files=[...files].slice(0,6);if(!files.length)return;toast('กำลังอัปโหลด '+files.length+' รูป…');
+let uploading=false;
+function phErr(i){if(i.dataset.e)return;i.dataset.e=1;i.removeAttribute('src');i.alt='เปิดรูปไม่ได้';i.parentNode.title='รูปไม่แสดง — ตรวจสอบสิทธิ์แชร์ไฟล์บน Drive';i.parentNode.style.cssText='display:grid;place-items:center;font-size:12px;color:#5d6788;text-align:center;padding:6px'}
+function lightbox(id){const d=document.createElement('div');d.id='phlb';d.innerHTML=`<button aria-label="ปิด">×</button><img alt="" src="${phFull(id)}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+async function uploadPhotos(t,kind,files){files=[...files].slice(0,6);if(!files.length||uploading)return;uploading=true;toast('กำลังอัปโหลด '+files.length+' รูป…');$$('[data-up]').forEach(i=>i.disabled=true);
  try{const imgs=await Promise.all(files.map(f=>shrink(f).then(x=>({...x,name:f.name}))));
   const r=await gas({action:'upload',ticket:t.id,kind,files:imgs});let n=0;
   for(const f of r.files){try{await call('sm_api_add_photo',{p_ticket:t.id,p_kind:kind,p_drive_id:f.drive_id,p_name:f.name});n++}catch(x){toast(x.message,true);break}}
   if(n)toast('แนบ'+PH_KIND[kind]+' '+n+' รูปแล้ว')}catch(x){toast(x.message,true)}
- openDrawer(t.id,true)}
+ uploading=false;openDrawer(t.id,true)}
 async function removePhoto(t,id){if(!confirm('ลบรูปนี้?'))return;
  try{await gas({action:'trash',photo:id});await call('sm_api_remove_photo',{p_id:id});toast('ลบรูปแล้ว')}catch(x){toast(x.message,true)}openDrawer(t.id,true)}
+/* ---------- ticket summary: stepper, SLA, times, compare, print ---------- */
+const FLOW=['new','accepted','in_progress','ready_return','closed'],DONE=['closed','unrepairable'];
+function stepper(t){const side=!FLOW.includes(t.status),cur=side?(t.status==='unrepairable'?4:2):FLOW.indexOf(t.status);
+ return `<div class="stp" role="list" aria-label="ความคืบหน้า">${FLOW.map((k,i)=>`<div role="listitem" class="${i<cur||t.status==='closed'?'done':i===cur?'cur':''}"><b>${i<cur||t.status==='closed'?'✓':i+1}</b>${esc(stName(k))}</div>`).join('')}</div>${side?`<div style="margin-top:6px">สถานะขณะนี้: ${stChip(t.status)}</div>`:''}`}
+function lateHtml(t){if(!t.due_date||DONE.includes(t.status))return '';const h=Math.floor((Date.now()-new Date(t.due_date+'T23:59:59'))/36e5);return h>0?`<span class="late2">เกินกำหนด ${h>=48?Math.floor(h/24)+' วัน':h+' ชม.'}</span>`:''}
+function sumHtml(t,r){const first={};r.events.filter(e=>e.kind==='status').forEach(e=>{if(!first[e.to_status])first[e.to_status]=e.created_at});
+ const b=(r.photos||[]).find(p=>p.kind==='before'),a=(r.photos||[]).find(p=>p.kind==='after');
+ return `<div class="panel" style="padding:12px 14px;margin:8px 0"><div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center"><button class="btn sm" id="cp" type="button">คัดลอกเลขที่ ${esc(t.no)}</button><button class="btn sm" id="pr" type="button">พิมพ์ใบงาน</button>${lateHtml(t)}</div>${stepper(t)}
+ <h3>เวลา</h3><dl class="tm"><dt>แจ้งซ่อม</dt><dd>${fmt(t.created_at)}</dd>${t.due_date?`<dt>กำหนดเสร็จ</dt><dd>${fmtD(t.due_date)}</dd>`:''}${S.statuses.filter(s=>first[s.key]&&s.key!=='new').map(s=>`<dt>${esc(s.name)}</dt><dd>${fmt(first[s.key])}</dd>`).join('')}${t.cost!=null&&t.cost!==''?`<dt>ค่าใช้จ่าย</dt><dd>฿${Number(t.cost).toLocaleString('th-TH')}</dd>`:''}</dl>
+ ${b&&a?`<h3>เปรียบเทียบก่อน / หลังซ่อม</h3><div class="cmp"><figure><img alt="ก่อนซ่อม" src="${phThumb(b.drive_id)}" onerror="phErr(this)"><figcaption>ก่อนซ่อม</figcaption></figure><figure><img alt="หลังซ่อม" src="${phThumb(a.drive_id)}" onerror="phErr(this)"><figcaption>หลังซ่อม</figcaption></figure></div>`:''}</div>`}
+function bindSum(t,r){const c=$('#cp'),p=$('#pr');if(c)c.onclick=()=>{(navigator.clipboard?navigator.clipboard.writeText(t.no):Promise.reject()).then(()=>toast('คัดลอกแล้ว'),()=>toast(t.no))};if(p)p.onclick=()=>printTicket(t,r)}
+function printTicket(t,r){const w=window.open('','_blank');if(!w)return toast('เบราว์เซอร์บล็อกหน้าต่างพิมพ์ กรุณาอนุญาต pop-up',true);
+ const row=(k,v)=>`<tr><th>${k}</th><td>${esc(v||'—')}</td></tr>`;
+ w.document.write(`<!doctype html><meta charset="utf-8"><title>${esc(t.no)}</title><style>body{font:14px/1.6 'IBM Plex Sans Thai',Sarabun,sans-serif;margin:24px;color:#111}h1{font-size:20px;margin:0}table{border-collapse:collapse;width:100%;margin-top:12px}th,td{border:1px solid #999;padding:6px 10px;text-align:left;vertical-align:top}th{width:28%;background:#f1f1f1}.sg{display:flex;gap:24px;margin-top:48px}.sg div{flex:1;text-align:center;border-top:1px solid #000;padding-top:6px}</style>
+ <h1>ใบแจ้งซ่อม ${esc(t.no)}</h1><div>โรงพยาบาลสันทราย · พิมพ์เมื่อ ${esc(fmt(new Date()))}</div><table>${row('อาการ',t.title)}${row('ประเภท',cat(t.category).name)}${row('สถานะ',stName(t.status))}${row('ความเร่งด่วน',PRI[t.priority])}${row('ผู้แจ้ง',(t.reporter_name||'')+(t.reporter_dept?' · '+t.reporter_dept:''))}${row('เบอร์ติดต่อ',t.contact_phone)}${row('สถานที่',t.location)}${row('ครุภัณฑ์',t.asset)}${row('ช่างผู้รับผิดชอบ',t.assignee_name)}${row('แจ้งเมื่อ',fmt(t.created_at))}${row('กำหนดเสร็จ',t.due_date?fmtD(t.due_date):'')}${row('รายละเอียด',t.description)}${row('สรุปผลการซ่อม',t.resolution)}${row('ค่าใช้จ่าย (บาท)',t.cost!=null?String(t.cost):'')}</table>
+ <div class="sg"><div>ผู้แจ้งซ่อม</div><div>ช่างผู้ดำเนินการ</div><div>ผู้รับมอบงาน</div></div><script>onload=()=>print()<\/script>`);w.document.close()}
+/* ---------- diagnosis & checklist ---------- */
+const CL0=['ตรวจสอบอาการและความปลอดภัย','ดำเนินการซ่อม/เปลี่ยนอะไหล่','ทดสอบการทำงานหลังซ่อม','ทำความสะอาดพื้นที่','ส่งมอบงานให้ผู้แจ้ง'];
+const clRows=w=>S.cl.map((e,i)=>`<label style="display:flex;gap:8px;align-items:center;margin:2px 0;font-weight:400;color:var(--tx);font-size:14.5px"><input type="checkbox" style="width:auto" data-ci="${i}" ${e.d?'checked':''} ${w?'':'disabled'}>${esc(e.t)}${w?` <button type="button" class="lnk" data-cx="${i}">ลบ</button>`:''}</label>`).join('');
+function diagHtml(t,x,w){S.cl=(x.checklist.length?x.checklist:(w?CL0.map(s=>({t:s,d:false})):[])).map(e=>({t:e.t,d:!!e.d}));if(!w&&!x.diagnosis&&!S.cl.length)return '';
+ return `<h3>ผลตรวจสอบ/วินิจฉัย</h3>${w?`<textarea id="dg" maxlength="2000" style="min-height:60px">${esc(x.diagnosis)}</textarea>`:`<p style="white-space:pre-wrap">${esc(x.diagnosis)||'—'}</p>`}<h3>เช็กลิสต์ <span id="clc"></span></h3><div id="cl">${clRows(w)}</div>${w?`<div class="row" style="margin-top:6px"><input id="cln" maxlength="200" placeholder="เพิ่มรายการเช็กลิสต์"><button class="btn sm" id="cla" type="button" style="flex:0 0 auto">เพิ่ม</button></div><div class="acts"><button class="btn sm p" id="dsv2" type="button">บันทึกผลตรวจสอบ/เช็กลิสต์</button></div>`:''}`}
+function bindDiag(t,w){const el=$('#ext'),cnt=()=>{const c=$('#clc');if(c)c.textContent='('+S.cl.filter(e=>e.d).length+'/'+S.cl.length+')'},bc=()=>{$$('[data-ci]',el).forEach(c=>c.onchange=()=>{S.cl[+c.dataset.ci].d=c.checked;cnt()});$$('[data-cx]',el).forEach(b=>b.onclick=()=>{S.cl.splice(+b.dataset.cx,1);$('#cl').innerHTML=clRows(w);bc();cnt()})};cnt();bc();
+ if($('#cla'))$('#cla').onclick=()=>{const v=$('#cln').value.trim();if(!v)return;S.cl.push({t:v,d:false});$('#cln').value='';$('#cl').innerHTML=clRows(w);bc();cnt()};
+ if($('#dsv2'))$('#dsv2').onclick=async()=>{try{await call('sm_api_save_extra',{p_id:t.id,p_diag:$('#dg').value,p_list:S.cl});toast('บันทึกแล้ว')}catch(e){toast(e.message,true)}}}
 /* ---------- dashboard / extras ---------- */
 const stars=n=>'★'.repeat(n)+'☆'.repeat(5-n);
 function csvExport(){const cols=[['no','เลขที่'],['title','อาการ'],['category','ประเภท'],['status','สถานะ'],['priority','ความเร่งด่วน'],['reporter_name','ผู้แจ้ง'],['assignee_name','ช่าง'],['location','สถานที่'],['asset','ครุภัณฑ์'],['due_date','กำหนดเสร็จ'],['cost','ค่าใช้จ่าย'],['created_at','แจ้งเมื่อ']];
@@ -292,10 +383,10 @@ async function viewDash(m){m.innerHTML='<div class="skel" style="margin:20px"></
 async function loadExtras(t){const el=$('#ext');if(!el)return;
  try{const x=await call('sm_api_extras',{p_id:t.id});if(S.open!==t.id||!$('#ext'))return;const w=canWork(t),mine=t.reporter_id===S.me.id,done=['ready_return','closed'].includes(t.status),rt=x.rating;
   const hrs=x.worklog.reduce((a,b)=>a+Number(b.hours),0);
-  el.innerHTML=`<h3>บันทึกการทำงาน${x.worklog.length?` (รวม ${hrs} ชม.)`:''}</h3>${x.worklog.length?`<ul class="wl">${x.worklog.map(e=>`<li><b>${Number(e.hours)} ชม.</b> · ${esc(e.by_name||'')} · <span style="color:var(--mut)">${esc(fmt(e.created_at))}</span>${(isAdmin()||e.by_name===S.me.display_name)?` <button class="lnk" data-wd="${e.id}">ลบ</button>`:''}<div style="white-space:pre-wrap">${esc(e.note)}</div></li>`).join('')}</ul>`:'<div class="ph-empty">ยังไม่มีบันทึก</div>'}
+  el.innerHTML=diagHtml(t,x,w)+`<h3>บันทึกการทำงาน${x.worklog.length?` (รวม ${hrs} ชม.)`:''}</h3>${x.worklog.length?`<ul class="wl">${x.worklog.map(e=>`<li><b>${Number(e.hours)} ชม.</b> · ${esc(e.by_name||'')} · <span style="color:var(--mut)">${esc(fmt(e.created_at))}</span>${(isAdmin()||e.user_id===S.me.id)?` <button class="lnk" data-wd="${e.id}">ลบ</button>`:''}<div style="white-space:pre-wrap">${esc(e.note)}</div></li>`).join('')}</ul>`:'<div class="ph-empty">ยังไม่มีบันทึก</div>'}
   ${w?`<div class="row" style="margin-top:8px"><div style="flex:0 0 100px"><label for="wh">ชั่วโมง</label><input id="wh" type="number" min="0" max="999" step="0.25"></div><div><label for="wn">รายละเอียดงานที่ทำ</label><input id="wn" maxlength="1000"></div></div><div class="acts"><button class="btn sm" id="wa">บันทึกการทำงาน</button></div>`:''}
   ${(mine&&done)||rt?`<h3>ความพึงพอใจ</h3>${rt?`<div style="font-size:22px;color:#f59e0b">${stars(rt.stars)}</div>${rt.note?`<div style="white-space:pre-wrap">${esc(rt.note)}</div>`:''}`:''}${mine&&done?`<div class="stars" id="stz">${[1,2,3,4,5].map(n=>`<button data-s="${n}" class="${rt&&n<=rt.stars?'on':''}" aria-label="${n} ดาว">★</button>`).join('')}</div><input id="rn" maxlength="500" placeholder="ข้อเสนอแนะ (ไม่บังคับ)" value="${esc(rt?rt.note:'')}"><div class="acts"><button class="btn sm" id="rs">${rt?'แก้ไขคะแนน':'ส่งคะแนน'}</button></div>`:''}`:''}`;
-  let pick=rt?rt.stars:0;$$('[data-s]',el).forEach(b=>b.onclick=()=>{pick=+b.dataset.s;$$('[data-s]',el).forEach(c=>c.classList.toggle('on',+c.dataset.s<=pick))});
+  bindDiag(t,w);let pick=rt?rt.stars:0;$$('[data-s]',el).forEach(b=>b.onclick=()=>{pick=+b.dataset.s;$$('[data-s]',el).forEach(c=>c.classList.toggle('on',+c.dataset.s<=pick))});
   if($('#rs'))$('#rs').onclick=async()=>{if(!pick)return toast('เลือกจำนวนดาวก่อน',true);try{await call('sm_api_rate',{p_id:t.id,p_stars:pick,p_note:$('#rn').value});toast('ขอบคุณสำหรับการประเมิน');loadExtras(t)}catch(e){toast(e.message,true)}};
   if($('#wa'))$('#wa').onclick=async()=>{try{await call('sm_api_add_worklog',{p_id:t.id,p_hours:+$('#wh').value||0,p_note:$('#wn').value});toast('บันทึกแล้ว');loadExtras(t)}catch(e){toast(e.message,true)}};
   $$('[data-wd]',el).forEach(b=>b.onclick=async()=>{if(!confirm('ลบรายการนี้?'))return;try{await call('sm_api_del_worklog',{p_id:b.dataset.wd});loadExtras(t)}catch(e){toast(e.message,true)}})
@@ -306,15 +397,15 @@ async function openDrawer(id,quiet){S.open=id;const dr=$('#drawer');if(!quiet){d
  dr.innerHTML=`<div class="dh"><div style="flex:1"><div style="font-size:13px;color:var(--mut)">${esc(t.no)}</div><h2 style="font-size:18px;color:var(--ink);overflow-wrap:anywhere">${esc(t.title)}</h2><div style="margin-top:6px;display:flex;gap:6px;flex-wrap:wrap">${stChip(t.status)}<span class="chip pr-${t.priority}" style="--c:${t.priority==='urgent'?'var(--pink)':t.priority==='high'?'#b45309':'var(--mut)'}"><i></i>${PRI[t.priority]}</span></div></div><button class="ibtn" id="dx" aria-label="ปิด">${ic('x')}</button></div>
  <div class="db">${w?`<label for="ds">เปลี่ยนสถานะ</label><select id="ds">${S.statuses.map(s=>`<option value="${s.key}"${s.key===t.status?' selected':''}>${esc(s.name)}</option>`).join('')}</select>`:''}
  <dl class="dl"><dt>ประเภท</dt><dd>${esc(cat(t.category).name)}</dd><dt>ผู้แจ้ง</dt><dd>${esc(t.reporter_name)}${t.reporter_dept?' · '+esc(t.reporter_dept):''}</dd><dt>เบอร์ติดต่อ</dt><dd>${esc(t.contact_phone)||'—'}</dd><dt>สถานที่</dt><dd>${esc(t.location)||'—'}</dd><dt>ครุภัณฑ์</dt><dd>${esc(t.asset)||'—'}</dd><dt>ช่างผู้รับผิดชอบ</dt><dd>${esc(t.assignee_name||'รอมอบหมาย')}</dd><dt>แจ้งเมื่อ</dt><dd>${fmt(t.created_at)}</dd>${t.closed_at?`<dt>ปิดงานเมื่อ</dt><dd>${fmt(t.closed_at)}</dd>`:''}</dl>
- <div id="phs">${photosHtml(t,r.photos||[])}</div><div id="ext"></div>
+ <div id="sum">${sumHtml(t,r)}</div><div id="phs">${photosHtml(t,r.photos||[])}</div><div id="ext"></div>
  ${t.description?`<h3>รายละเอียด</h3><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.description)}</p>`:''}
  ${!w&&(t.parts_note||t.vendor||t.resolution)?`<h3>ความคืบหน้าจากช่าง</h3><dl class="dl">${t.parts_note?`<dt>รออะไหล่</dt><dd>${esc(t.parts_note)}</dd>`:''}${t.vendor?`<dt>ส่งซ่อมที่</dt><dd>${esc(t.vendor)}</dd>`:''}${t.resolution?`<dt>สรุป</dt><dd>${esc(t.resolution)}</dd>`:''}</dl>`:''}
  ${isAdmin()?`<h3>มอบหมายช่าง</h3><select id="da"><option value="">— ยังไม่มอบหมาย —</option>${techs.map(u=>`<option value="${u.id}"${u.id===t.assigned_to?' selected':''}>${esc(u.display_name)}</option>`).join('')}</select>`:''}
  ${w?`<h3>บันทึกของช่าง</h3><div class="row"><div><label for="dd">กำหนดเสร็จ</label><input type="date" id="dd" value="${t.due_date||''}"></div><div><label for="dc">ค่าใช้จ่าย (บาท)</label><input type="number" min="0" step="0.01" id="dc" value="${t.cost??''}"></div></div><label for="dp">รออะไหล่/รายการจัดซื้อ</label><input id="dp" value="${esc(t.parts_note)}"><label for="dv">ส่งซ่อมภายนอกที่</label><input id="dv" value="${esc(t.vendor)}"><label for="dr">สรุปผลการซ่อม</label><textarea id="dr">${esc(t.resolution)}</textarea><div class="acts"><button class="btn p" id="dsv">บันทึก</button></div>`:''}
  <h3>ความเคลื่อนไหว</h3><ul class="tl">${r.events.map(e=>`<li class="${e.kind}" style="${e.to_status?`--c:var(--s-${e.to_status})`:''}">${e.kind==='created'?'แจ้งซ่อม':e.kind==='status'?`${esc(stName(e.from_status))} → <b>${esc(stName(e.to_status))}</b>`:e.kind==='comment'?'':esc(e.message)}${e.kind==='comment'?`<div class="bub">${esc(e.message)}</div>`:e.kind==='status'&&e.message?`<div class="bub" style="background:#f1f3fb;border-radius:8px;padding:4px 10px;margin-top:3px">${esc(e.message)}</div>`:''}<small>${esc(e.actor||'ระบบ')} · ${fmt(e.created_at)}</small></li>`).join('')}</ul>
  <label for="cm">ส่งข้อความถึงผู้เกี่ยวข้อง</label><textarea id="cm" maxlength="2000" style="min-height:60px"></textarea><div class="acts"><button class="btn" id="cs">ส่งข้อความ</button>${isAdmin()?`<button class="btn d" id="dl">ลบงาน</button>`:''}</div></div>`;
- dr.classList.add('open');$('.db',dr).scrollTop=sc;$('#dx').onclick=closeDrawer;
-  loadExtras(t);
+ dr.setAttribute('role','dialog');dr.setAttribute('aria-label','รายละเอียดใบแจ้งซ่อม');dr.classList.add('open');$('.db',dr).scrollTop=sc;$('#dx').onclick=closeDrawer;
+  loadExtras(t);bindSum(t,r);
   $$('[data-full]',dr).forEach(b=>b.onclick=()=>lightbox(b.dataset.full));
   $$('[data-rm]',dr).forEach(b=>b.onclick=e=>{e.stopPropagation();removePhoto(t,b.dataset.rm)});
   $$('[data-up]',dr).forEach(i=>i.onchange=()=>uploadPhotos(t,i.dataset.up,i.files));
@@ -325,7 +416,7 @@ async function openDrawer(id,quiet){S.open=id;const dr=$('#drawer');if(!quiet){d
  if($('#dl'))$('#dl').onclick=async()=>{if(!confirm('ลบงาน '+t.no+' ถาวร? ไม่สามารถกู้คืนได้'))return;try{await call('sm_api_delete_ticket',{p_id:id});closeDrawer();toast('ลบงานแล้ว');await refresh()}catch(x){toast(x.message,true)}}
  }catch(x){toast(x.message,true);closeDrawer()}}
 function closeDrawer(){S.open=null;$('#drawer').classList.remove('open')}
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.open&&!$('dialog[open]'))closeDrawer()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;const lb=$('#phlb');if(lb){lb.remove();return}if(S.open&&!$('dialog[open]'))closeDrawer()});
 /* ---------- admin: users & routing ---------- */
 function viewUsers(m){const pend=S.users.filter(u=>u.status==='pending');
  m.innerHTML=(pend.length?`<div class="note">มี ${pend.length} คำขอสร้างบัญชีรออนุมัติ — กด “แก้ไข” แล้วเลือกบทบาทและสถานะ “ใช้งานได้”</div>`:'')+`<div class="bar"><span class="sp"></span><button class="btn p" id="nu">${ic('plus')}เพิ่มผู้ใช้</button></div><div class="tw"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-นามสกุล</th><th>หน่วยงาน</th><th>บทบาท</th><th>สถานะ</th><th>เข้าใช้ล่าสุด</th><th></th></tr></thead><tbody>${S.users.map(u=>`<tr style="cursor:default"><td>${esc(u.username)}</td><td>${esc(u.display_name)}</td><td>${esc(u.department)}</td><td>${ROLE[u.role]}</td><td>${{active:'ใช้งานได้',pending:'<b style="color:#b45309">รออนุมัติ</b>',disabled:'ปิดใช้งาน'}[u.status]}</td><td>${fmt(u.last_login)}</td><td><button class="btn sm" data-u="${u.id}">แก้ไข</button></td></tr>`).join('')}</tbody></table></div>`;
