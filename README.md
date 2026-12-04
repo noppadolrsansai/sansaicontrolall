@@ -31,3 +31,9 @@ Edge Function เรียก `sm_api_bootstrap` เพื่อตรวจว�
 3. `supabase secrets set LINE_LOGIN_CHANNEL_ID=... LINE_LOGIN_CHANNEL_SECRET=...` แล้ว `supabase functions deploy line-login --no-verify-jwt`
 4. แอดมินผูก LINE userId ของช่างในหน้า "จัดการ LINE"
 5. รัน/แก้ `supabase/line_login.sql` ให้สร้าง session ตามระบบเดิม
+
+## Rich Menu (LINE OA Manager)
+1. ปุ่ม "เข้าระบบ" -> Action: ลิงก์, URL = `<SITE_URL>/?line=1` (ต้องตั้ง LINE Login channel + ใส่ LINE_LOGIN_ID ใน js/line.js) หรือใช้แบบข้อความ `เข้าระบบ` เป็นทางเลือก
+2. ปุ่ม "ตารางงานของฉัน" -> Action: ข้อความ, text = `ตารางงานของฉัน` (บอทตอบงานที่ได้รับมอบหมายล่าสุด 8 รายการ)
+3. ปุ่ม "ติดตามรายการ" -> Action: ลิงก์, URL = `<SITE_URL>/?track=1`
+ตั้ง site_url: `insert into sm_line_settings(key,value) values('site_url','https://...') on conflict(key) do update set value=excluded.value;`

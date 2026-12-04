@@ -22,9 +22,9 @@ async function vLine(){const m=$('#main');m.innerHTML='<div class="sk"></div>';l
 const LINE_LOGIN_ID='';   // <- ใส่ Channel ID ของ "LINE Login channel" (ว่าง = ซ่อนปุ่ม)
 function lineLoginStart(){const st=crypto.randomUUID();sessionStorage.lst=st;
  location.href='https://access.line.me/oauth2/v2.1/authorize?'+new URLSearchParams({response_type:'code',client_id:LINE_LOGIN_ID,redirect_uri:location.origin+location.pathname,state:st,scope:'openid'})}
-async function lineLoginCallback(){const p=new URLSearchParams(location.search);if(!p.get('code')||!p.get('state'))return;
+async function lineLoginCallback(){const p=new URLSearchParams(location.search),lt=p.get('lt');if(!lt&&!(p.get('code')&&p.get('state')))return;
  history.replaceState(null,'',location.pathname);
- try{if(p.get('state')!==sessionStorage.lst)throw new Error('state ไม่ตรง กรุณาลองใหม่');sessionStorage.removeItem('lst');
-  const r=await fetch(U+'/functions/v1/line-login',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify({code:p.get('code'),redirect_uri:location.origin+location.pathname})});
+ try{if(!lt){if(p.get('state')!==sessionStorage.lst)throw new Error('state ไม่ตรง กรุณาลองใหม่');sessionStorage.removeItem('lst')}
+  const r=await fetch(U+'/functions/v1/line-login',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+K,'Content-Type':'application/json'},body:JSON.stringify(lt?{lt}:{code:p.get('code'),redirect_uri:location.origin+location.pathname})});
   const j=await r.json();if(!r.ok||!j.token)throw new Error(j.error||'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ');S.t=j.token;localStorage.t=j.token}
  catch(e){setTimeout(()=>toast(e.message,1),300)}}
