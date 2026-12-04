@@ -35,6 +35,8 @@ svg.i.fill{fill:currentColor}
 .btn{text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;border-radius:var(--r);border:1px solid var(--line2);background:#fff;font-weight:500;font-size:14px;white-space:nowrap;transition:background .15s,border-color .15s,transform .1s}
 .btn:hover{background:var(--bg2)}.btn:active{transform:translateY(1px)}
 .btn.p{background:var(--pri);border-color:var(--pri);color:#fff}.btn.p:hover{background:var(--pri-h)}
+.btn.a-acc{--ac:#175cd3}.btn.a-ins{--ac:#0e7090}.btn.a-dg{--ac:#b54708}.btn.a-go,.btn.a-bk{--ac:#6941c6}.btn.a-done{--ac:#067647}.btn.a-close{--ac:#1d2939}.btn.a-xf{--ac:#475467}
+.btn[class*=" a-"]:not(.p){color:var(--ac);border-color:var(--ac)}.btn.p[class*=" a-"]{background:var(--ac);border-color:var(--ac);color:#fff}.btn.p[class*=" a-"]:hover{background:var(--ac);filter:brightness(.88)}.btn.p[class*=" a-"]:focus-visible{outline:3px solid color-mix(in srgb,var(--ac) 35%,transparent);outline-offset:2px}
 .btn.d{color:var(--err)}.btn.d:hover{background:#fef3f2;border-color:#fda29b}
 .btn.s{min-height:34px;padding:0 12px;font-size:13px}
 .btn[disabled]{opacity:.55;pointer-events:none}
@@ -643,15 +645,15 @@ function vList(v,mode){
 const KC={new:'#e08a00',accepted:'#1570ef',inspecting:'#0e9384',in_progress:'#7a5af8',waiting_parts:'#dd2590',outsourced:'#4e5ba6',ready_return:'#667085',closed:'#099250',unrepairable:'#d92d20'};
 /* ---------- kanban (พอร์ตจาก KanbanBoard: pointer drag, placeholder, FLIP, keyboard) ---------- */
 function vBoard(v){
- const model={};S.statuses.forEach(s=>model[s.key]=[]);
- S.tickets.slice().sort((a,b)=>(a.sort_key??0)-(b.sort_key??0)||new Date(b.created_at)-new Date(a.created_at)).forEach(t=>(model[t.status]||(model[t.status]=[])).push(t));
+ const isT=S.me.role==='technician',STS=isT?S.statuses.filter(s=>s.key!=='new'):S.statuses,MAINF=isT?MAIN_T:MAIN,model={};STS.forEach(s=>model[s.key]=[]);
+ S.tickets.slice().sort((a,b)=>(a.sort_key??0)-(b.sort_key??0)||new Date(b.created_at)-new Date(a.created_at)).forEach(t=>{const k=isT&&t.status==='new'?'accepted':t.status;(model[k]||(model[k]=[])).push(t)});
  if(model.closed)model.closed.sort((a,b)=>new Date(b.closed_at||b.updated_at||0)-new Date(a.closed_at||a.updated_at||0));
  const lim={closed:12},waitClose=S.tickets.filter(t=>t.status==='in_progress'&&t.resolution).length;
  v.innerHTML=`<div class="vh"><h1>กระดานงาน</h1><span class="mut sm">${S.tickets.length} รายการ</span>${waitClose&&canClose()?`<span class="chip" style="--c:#067647">แจ้งซ่อมเสร็จ รอปิดงาน ${waitClose}</span>`:''}${isCo()&&S.transfers.length?`<button class="chip" id="xfb" style="--c:#b54708;cursor:pointer;border:0">คำขอโอนงาน ${S.transfers.length}</button>`:''}</div>${S.me.role==='technician'?'<p class="hint">ช่างย้ายงานได้เฉพาะไปขั้นถัดไป ย้อนกลับหรือปิดงานไม่ได้ ถ้าต้องเปลี่ยนผู้ซ่อมให้เปิดใบงานแล้วกด “ขอโอนงาน / เปลี่ยนผู้ซ่อม”</p>':''}<p class="hint">ลากการ์ดเพื่อเปลี่ยนสถานะ หรือโฟกัสที่การ์ดแล้วกดช่องว่าง ใช้ลูกศรย้าย กดช่องว่างอีกครั้งเพื่อวาง (Esc ยกเลิก)</p><div class="kb" id="kt" role="group" aria-label="กระดานงานซ่อม"></div><p id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>`;
  const kt=$('#kt'),live=m=>$('#live').textContent=m;if($('#xfb'))$('#xfb').onclick=()=>transfersDlg();
  const card=t=>`<div class="kd" data-id="${t.id}" tabindex="0" role="button" aria-roledescription="การ์ดที่ลากได้" aria-label="${esc(t.no+' '+t.title)} กดช่องว่างเพื่อยก"><div class="row" style="gap:6px"><span class="tag">${esc(catName(t.category))}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${t.status==='in_progress'&&t.resolution?'<span class="chip" style="--c:#067647">รอปิดงาน</span>':''}${xfOf(t)?'<span class="chip" style="--c:#b54708">รอรับโอน</span>':''}</div><div class="t1">${esc(t.title)}</div><div class="t2">${esc(t.no)}${t.location?' · '+esc(t.location):''}</div>${t.status==='waiting_parts'&&t.parts_note?`<div class="t3">รอ: ${esc(t.parts_note)}</div>`:''}<div class="ft">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}${fd(t.due_date)}</span>`:'<span></span>'}<span class="sp"></span>${t.assignee_name?`<span class="av" title="${esc(t.assignee_name)}">${ini(t.assignee_name)}</span>`:'<span class="mut">รอมอบหมาย</span>'}</div></div>`;
  const col=s=>{const n=model[s.key].length,lm=lim[s.key]||1e9;return `<div class="kc" data-col="${s.key}" style="--c:${KC[s.key]||'#475467'}"><div class="kh"><i></i><h3>${esc(s.name)}</h3><span class="n">${n}</span></div><div class="kl" data-list="${s.key}">${model[s.key].slice(0,lm).map(card).join('')}</div>${n>lm?`<button class="btn s kmore" data-more="${s.key}">แสดงเพิ่ม (${n-lm})</button>`:''}</div>`};
- const paint=()=>{const sh=$('#sheet'),sy=sh.scrollTop,main=MAIN.map(k=>S.statuses.find(s=>s.key===k)).filter(Boolean),sub=S.statuses.filter(s=>!MAIN.includes(s.key));
+ const paint=()=>{const sh=$('#sheet'),sy=sh.scrollTop,main=MAINF.map(k=>STS.find(s=>s.key===k)).filter(Boolean),sub=STS.filter(s=>!MAINF.includes(s.key));
   kt.innerHTML=`<div class="kt main">${main.map(col).join('')}</div>${sub.length?`<div class="kgh"><h2>สถานะอื่น ๆ</h2><span class="mut sm">${sub.map(s=>esc(s.name)).join(' · ')}</span></div><div class="kt sub">${sub.map(col).join('')}</div>`:''}`;
   wire();$$('[data-more]',kt).forEach(b=>b.onclick=()=>{lim[b.dataset.more]+=12;paint()});sh.scrollTop=sy};
  const find=id=>{for(const k in model){const i=model[k].findIndex(t=>t.id===id);if(i>-1)return{col:k,i,t:model[k][i]}}};
@@ -689,9 +691,9 @@ function vBoard(v){
  function key(e,el){const id=el.dataset.id,f=find(id);if(!f)return;
   if(e.key===' '||e.key==='Enter'){e.preventDefault();if(grab&&grab.id===id){const o=grab;grab=null;el.classList.remove('gb');const n=find(id);live(`วาง ${f.t.title} ที่ ${stName(n.col)} ลำดับ ${n.i+1}`);persist(id,n.col,n.i,o.col)}else{grab={id,col:f.col,i:f.i};el.classList.add('gb');live(`ยก ${f.t.title} แล้ว ใช้ลูกศรเพื่อย้าย`)}return}
   if(e.key==='Escape'&&grab&&grab.id===id){e.preventDefault();moveLocal(id,grab.col,grab.i);grab=null;paint();$(`.kd[data-id="${id}"]`,kt)?.focus();live('ยกเลิกการย้าย');return}
-  if(!grab||grab.id!==id)return;const ci=S.statuses.findIndex(s=>s.key===f.col);let to=null;
+  if(!grab||grab.id!==id)return;const ci=STS.findIndex(s=>s.key===f.col);let to=null;
   if(e.key==='ArrowUp')to=[f.col,Math.max(0,f.i-1)];if(e.key==='ArrowDown')to=[f.col,Math.min(model[f.col].length-1,f.i+1)];
-  if(e.key==='ArrowLeft'&&ci>0){const c=S.statuses[ci-1].key;to=[c,Math.min(f.i,model[c].length)]}if(e.key==='ArrowRight'&&ci<S.statuses.length-1){const c=S.statuses[ci+1].key;to=[c,Math.min(f.i,model[c].length)]}
+  if(e.key==='ArrowLeft'&&ci>0){const c=STS[ci-1].key;to=[c,Math.min(f.i,model[c].length)]}if(e.key==='ArrowRight'&&ci<STS.length-1){const c=STS[ci+1].key;to=[c,Math.min(f.i,model[c].length)]}
   if(to){e.preventDefault();moveLocal(id,to[0],to[1]);paint();const n=$(`.kd[data-id="${id}"]`,kt);n.classList.add('gb');n.focus({preventScroll:false});live(`${f.t.title} อยู่ที่ ${stName(to[0])} ลำดับ ${to[1]+1}`)}}
  function wire(){$$('.kd',kt).forEach(el=>{let sx,sy,tmr,moved;
   el.onkeydown=e=>key(e,el);
@@ -771,7 +773,7 @@ function paintT(){
 function tOv(b,t,w,ev,ph,x){
  const isRep=t.reporter_id===S.me.id,canEdit=w||(isRep&&t.status==='new'),canRate=isRep&&['ready_return','closed'].includes(t.status),techs=S.users.filter(u=>u.role==='technician'&&u.status==='active');
  const acts=actionsFor(t);
- b.innerHTML=`${xfBanner(t)}<div class="act">${acts.map((a,i)=>`<button class="btn ${i?'':'p '}s" data-ak="${a.k}">${ic(a.icon,16)}${a.label}</button>`).join('')}${w?`<button class="btn s" id="a1">เปลี่ยนสถานะ</button>`:''}${canEdit?`<button class="btn s" id="a2">${ic('edit',16)}แก้ไข</button>`:''}${canRate?`<button class="btn s" id="a3">${ic('star',16)}${x.rating?'แก้คะแนน':'ให้คะแนน'}</button>`:''}<button class="btn s" id="a4">${ic('link',16)}คัดลอกลิงก์ติดตาม</button>${S.me.role==='admin'?`<button class="btn s d" id="a5">${ic('trash',16)}ลบ</button>`:''}</div>
+ b.innerHTML=`${xfBanner(t)}<div class="act">${acts.map((a,i)=>`<button class="btn ${i?'':'p '}s a-${a.k}" data-ak="${a.k}">${ic(a.icon,16)}${a.label}</button>`).join('')}${w?`<button class="btn s" id="a1">เปลี่ยนสถานะ</button>`:''}${canEdit?`<button class="btn s" id="a2">${ic('edit',16)}แก้ไข</button>`:''}${canRate?`<button class="btn s" id="a3">${ic('star',16)}${x.rating?'แก้คะแนน':'ให้คะแนน'}</button>`:''}<button class="btn s" id="a4">${ic('link',16)}คัดลอกลิงก์ติดตาม</button>${S.me.role==='admin'?`<button class="btn s d" id="a5">${ic('trash',16)}ลบ</button>`:''}</div>
  ${isCo()?`<div class="asg"><span class="sm mut">ช่างผู้รับผิดชอบ</span><b>${esc(t.assignee_name||'ยังไม่มอบหมาย')}</b>${(()=>{const k=S.techs.find(x=>x.id===t.assigned_to);return k?`<span class="sm mut">งานค้าง ${k.open}</span>`:''})()}<span class="sp"></span>${['closed','unrepairable'].includes(t.status)?'':`<button class="btn s p" id="as">${ic('user',16)}${t.assigned_to?'เปลี่ยนช่าง':'มอบหมายช่าง'}</button>`}</div>`:''}
  <dl class="kv sec"><dt>ประเภท</dt><dd>${esc(catName(t.category))}</dd><dt>ความเร่งด่วน</dt><dd>${PRI[t.priority]||''}</dd><dt>ผู้แจ้ง</dt><dd>${esc(t.reporter_name||'—')}${t.reporter_dept?' · '+esc(t.reporter_dept):''}</dd><dt>เบอร์ติดต่อ</dt><dd>${t.contact_phone?`<a href="tel:${esc(t.contact_phone)}">${esc(t.contact_phone)}</a>`:'—'}</dd><dt>สถานที่</dt><dd>${esc(t.location||'—')}</dd><dt>ครุภัณฑ์</dt><dd>${esc(t.asset||'—')}</dd><dt>ช่าง</dt><dd>${esc(t.assignee_name||'รอมอบหมาย')}</dd><dt>แจ้งเมื่อ</dt><dd>${fdt(t.created_at)}</dd><dt>รับเรื่อง</dt><dd>${fdt(t.accepted_at)}</dd><dt>กำหนดเสร็จ</dt><dd style="${overdue(t)?'color:var(--err);font-weight:500':''}">${t.due_date?fd(t.due_date):'ยังไม่กำหนด'}</dd>${t.finished_at?`<dt>ซ่อมเสร็จ</dt><dd>${fdt(t.finished_at)}</dd>`:''}${t.closed_at?`<dt>ปิดงาน</dt><dd>${fdt(t.closed_at)}</dd>`:''}</dl>
  ${t.description?`<section class="sec"><h4>รายละเอียด</h4><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.description)}</p></section>`:''}
@@ -860,7 +862,9 @@ function tAc(b,t,w,ev){
  $('#cs',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_add_comment',{p_id:t.id,p_msg:$('#cm',b).value});await reloadT()})}
 
 /* ---------- สถานะ / สิทธิ์ / ขั้นตอนงานช่าง ---------- */
-const MAIN=['new','accepted','in_progress','closed'];   /* 4 สถานะหลักบนกระดาน (แถวบน) */
+/* สถานะหลักบนกระดาน (แถวบน): ช่างเริ่มที่ "รับเรื่องแล้ว" (งานมาจากการมอบหมาย จึงไม่เห็น "แจ้งซ่อม") บทบาทอื่นเริ่มที่ "แจ้งซ่อม" */
+const MAIN_T=['accepted','inspecting','in_progress','closed'];
+const MAIN=['new','inspecting','in_progress','closed'];
 const WF=['new','accepted','inspecting','waiting_parts','in_progress','outsourced','closed','unrepairable'];
 const STEPS=[['new','แจ้งซ่อม'],['accepted','รับเรื่อง'],['inspecting','ตรวจสอบ'],['waiting_parts','รออะไหล่'],['in_progress','ซ่อม'],['closed','ปิดงาน']];
 const stepIdx=t=>({new:0,accepted:1,inspecting:2,waiting_parts:3,in_progress:4,outsourced:4,ready_return:4,closed:5,unrepairable:5})[t.status]??0;
@@ -1006,8 +1010,8 @@ function wireXf(root,after){const done=async m=>{toast(m);if(after)after();await
 function transfersDlg(){const d=dlg('คำขอโอนงานที่รอยอมรับ',S.transfers.length?S.transfers.map(x=>xfRow(x,S.me.id)).join(''):'<p class="mut">ไม่มีคำขอที่รออยู่</p>',`<button class="btn" data-x>ปิด</button>`);d.style.width='min(640px,calc(100vw - 24px))';wireXf(d,()=>d.close())}
 
 /* ---------- งานของช่าง: เห็นเฉพาะงานของตัวเอง กดอัปเดตได้ทันที ---------- */
-const JG=[['open','ที่ต้องทำ',['new','accepted','inspecting','waiting_parts','in_progress','outsourced','ready_return']],['todo','รอตรวจสอบ',['new','accepted']],['insp','กำลังตรวจสอบ',['inspecting']],['wait','รออะไหล่',['waiting_parts']],['fix','กำลังซ่อม',['in_progress','outsourced','ready_return']],['done','ปิดแล้ว',['closed','unrepairable']]];
-let jtab='open';
+const JG=[['todo','รับเรื่องแล้ว',['new','accepted']],['insp','กำลังตรวจสอบ',['inspecting']],['fix','กำลังซ่อม',['waiting_parts','in_progress','outsourced','ready_return']],['done','ปิดงาน',['closed','unrepairable']]];
+let jtab='todo';
 function vJobs(v){
  const mine=S.tickets.filter(t=>t.assigned_to===S.me.id),cnt=g=>mine.filter(t=>g[2].includes(t.status)).length,cur=JG.find(g=>g[0]===jtab)||JG[0];
  const rk=t=>(overdue(t)?-10:0)+(PR[t.priority]??2);
@@ -1019,7 +1023,7 @@ function vJobs(v){
   <div class="jl">${ic('pin',14)}<span>${esc(t.location||'ไม่ระบุสถานที่')}${t.asset?' · '+esc(t.asset):''}</span></div>
   ${t.status==='waiting_parts'&&t.parts_note?`<div class="jn">รอ: ${esc(t.parts_note)}</div>`:''}${t.status==='in_progress'&&t.resolution?'<div class="jn dn">แจ้งซ่อมเสร็จแล้ว รอผู้ประสานงานปิดงาน</div>':''}
   <div class="jp" aria-hidden="true">${STEPS.map((s,i)=>`<i class="${i<=ci?'on':''}${i===ci&&!ENDST.includes(t.status)?' live':''}"></i>`).join('')}</div>
-  <div class="jf">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}กำหนด ${fd(t.due_date)}</span>`:`<span class="dd">${ic('clock',14)}${ago(t.created_at)}</span>`}<span class="sp"></span>${a?`<button class="btn p s" data-ja="${t.id}">${ic(a.icon,16)}${a.label}</button>`:''}</div></article>`};
+  <div class="jf">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}กำหนด ${fd(t.due_date)}</span>`:`<span class="dd">${ic('clock',14)}${ago(t.created_at)}</span>`}<span class="sp"></span>${a?`<button class="btn p s a-${a.k}" data-ja="${t.id}">${ic(a.icon,16)}${a.label}</button>`:''}</div></article>`};
  v.innerHTML=`<div class="vh"><h1>งานของฉัน</h1><span class="mut sm">${esc(S.me.display_name)}</span><div class="sp"></div><button class="btn s" id="jr">${ic('refresh',16)}รีเฟรช</button></div>
  ${xfPanel()}<div class="jtabs" role="tablist" aria-label="กรองงานตามสถานะ">${JG.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-jt="${g[0]}">${g[1]} <span class="n">${cnt(g)}</span></button>`).join('')}</div>
  ${list.length?`<div class="jg">${list.map(jcard).join('')}</div>`:`<div class="empty">${ic('inbox')}<p>${mine.length?'ไม่มีงานในกลุ่มนี้':'ยังไม่มีงานที่ผู้ประสานงานมอบหมายให้คุณ'}</p></div>`}`;
@@ -1030,8 +1034,19 @@ function vJobs(v){
 
 /* ---------- notifications ---------- */
 const NK={created:['plus','แจ้งซ่อมใหม่'],status:['checks','เปลี่ยนสถานะ'],assign:['user','มอบหมายงาน'],comment:['send','ความคิดเห็นใหม่'],photo:['image','รูปภาพ'],edit:['edit','แก้ไขข้อมูล'],transfer:['route','โอนงาน']};
+/* ---------- เสียงแจ้งเตือน (สร้างด้วย Web Audio ไม่ต้องมีไฟล์เสียง; เปิดได้หลังผู้ใช้แตะหน้าจอครั้งแรกตามข้อกำหนดของเบราว์เซอร์) ---------- */
+const SND={ctx:null,on:(()=>{try{return localStorage.getItem('sm_snd')!=='off'}catch{return true}})(),
+ unlock(){try{if(!this.ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return;this.ctx=new A()}if(this.ctx.state==='suspended')this.ctx.resume()}catch{}},
+ set(v){this.on=v;try{localStorage.setItem('sm_snd',v?'on':'off')}catch{}},
+ tone(f,t0,d,vol){const c=this.ctx,o=c.createOscillator(),g=c.createGain();o.type='sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,c.currentTime+t0);g.gain.exponentialRampToValueAtTime(vol,c.currentTime+t0+.02);g.gain.exponentialRampToValueAtTime(0.0001,c.currentTime+t0+d);o.connect(g);g.connect(c.destination);o.start(c.currentTime+t0);o.stop(c.currentTime+t0+d+.05)},
+ play(kind,force){if(!this.on&&!force)return;this.unlock();if(!this.ctx||this.ctx.state!=='running')return;
+  if(kind==='assign'||kind==='created'||kind==='urgent'){this.tone(784,0,.18,.28);this.tone(988,.16,.18,.28);this.tone(1175,.32,.32,.28)}   /* งานใหม่/มอบหมาย: 3 โน้ตสูงขึ้น */
+  else if(kind==='transfer'){this.tone(659,0,.2,.26);this.tone(523,.2,.3,.26)}                                                           /* โอนงาน: 2 โน้ตลง */
+  else{this.tone(880,0,.16,.22);this.tone(1175,.14,.26,.22)}}};                                                                          /* อื่น ๆ: ติ๊งสั้น 2 โน้ต */
+['pointerdown','keydown','touchstart'].forEach(ev=>addEventListener(ev,()=>SND.unlock(),{once:true,passive:true}));
 async function loadNotifs(first){try{const r=await call('sm_api_notifs');applyN(r,first)}catch{}}
 function applyN(r,first){const max=Math.max(0,...r.items.map(i=>i.id));
+ if(!first&&S.maxN!==null){const nw=r.items.filter(i=>i.id>S.maxN&&!i.read);if(nw.length)SND.play(nw.some(i=>i.kind==='assign'||i.kind==='created')?'assign':nw.some(i=>i.kind==='transfer')?'transfer':'other')}
  if(!first&&S.maxN!==null)r.items.filter(i=>i.id>S.maxN&&!i.read).slice(0,3).forEach(i=>{toast(`${i.no||''} ${i.message||NK[i.kind]?.[1]||''}`.trim());if('Notification'in window&&Notification.permission==='granted'&&document.hidden)try{new Notification(NK[i.kind]?.[1]||'งานซ่อม',{body:`${i.no||''} ${i.title||''}\n${i.message||''}`.trim(),icon:CFG.logo,tag:'sm'+i.id})}catch{}});
  S.maxN=Math.max(S.maxN||0,max);S.notifs=r;const b=$('#nbd');if(b){b.hidden=!r.unread;b.textContent=r.unread>99?'99+':r.unread}document.title=(r.unread?`(${r.unread}) `:'')+'Sansai Maintenance System';if($('#np'))paintN()}
 function toggleNotif(){if($('#np'))return closeNotif();const p=document.createElement('div');p.className='np';p.id='np';p.setAttribute('role','dialog');p.setAttribute('aria-label','การแจ้งเตือน');document.body.append(p);paintN();$('#nx')?.focus();loadNotifs(false)}
@@ -1039,8 +1054,9 @@ function closeNotif(){$('#np')?.remove()}
 function paintN(){const p=$('#np');if(!p)return;const all=S.notifs.items,items=S.ntab==='un'?all.filter(i=>!i.read):all,perm='Notification'in window?Notification.permission:'denied';
  p.innerHTML=`<div class="nh"><b>การแจ้งเตือน</b><button class="ib" id="nx" aria-label="ปิดการแจ้งเตือน">${ic('x')}</button></div><div class="dtabs" role="tablist"><button class="dt${S.ntab==='all'?' on':''}" role="tab" aria-selected="${S.ntab==='all'}" data-nt="all">ทั้งหมด</button><button class="dt${S.ntab==='un'?' on':''}" role="tab" aria-selected="${S.ntab==='un'}" data-nt="un">ยังไม่อ่าน${S.notifs.unread?`<span class="c">${S.notifs.unread}</span>`:''}</button></div>
  <div class="nb">${items.length?items.map(i=>`<button class="ni2${i.read?' rd':''}" data-n="${i.id}" data-t="${i.ticket_id||''}"><span class="d"></span><span class="tx"><b>${esc(NK[i.kind]?.[1]||'การแจ้งเตือน')}${i.no?' · '+esc(i.no):''}</b><span class="sm">${esc(i.title||'')}${i.message?' — '+esc(i.message):''}</span><span class="sm mut" style="display:block">${ago(i.created_at)}</span></span></button>`).join(''):`<div class="empty">${ic('bell')}<p>${S.ntab==='un'?'ไม่มีรายการที่ยังไม่อ่าน':'ยังไม่มีการแจ้งเตือน'}</p></div>`}</div>
- <div class="nf"><button class="btn s" id="nr" ${S.notifs.unread?'':'disabled'}>${ic('checks',16)}อ่านทั้งหมด</button>${perm==='default'?`<button class="btn s" id="np2">เปิดแจ้งเตือนบนอุปกรณ์</button>`:perm==='denied'?'<span class="sm mut">แจ้งเตือนบนอุปกรณ์ถูกปิดในเบราว์เซอร์</span>':'<span class="sm mut">เปิดแจ้งเตือนบนอุปกรณ์แล้ว</span>'}</div>`;
+ <div class="nf"><button class="btn s" id="snd" aria-pressed="${SND.on}" title="เปิด/ปิดเสียงแจ้งเตือน (กดเพื่อทดลองฟัง)">${ic('bell',16)}เสียง: ${SND.on?'เปิด':'ปิด'}</button><button class="btn s" id="nr" ${S.notifs.unread?'':'disabled'}>${ic('checks',16)}อ่านทั้งหมด</button>${perm==='default'?`<button class="btn s" id="np2">เปิดแจ้งเตือนบนอุปกรณ์</button>`:perm==='denied'?'<span class="sm mut">แจ้งเตือนบนอุปกรณ์ถูกปิดในเบราว์เซอร์</span>':'<span class="sm mut">เปิดแจ้งเตือนบนอุปกรณ์แล้ว</span>'}</div>`;
  $('#nx').onclick=closeNotif;$$('[data-nt]',p).forEach(b=>b.onclick=()=>{S.ntab=b.dataset.nt;paintN()});
+ $('#snd').onclick=()=>{SND.unlock();SND.set(!SND.on);if(SND.on)SND.play('assign',true);paintN()};
  $('#nr').onclick=async()=>{try{applyN(await call('sm_api_notifs_read',{p_id:null}),true)}catch(e){toast(e.message,1)}};
  if($('#np2'))$('#np2').onclick=async()=>{try{await Notification.requestPermission()}catch{}paintN()};
  $$('.ni2',p).forEach(b=>b.onclick=async()=>{const id=+b.dataset.n,t=b.dataset.t;closeNotif();if(t){if(!S.tickets.some(x=>x.id===t))await load().catch(()=>{});if(S.tickets.some(x=>x.id===t))openT(t);else if(navFor(S.me.role).includes('jobs')){setNav('jobs');toast('ดูคำขอโอนงานได้ที่หน้างานของฉัน')}else toast('ไม่พบใบงานนี้ในรายการของคุณ',1)}try{applyN(await call('sm_api_notifs_read',{p_id:id}),true)}catch{}})}
