@@ -1,0 +1,229 @@
+/* ============================================================
+   demo.js — โหมดจำลองข้อมูลสำหรับผู้บริหาร
+   - ไม่เรียก Supabase / LINE จริงเลย ข้อมูลทั้งหมดอยู่ในหน่วยความจำของเบราว์เซอร์
+   - ปิดหน้าต่างหรือกด "รีเซ็ต" แล้วข้อมูลกลับเป็นชุดตัวอย่างเดิม
+   - index.html ส่งทุก rpc() ที่ขึ้นต้นด้วย sm_api_ มาที่ DEMO.api() เมื่อ S.demo = true
+   ============================================================ */
+const DEMO = (() => {
+  const H = 36e5, DAY = 864e5;
+  const STAT = [['new', 'แจ้งซ่อม (รอรับเรื่อง)'], ['accepted', 'รับเรื่องแล้ว'], ['in_progress', 'กำลังซ่อม'], ['waiting_parts', 'รออะไหล่/รอจัดซื้อ'], ['outsourced', 'ส่งซ่อมภายนอก'], ['ready_return', 'ซ่อมเสร็จ รอส่งคืน'], ['closed', 'ปิดงาน'], ['unrepairable', 'ซ่อมไม่ได้/เสนอจำหน่าย']];
+  const SN = Object.fromEntries(STAT);
+  const OPEN = k => !['closed', 'unrepairable'].includes(k);
+  const iso = ms => new Date(ms).toISOString();
+  const pick = a => a[Math.floor(Math.random() * a.length)];
+
+  const CATS0 = [['el', 'ไฟฟ้า/แสงสว่าง', 'd-t1'], ['ac', 'เครื่องปรับอากาศ/ระบายอากาศ', 'd-t2'], ['pl', 'ประปา/สุขาภิบาล', 'd-t4'], ['bm', 'เครื่องมือแพทย์', 'd-t3'], ['it', 'คอมพิวเตอร์/เครือข่าย', 'd-t3'], ['bd', 'อาคาร/โครงสร้าง', 'd-t1'], ['fn', 'เฟอร์นิเจอร์/ครุภัณฑ์สำนักงาน', 'd-t4']];
+  const USERS0 = [
+    ['d-admin', 'admin.demo', 'ผู้ดูแลระบบ (ตัวอย่าง)', 'งานซ่อมบำรุง', 'admin'],
+    ['d-t1', 'somchai', 'ช่างสมชาย ใจดี', 'งานซ่อมบำรุง', 'technician'],
+    ['d-t2', 'wichai', 'ช่างวิชัย แสงทอง', 'งานซ่อมบำรุง', 'technician'],
+    ['d-t3', 'prasert', 'ช่างประเสริฐ ดีเลิศ', 'งานซ่อมบำรุง', 'technician'],
+    ['d-t4', 'anan', 'ช่างอนันต์ มั่นคง', 'งานซ่อมบำรุง', 'technician'],
+    ['d-r1', 'kamala', 'พว.กมลา สุขใจ', 'งานผู้ป่วยนอก (OPD)', 'reporter'],
+    ['d-r2', 'suree', 'คุณสุรีย์ ปัญญา', 'ตึกผู้ป่วยใน', 'reporter'],
+    ['d-r3', 'thana', 'คุณธนา ใจเย็น', 'ห้องฉุกเฉิน', 'reporter'],
+    ['d-r4', 'pimjai', 'คุณพิมพ์ใจ รักงาน', 'งานเวชระเบียน', 'reporter']
+  ];
+  /* [หัวข้อ, ครุภัณฑ์, สถานที่, หมวด, ความเร่งด่วน, สถานะ, อายุ(ชม.), ช่าง(0=ยังไม่มอบหมาย), กำหนดเสร็จ(วัน จากวันนี้), ผู้แจ้ง(0-3)] */
+  const SEED = [
+    ['เก้าอี้พนักพิงหัก นั่งแล้วเอน', 'เก้าอี้สำนักงาน (3 ตัว)', 'งานเวชระเบียน ชั้น 1', 'fn', 'normal', 'new', 5, 0, null, 3],
+    ['หลอดไฟทางเดินดับหลายดวง', 'หลอดไฟ LED ทางเดิน', 'อาคารผู้ป่วยนอก ทางเดินไปห้องยา', 'el', 'high', 'new', 9, 0, null, 0],
+    ['ก๊อกน้ำอ่างล้างมือรั่วไม่หยุด', 'ก๊อกน้ำอ่างล้างมือ', 'ห้องน้ำผู้ป่วย ชั้น 2', 'pl', 'normal', 'new', 20, 0, null, 1],
+    ['เครื่องพิมพ์ใบสั่งยาไม่ติด', 'เครื่องพิมพ์ Epson', 'ห้องจ่ายยา', 'it', 'urgent', 'new', 2, 0, null, 0],
+    ['โต๊ะประชุมขาโยก', 'โต๊ะประชุมใหญ่', 'ห้องประชุมชั้น 4', 'fn', 'low', 'new', 30, 0, null, 3],
+    ['แอร์ห้องตรวจไม่เย็น', 'เครื่องปรับอากาศ 24,000 BTU', 'OPD ห้องตรวจ 3', 'ac', 'high', 'accepted', 30, 2, 3, 0],
+    ['ประตูอัตโนมัติค้าง ปิดไม่สนิท', 'ประตูอัตโนมัติ', 'ทางเข้าห้องฉุกเฉิน', 'bd', 'urgent', 'accepted', 12, 1, 1, 2],
+    ['เตียงผู้ป่วยปรับระดับไม่ได้', 'เตียงผู้ป่วยไฟฟ้า', 'ตึกผู้ป่วยใน ชั้น 3 เตียง 12', 'bm', 'high', 'accepted', 40, 3, 2, 1],
+    ['ปลั๊กไฟชำรุด ไฟช็อต', 'ปลั๊กพ่วง', 'ห้องพักพยาบาล ชั้น 2', 'el', 'high', 'accepted', 18, 1, 1, 1],
+    ['เก้าอี้ทำฟันไฮดรอลิกตก', 'เก้าอี้ทำฟัน', 'คลินิกทันตกรรม', 'bm', 'high', 'in_progress', 70, 3, 2, 0],
+    ['โต๊ะผ่าตัดควบคุมไฟฟ้าขัดข้อง', 'โต๊ะผ่าตัด', 'ห้องผ่าตัด 2', 'bm', 'urgent', 'in_progress', 26, 3, 1, 2],
+    ['คอมพิวเตอร์เปิดไม่ติด', 'คอมพิวเตอร์ตั้งโต๊ะ PC-0412', 'งานประกันสุขภาพ', 'it', 'normal', 'in_progress', 52, 3, 2, 3],
+    ['แอร์น้ำหยด ฝ้าเปียก', 'เครื่องปรับอากาศ 36,000 BTU', 'ห้องประชุมชั้น 4', 'ac', 'normal', 'in_progress', 96, 2, -1, 3],
+    ['ปั๊มน้ำชั้นดาดฟ้าทำงานผิดปกติ', 'ปั๊มน้ำ 2 HP', 'ดาดฟ้า อาคาร A', 'pl', 'urgent', 'in_progress', 34, 4, 1, 1],
+    ['โต๊ะวางเครื่องมือล้อล็อกไม่อยู่', 'รถเข็นเครื่องมือ', 'ห้องทำแผล', 'fn', 'low', 'in_progress', 60, 4, 3, 0],
+    ['เครือข่าย LAN ช้า เปิดระบบ HosXP ไม่ได้', 'สวิตช์เครือข่าย', 'ห้องบัตร ชั้น 1', 'it', 'urgent', 'in_progress', 14, 3, 0, 3],
+    ['ไฟฉุกเฉินทางหนีไฟไม่ติด', 'ไฟฉุกเฉิน', 'บันไดหนีไฟ ชั้น 3', 'el', 'high', 'in_progress', 48, 1, 2, 1],
+    ['ตู้เย็นเก็บวัคซีนอุณหภูมิไม่คงที่', 'ตู้เย็นเก็บวัคซีน', 'คลินิกเด็กดี (WBC)', 'ac', 'urgent', 'waiting_parts', 120, 2, 4, 0, { parts_note: 'รอคอมเพรสเซอร์ ประมาณ 5 วัน' }],
+    ['รถเข็นผู้ป่วยล้อหน้าแตก', 'รถเข็นผู้ป่วย (Wheelchair)', 'ทางเข้า OPD', 'fn', 'normal', 'waiting_parts', 150, 4, 5, 0, { parts_note: 'รอยางล้อ 2 ชิ้น' }],
+    ['เครื่องวัดความดันดิจิทัลแสดงค่าผิดเพี้ยน', 'เครื่องวัดความดัน', 'OPD จุดคัดกรอง', 'bm', 'normal', 'waiting_parts', 100, 3, 6, 0, { parts_note: 'รอแผ่นวงจรจากผู้ผลิต' }],
+    ['พัดลมดูดอากาศห้องน้ำเสียงดัง', 'พัดลมดูดอากาศ', 'ห้องน้ำชาย ชั้น 1', 'el', 'low', 'waiting_parts', 200, 1, 7, 1, { parts_note: 'รอมอเตอร์พัดลม' }],
+    ['เครื่องวัดสัญญาณชีพ (Monitor) จอดับ', 'Patient Monitor', 'ห้องฉุกเฉิน', 'bm', 'urgent', 'outsourced', 170, 3, 6, 2, { vendor: 'บริษัท เมดิเทค เชียงใหม่ จำกัด' }],
+    ['เครื่องถ่ายเอกสารกระดาษติดบ่อย', 'เครื่องถ่ายเอกสาร Ricoh', 'งานธุรการ', 'it', 'normal', 'outsourced', 140, 3, 5, 3, { vendor: 'ร้านโอเอ เซอร์วิส' }],
+    ['เครื่องทำน้ำเย็น Chiller มีเสียงดัง', 'Chiller', 'ห้องเครื่อง อาคาร B', 'ac', 'high', 'outsourced', 220, 2, 9, 1, { vendor: 'บริษัท แอร์เทค จำกัด' }],
+    ['เก้าอี้นั่งรอผู้ป่วยขาหัก', 'เก้าอี้นั่งรอ 4 ที่นั่ง', 'โถงรอรับบริการ OPD', 'fn', 'normal', 'ready_return', 80, 4, null, 0, { resolution: 'เชื่อมซ่อมขาและเปลี่ยนสกรู ทดสอบรับน้ำหนักแล้ว', cost: 350 }],
+    ['หลอดไฟห้องตรวจ 2 ไม่ติด', 'โคมไฟ LED', 'OPD ห้องตรวจ 2', 'el', 'normal', 'ready_return', 50, 1, null, 0, { resolution: 'เปลี่ยนบัลลาสต์และหลอด LED', cost: 480 }],
+    ['เครื่องวัดอุณหภูมิหน้าผากไม่แสดงผล', 'เครื่องวัดไข้อินฟราเรด', 'จุดคัดกรองหน้าโรงพยาบาล', 'bm', 'normal', 'ready_return', 64, 3, null, 2, { resolution: 'เปลี่ยนแบตเตอรี่และปรับเทียบค่า' }],
+    ['ท่อน้ำทิ้งอ่างล้างมืออุดตัน', 'ท่อน้ำทิ้ง', 'ห้องทำแผล', 'pl', 'normal', 'ready_return', 44, 4, null, 0, { resolution: 'ล้างท่อและเปลี่ยนตะแกรงกรอง' }],
+    ['ก๊อกน้ำห้องน้ำหญิงรั่ว', 'ก๊อกน้ำ', 'ห้องน้ำหญิง ชั้น 1', 'pl', 'normal', 'closed', 24 * 6, 4, null, 0, { resolution: 'เปลี่ยนซีลก๊อก', cost: 120, stars: 5 }],
+    ['คอมพิวเตอร์ค้างบ่อย', 'คอมพิวเตอร์ตั้งโต๊ะ', 'ห้องการเงิน', 'it', 'normal', 'closed', 24 * 11, 3, null, 3, { resolution: 'เปลี่ยน SSD ลงระบบใหม่', cost: 1450, stars: 4 }],
+    ['เก้าอี้ผู้ป่วยปรับระดับไม่ได้', 'เก้าอี้ผู้ป่วย', 'คลินิกฟอกไต', 'bm', 'high', 'closed', 24 * 18, 3, null, 1, { resolution: 'เปลี่ยนชุดกระบอกไฮดรอลิก', cost: 3200, stars: 5 }],
+    ['แอร์ไม่เย็น', 'เครื่องปรับอากาศ 18,000 BTU', 'ห้องพักแพทย์', 'ac', 'normal', 'closed', 24 * 27, 2, null, 2, { resolution: 'เติมน้ำยาและล้างทำความสะอาด', cost: 900, stars: 4 }],
+    ['ประตูห้องยาล็อกไม่ได้', 'ประตู/กุญแจ', 'ห้องยา', 'bd', 'high', 'closed', 24 * 40, 1, null, 0, { resolution: 'เปลี่ยนชุดล็อกประตู', cost: 650, stars: 5 }],
+    ['ไฟส่องสว่างลานจอดรถดับ', 'โคมไฟสปอตไลท์', 'ลานจอดรถ', 'el', 'normal', 'closed', 24 * 55, 1, null, 1, { resolution: 'เปลี่ยนหลอดและสายไฟ', cost: 1800, stars: 4 }],
+    ['โต๊ะทำงานลิ้นชักเสีย', 'โต๊ะทำงาน', 'งานพัสดุ', 'fn', 'low', 'closed', 24 * 72, 4, null, 3, { resolution: 'เปลี่ยนรางลิ้นชัก', cost: 200 }],
+    ['เครื่องชั่งน้ำหนักเพี้ยน', 'เครื่องชั่งน้ำหนัก', 'OPD คัดกรอง', 'bm', 'normal', 'closed', 24 * 95, 3, null, 0, { resolution: 'ปรับเทียบมาตรฐาน', cost: 500, stars: 5 }],
+    ['เครื่องพิมพ์ติดสีจาง', 'เครื่องพิมพ์เลเซอร์', 'งานเวชระเบียน', 'it', 'low', 'closed', 24 * 120, 3, null, 3, { resolution: 'เปลี่ยนตลับหมึกและดรัม', cost: 2100, stars: 3 }],
+    ['ชักโครกน้ำไหลไม่หยุด', 'ชักโครก', 'ห้องน้ำ ตึกผู้ป่วยใน', 'pl', 'normal', 'closed', 24 * 140, 4, null, 1, { resolution: 'เปลี่ยนลูกลอยและวาล์ว', cost: 380, stars: 5 }],
+    ['เครื่องดูดเสมหะเสื่อมสภาพ', 'เครื่องดูดเสมหะ', 'ตึกผู้ป่วยใน', 'bm', 'normal', 'unrepairable', 24 * 30, 3, null, 1, { resolution: 'อายุใช้งานเกิน 12 ปี ค่าซ่อมสูงกว่าครึ่งราคาซื้อใหม่ เสนอจำหน่าย' }],
+    ['โทรทัศน์ห้องรอตรวจจอแตก', 'โทรทัศน์ LED 43 นิ้ว', 'โถงรอ OPD', 'it', 'low', 'unrepairable', 24 * 45, 3, null, 0, { resolution: 'จอแตกจากแรงกระแทก ไม่คุ้มค่าซ่อม' }]
+  ];
+  /* ตัวอย่างเรื่องที่สุ่มเข้ามาตอนกด "จำลองเหตุการณ์" */
+  const POOL = [
+    ['เก้าอี้ห้องตรวจขาหัก', 'เก้าอี้ตรวจโรค', 'OPD ห้องตรวจ 5', 'fn', 'normal'], ['แอร์ไม่เย็น มีกลิ่นอับ', 'เครื่องปรับอากาศ 18,000 BTU', 'ห้องพักแพทย์', 'ac', 'normal'],
+    ['หลอดไฟกระพริบ', 'หลอดไฟฟลูออเรสเซนต์', 'ห้องเก็บเวชภัณฑ์', 'el', 'low'], ['น้ำไม่ไหลที่อ่างล้างมือ', 'อ่างล้างมือ', 'ตึกผู้ป่วยใน ชั้น 2', 'pl', 'high'],
+    ['เครื่องวัดออกซิเจนปลายนิ้วเสีย', 'Pulse Oximeter', 'ห้องฉุกเฉิน', 'bm', 'high'], ['อินเทอร์เน็ตหลุดบ่อย', 'Access Point', 'ตึกผู้ป่วยใน ชั้น 3', 'it', 'urgent'],
+    ['ประตูห้องน้ำบานพับหลุด', 'ประตูห้องน้ำ', 'ห้องน้ำคนพิการ ชั้น 1', 'bd', 'normal'], ['โต๊ะพยาบาลลิ้นชักฝืด', 'โต๊ะพยาบาล', 'เคาน์เตอร์พยาบาล OPD', 'fn', 'low'],
+    ['พัดลมติดผนังเสียงดัง', 'พัดลมติดผนัง', 'โถงรอรับบริการ', 'el', 'normal'], ['เตียงตรวจพับเก็บไม่ได้', 'เตียงตรวจ', 'ห้องตรวจสูติกรรม', 'bm', 'normal']
+  ];
+
+  let st = null, role = 'admin', timer = null;
+
+  const user = id => st.users.find(u => u.id === id);
+  const cat = k => st.cats.find(c => c.key === k);
+  const meUser = () => user(role === 'admin' ? 'd-admin' : role === 'technician' ? 'd-t1' : 'd-r1');
+  const pad = (n, l = 4) => String(n).padStart(l, '0');
+  const nextNo = () => { const d = new Date(); return 'SM' + pad((d.getFullYear() + 543) % 100, 2) + pad(d.getMonth() + 1, 2) + '-' + pad(++st.seq); };
+  const pathTo = s => s === 'new' ? ['new'] : s === 'accepted' ? ['new', 'accepted'] : s === 'in_progress' ? ['new', 'accepted', 'in_progress'] :
+    ['waiting_parts', 'outsourced'].includes(s) ? ['new', 'accepted', 'in_progress', s] : s === 'ready_return' ? ['new', 'accepted', 'in_progress', 'ready_return'] :
+    s === 'closed' ? ['new', 'accepted', 'in_progress', 'ready_return', 'closed'] : ['new', 'accepted', 'in_progress', 'unrepairable'];
+
+  function addEv(t, kind, extra) { st.events.push({ id: ++st.eid, ticket_id: t.id, kind, created_at: iso(Date.now()), actor: meUser().display_name, ...extra }) }
+  function notify(t, kind, message) { st.notifs.unshift({ id: ++st.nid, kind, ticket_id: t.id, no: t.no, title: t.title, message, read: false, created_at: iso(Date.now()) }) }
+
+  function seed() {
+    const now = Date.now();
+    st = { users: USERS0.map(([id, username, display_name, department, r], i) => ({ id, username, display_name, department, phone: '053-92' + pad(1100 + i, 4), role: r, status: 'active', last_login: iso(now - (i + 1) * 3 * H) })),
+      cats: CATS0.map(([key, name, technician_id]) => ({ key, name, technician_id })), tickets: [], events: [], extras: {}, notifs: [], seq: 0, tid: 1000, eid: 0, nid: 0, wid: 0,
+      line: { map: { 'd-t1': 'U1a2b3c4d5e6f70011223344556677889', 'd-t2': 'U9f8e7d6c5b4a30011223344556677889' }, log: [], inbox: [{ line_user_id: 'Ud3m0n3w4dd0f1r1e5', display_name: 'ช่างประเสริฐ (LINE)', last_text: 'เข้าระบบ', last_seen: iso(now - 25 * 6e4) }, { line_user_id: 'Ud3m0n3w4dd0f1r1e6', display_name: 'อนันต์ M.', last_text: 'สวัสดีครับ', last_seen: iso(now - 3 * H) }] } };
+    st.users.push({ id: 'd-pending', username: 'newstaff', display_name: 'คุณปรียา (รออนุมัติ)', department: 'งานโภชนาการ', phone: '053-921300', role: 'reporter', status: 'pending', last_login: null });
+    SEED.slice().reverse().forEach((s, i) => {
+      const [title, asset, location, category, priority, status, ageH, ti, dueD, ri, x = {}] = s;
+      const created = now - ageH * H, updated = status === 'closed' || status === 'unrepairable' ? created + Math.min(ageH * 0.6, 20 + (i * 17) % 90) * H : now - Math.min(ageH * 0.35, 40) * H, tech = ti ? user('d-t' + ti) : null, rep = user('d-r' + (ri + 1)), path = pathTo(status);
+      const t = { id: 'dt-' + (i + 1), no: '', title, description: 'ผู้แจ้งแจ้งอาการ: ' + title + ' บริเวณ' + location + ' ขอให้ตรวจสอบและแก้ไขโดยเร็ว', category, location, asset, priority, status, reporter_id: rep.id, reporter_name: rep.display_name, reporter_dept: rep.department, contact_phone: rep.phone, assigned_to: tech ? tech.id : null, assignee_name: tech ? tech.display_name : null, created_at: iso(created), updated_at: iso(updated), accepted_at: null, finished_at: null, closed_at: null, due_date: dueD === null ? null : new Date(now + dueD * DAY).toISOString().slice(0, 10), sort_key: i * 1000, vendor: x.vendor || '', parts_note: x.parts_note || '', resolution: x.resolution || '', cost: x.cost ?? null };
+      st.tickets.push(t);
+      path.forEach((s2, k) => { const at = created + (updated - created) * (k / Math.max(1, path.length - 1)); const actor = k === 0 ? rep.display_name : (tech || user('d-admin')).display_name;
+        if (k === 0) st.events.push({ id: ++st.eid, ticket_id: t.id, kind: 'created', created_at: iso(created), actor, message: '' });
+        else { st.events.push({ id: ++st.eid, ticket_id: t.id, kind: 'status', to_status: s2, created_at: iso(at), actor, message: s2 === 'closed' ? 'ตรวจรับเรียบร้อย ปิดงาน' : s2 === 'waiting_parts' ? x.parts_note || '' : s2 === 'outsourced' ? x.vendor || '' : '' });
+          if (s2 === 'accepted') t.accepted_at = iso(at); if (s2 === 'ready_return') t.finished_at = iso(at); if (s2 === 'closed') { t.closed_at = iso(at); t.finished_at = t.finished_at || iso(at) } } });
+      st.extras[t.id] = { diagnosis: status === 'new' ? '' : 'ตรวจสอบเบื้องต้นพบอาการตามที่แจ้ง ' + (x.resolution ? '— ' + x.resolution : 'อยู่ระหว่างดำเนินการ'), checklist: ['in_progress', 'waiting_parts', 'outsourced', 'ready_return'].includes(status) ? [{ t: 'ตรวจสอบอาการ/หาสาเหตุ', d: true }, { t: 'เตรียมอะไหล่/อุปกรณ์', d: status !== 'in_progress' }, { t: 'ทดสอบหลังซ่อม', d: status === 'ready_return' }] : [], worklog: tech && status !== 'new' && status !== 'accepted' ? [{ id: ++st.wid, user_id: tech.id, by_name: tech.display_name, hours: [0.5, 1, 1.5, 2, 3][i % 5], note: 'ตรวจเช็กและแก้ไขเบื้องต้น', created_at: iso(updated) }] : [], rating: x.stars ? { stars: x.stars, note: x.stars >= 5 ? 'ซ่อมไว บริการดีมาก' : 'ใช้งานได้ปกติแล้ว' } : null };
+    });
+    st.tickets.reverse(); st.tickets.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach(t => t.no = nextNo()); // เลขที่เรียงตามเวลาแจ้ง
+    st.notifs = st.tickets.filter(t => OPEN(t.status)).slice(0, 6).map(t => ({ id: ++st.nid, kind: t.status === 'new' ? 'created' : 'status', ticket_id: t.id, no: t.no, title: t.title, message: t.status === 'new' ? 'มีใบแจ้งซ่อมใหม่' : 'เปลี่ยนสถานะเป็น ' + SN[t.status], read: false, created_at: t.updated_at }));
+  }
+
+  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : st.tickets };
+  const find = id => { const t = st.tickets.find(x => x.id === id); if (!t) throw new Error('ไม่พบใบงาน'); return t };
+  const stepsOf = t => st.events.filter(e => e.ticket_id === t.id && e.kind === 'status').map(e => ({ name: SN[e.to_status] || e.to_status, at: e.created_at }));
+
+  function dash() {
+    const now = Date.now(), T = st.tickets, open = T.filter(t => OPEN(t.status)), closed = T.filter(t => t.status === 'closed'), rated = Object.values(st.extras).map(x => x.rating).filter(Boolean);
+    const by_status = {}; STAT.forEach(([k]) => by_status[k] = T.filter(t => t.status === k).length);
+    const by_category = {}; T.forEach(t => by_category[t.category] = (by_category[t.category] || 0) + 1);
+    const by_month = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const y = d.getFullYear(), m = d.getMonth();
+      by_month.push({ m: d.toLocaleDateString('th-TH', { month: 'short', year: '2-digit' }), n: T.filter(t => { const c = new Date(t.created_at); return c.getFullYear() === y && c.getMonth() === m }).length }) }
+    const hrs = closed.map(t => (new Date(t.closed_at) - new Date(t.created_at)) / H);
+    return { open: open.length, overdue: open.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < now).length, unassigned: open.filter(t => !t.assigned_to).length,
+      last30: T.filter(t => now - new Date(t.created_at) < 30 * DAY).length, avg_close_hours: hrs.length ? Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length * 10) / 10 : null,
+      avg_stars: rated.length ? Math.round(rated.reduce((a, r) => a + r.stars, 0) / rated.length * 10) / 10 : null, ratings: rated.length, by_status, by_category, by_month,
+      by_tech: st.users.filter(u => u.role === 'technician').map(u => ({ name: u.display_name, open: open.filter(t => t.assigned_to === u.id).length, done: T.filter(t => t.assigned_to === u.id && ['closed', 'ready_return'].includes(t.status)).length })),
+      work_hours: Object.values(st.extras).reduce((a, x) => a + x.worklog.reduce((b, w) => b + Number(w.hours), 0), 0), total_cost: T.reduce((a, t) => a + Number(t.cost || 0), 0) };
+  }
+
+  function move(t, status, note, p) {
+    const me = meUser();
+    if (role === 'reporter') throw new Error('ผู้แจ้งซ่อมไม่มีสิทธิ์เปลี่ยนสถานะ');
+    if (role === 'technician' && t.assigned_to !== me.id) throw new Error('ย้ายได้เฉพาะงานที่ได้รับมอบหมายให้คุณ');
+    if (status === 'closed' && role !== 'admin') throw new Error('ช่างปิดงานเองไม่ได้ ต้องให้ผู้ดูแลระบบตรวจรับและปิดงาน');
+    if (status !== t.status) {
+      t.status = status; const now = iso(Date.now());
+      if (status === 'accepted' && !t.accepted_at) t.accepted_at = now; if (status === 'ready_return') t.finished_at = now; if (status === 'closed') { t.closed_at = now; t.finished_at = t.finished_at || now }
+      addEv(t, 'status', { to_status: status, message: note || '' }); notify(t, 'status', 'เปลี่ยนสถานะเป็น ' + SN[status]);
+    }
+    if (p) ['parts_note', 'vendor', 'resolution', 'cost'].forEach(k => { if (p[k] !== undefined) t[k] = k === 'cost' ? (p[k] === '' ? null : Number(p[k])) : p[k] });
+    t.updated_at = iso(Date.now()); return t;
+  }
+
+  function createTicket(p, me) {
+    if (!p.title || !p.category) throw new Error('กรุณากรอกอาการและเลือกประเภทงาน');
+    const c = cat(p.category), tech = c && c.technician_id ? user(c.technician_id) : null;
+    const t = { id: 'dt-' + (++st.tid), no: nextNo(), title: p.title, description: p.description || '', category: p.category, location: p.location || '', asset: p.asset || '', priority: p.priority || 'normal', status: 'new', reporter_id: me.id, reporter_name: me.display_name, reporter_dept: me.department, contact_phone: p.contact_phone || '', assigned_to: tech ? tech.id : null, assignee_name: tech ? tech.display_name : null, created_at: iso(Date.now()), updated_at: iso(Date.now()), accepted_at: null, finished_at: null, closed_at: null, due_date: null, sort_key: -Date.now(), vendor: '', parts_note: '', resolution: '', cost: null };
+    st.tickets.unshift(t); st.extras[t.id] = { diagnosis: '', checklist: [], worklog: [], rating: null };
+    st.events.push({ id: ++st.eid, ticket_id: t.id, kind: 'created', created_at: t.created_at, actor: me.display_name, message: '' }); notify(t, 'created', 'มีใบแจ้งซ่อมใหม่'); return t;
+  }
+
+  function run(fn, a) {
+    switch (fn) {
+      case 'sm_api_bootstrap': return { me: meUser(), statuses: STAT.map(([key, name]) => ({ key, name })), categories: st.cats, tickets: visible(), users: role === 'admin' ? st.users : [] };
+      case 'sm_api_dashboard': return dash();
+      case 'sm_api_notifs': { const m = meUser(), ids = new Set(visible().map(t => t.id)), items = st.notifs.filter(n => role === 'admin' || ids.has(n.ticket_id)).slice(0, 40); return { unread: items.filter(n => !n.read).length, items } }
+      case 'sm_api_notifs_read': st.notifs.forEach(n => { if (a.p_id == null || n.id === a.p_id) n.read = true }); return run('sm_api_notifs', {});
+      case 'sm_api_ticket_detail': { const t = find(a.p_id); return { ticket: t, events: st.events.filter(e => e.ticket_id === t.id), photos: [] } }
+      case 'sm_api_extras': { const t = find(a.p_id); return JSON.parse(JSON.stringify(st.extras[t.id] || { diagnosis: '', checklist: [], worklog: [], rating: null })) }
+      case 'sm_api_move_ticket': { const t = move(find(a.p_id), a.p_status, a.p_note, a.p); if (a.p_sort != null) t.sort_key = a.p_sort; return t }
+      case 'sm_api_assign_ticket': { const t = find(a.p_id), u = a.p_tech ? user(a.p_tech) : null; t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
+        addEv(t, 'assign', { message: u ? 'มอบหมายให้ ' + u.display_name : 'ยกเลิกการมอบหมาย' }); if (u) notify(t, 'assign', 'มอบหมายงานให้ ' + u.display_name); return t }
+      case 'sm_api_create_ticket': return createTicket(a.p || {}, meUser());
+      case 'sm_api_update_ticket': { const t = find(a.p_id); Object.assign(t, a.p || {}); if (t.cost === '') t.cost = null; t.updated_at = iso(Date.now()); addEv(t, 'edit', { message: '' }); return t }
+      case 'sm_api_delete_ticket': { const t = find(a.p_id); st.tickets = st.tickets.filter(x => x !== t); return { ok: true } }
+      case 'sm_api_save_extra': { const t = find(a.p_id), x = st.extras[t.id] || (st.extras[t.id] = { worklog: [], rating: null }); x.diagnosis = a.p_diag || ''; x.checklist = (a.p_list || []).filter(c => c.t); return { ok: true } }
+      case 'sm_api_add_worklog': { const t = find(a.p_id), me = meUser(); st.extras[t.id].worklog.push({ id: ++st.wid, user_id: me.id, by_name: me.display_name, hours: a.p_hours, note: a.p_note || '', created_at: iso(Date.now()) }); return { ok: true } }
+      case 'sm_api_del_worklog': Object.values(st.extras).forEach(x => x.worklog = x.worklog.filter(w => w.id !== Number(a.p_id))); return { ok: true };
+      case 'sm_api_add_comment': { const t = find(a.p_id); if (!String(a.p_msg || '').trim()) throw new Error('กรุณาพิมพ์ข้อความ'); addEv(t, 'comment', { message: a.p_msg }); notify(t, 'comment', 'ความคิดเห็นใหม่'); return { ok: true } }
+      case 'sm_api_rate': { const t = find(a.p_id); st.extras[t.id].rating = { stars: a.p_stars, note: a.p_note || '' }; return { ok: true } }
+      case 'sm_api_set_category_tech': { const c = cat(a.p_key); if (c) c.technician_id = a.p_tech || null; return { ok: true } }
+      case 'sm_api_save_user': { const p = a.p || {}; let u = p.id && user(p.id); if (!u) { u = { id: 'd-u' + (++st.wid), username: p.username, last_login: null }; st.users.push(u) }
+        Object.assign(u, { display_name: p.display_name, department: p.department, phone: p.phone, role: p.role, status: p.status }); return u }
+      case 'sm_api_change_password': return { ok: true };
+      case 'sm_api_logout': return { ok: true };
+      case 'sm_api_track': { const t = st.tickets.find(x => x.no === String(a.p_no || '').trim().toUpperCase()); if (!t) return { found: false };
+        return { found: true, no: t.no, status: t.status, status_name: SN[t.status], category: cat(t.category)?.name || '', created_at: t.created_at, updated_at: t.updated_at, due_date: t.due_date, steps: stepsOf(t) } }
+      case 'sm_api_public_repairs': return st.tickets.filter(t => OPEN(t.status) || Date.now() - new Date(t.updated_at) < 14 * DAY).map(t => ({ no: t.no, title: t.title, asset: t.asset, location: t.location, category: cat(t.category)?.name || '', status: t.status, status_name: SN[t.status], created_at: t.created_at, updated_at: t.updated_at, due_date: t.due_date }));
+    }
+    throw new Error('โหมดจำลองยังไม่รองรับ ' + fn);
+  }
+
+  /* ----- LINE (จำลอง) ----- */
+  function line(action, p) {
+    return new Promise(ok => setTimeout(() => {
+      if (!st) return ok({ error: 'demo stopped' });
+      const L = st.line;
+      if (action === 'status') return ok({ configured: true, secret: true, site_url: location.origin + '/', login: false, webhook: 'https://(โหมดจำลอง)/functions/v1/line-webhook', map: { ...L.map } });
+      if (action === 'save_settings') return ok({ ok: true, saved: Object.values(p.values || {}).filter(v => String(v).trim()).length });
+      if (action === 'inbox') return ok({ inbox: L.inbox.filter(x => !Object.values(L.map).includes(x.line_user_id)) });
+      if (action === 'save_map') { if (!p.line_user_id) delete L.map[p.user_id]; else L.map[p.user_id] = p.line_user_id; return ok({ ok: true }) }
+      if (action === 'log') return ok({ log: L.log.slice(0, 40) });
+      if (action === 'test' || action === 'notify_assign') { L.log.unshift({ kind: action === 'test' ? 'test' : 'assign', to_id: p.to || L.map[p.tech_id] || '-', ticket_no: p.ticket?.no || null, ok: true, detail: 'จำลอง — ไม่ได้ส่งจริง', created_at: iso(Date.now()) }); return ok({ sent: true }) }
+      ok({ error: 'unknown action' });
+    }, 150));
+  }
+
+  /* ----- จำลองเหตุการณ์ ----- */
+  function simulate() {
+    const keep = role; role = 'admin'; let msg = '';
+    try {
+      const open = st.tickets.filter(t => OPEN(t.status));
+      if (Math.random() < 0.4 || !open.length) {
+        const [title, asset, location, category, priority] = pick(POOL), rep = pick(st.users.filter(u => u.role === 'reporter' && u.status === 'active'));
+        const t = createTicket({ title, asset, location, category, priority, contact_phone: rep.phone }, rep);
+        msg = 'มีใบแจ้งซ่อมใหม่ ' + t.no + ' — ' + title;
+      } else {
+        const t = pick(open), nx = { new: 'accepted', accepted: 'in_progress', in_progress: pick(['ready_return', 'waiting_parts', 'outsourced']), waiting_parts: 'in_progress', outsourced: 'ready_return', ready_return: 'closed' }[t.status];
+        if (!t.assigned_to) { const c = cat(t.category), u = c && c.technician_id ? user(c.technician_id) : user('d-t1'); t.assigned_to = u.id; t.assignee_name = u.display_name }
+        move(t, nx, '', nx === 'waiting_parts' ? { parts_note: 'รออะไหล่จากผู้จำหน่าย' } : nx === 'outsourced' ? { vendor: 'ศูนย์บริการภายนอก' } : nx === 'closed' ? { resolution: 'ตรวจรับเรียบร้อย' } : null);
+        msg = t.no + ' → ' + SN[nx];
+      }
+    } finally { role = keep }
+    if (X.onChange) X.onChange(msg);
+    return msg;
+  }
+
+  const X = {
+    onChange: null,
+    get role() { return role }, set role(r) { role = r }, get on() { return !!st }, get running() { return !!timer },
+    start(r) { seed(); role = r || 'admin' }, reset() { seed() }, stop() { X.auto(false); st = null },
+    api: (fn, a) => new Promise((ok, no) => setTimeout(() => { try { ok(JSON.parse(JSON.stringify(run(fn, a || {})))) } catch (e) { no(e) } }, 90 + Math.random() * 140)),
+    line, simulate,
+    auto(on) { clearInterval(timer); timer = null; if (on) timer = setInterval(simulate, 7000); return !!timer }
+  };
+  return X;
+})();

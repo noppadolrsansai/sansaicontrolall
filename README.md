@@ -1,39 +1,35 @@
 # Sansai Maintenance System
 
+ระบบแจ้งและติดตามงานซ่อม งานซ่อมบำรุง โรงพยาบาลสันทราย
+
 ```
-index.html            โครงหน้า (โหลด css/js ตามลำดับ)
-css/app.css           สไตล์หลัก (เดิม)      css/extra.css  บอร์ดหน้าเดียว, ไทม์ไลน์, loading
-js/core.js            config Supabase, state, api(), go() (loading ปุ่ม), dur()
-js/timeline.js        ไทม์ไลน์สถานะ + ระยะเวลาที่อยู่ในแต่ละสถานะ
-js/line.js            LINE: ยืนยันก่อนส่ง + หน้าจัดการ LINE
-js/landing.js  auth.js  shell.js (เมนู/บอร์ด/รายการ/แจ้งซ่อม/แดชบอร์ด/ผู้ใช้)  notifs.js  drawer.js  main.js
-logo.png, images/     ไฟล์รูปเดิม (ไม่ต้องย้าย ลงทับได้เลย)
-logo.png, images/     ไฟล์รูปเดิม (ไม่ต้องย้าย ลงทับได้เลย)
-supabase/line.sql                 สร้างตารางผูก LINE ID + log
-supabase/functions/line/index.ts  Edge Function ส่ง LINE
+index.html          หน้าเว็บทั้งระบบ (สไตล์ + สคริปต์อยู่ในไฟล์เดียว)
+demo.js             โหมดจำลองข้อมูลสำหรับผู้บริหาร (ไม่เรียกฐานข้อมูลจริง)
+images/             รูปโรงพยาบาลสำหรับหน้าติดตาม (webp)
+logo.png
+supabase/functions/ Edge Function: line, line-webhook, line-login
+css/ js/            โค้ดแยกไฟล์ชุดเก่า ไม่ได้ถูกโหลดโดย index.html (เก็บไว้อ้างอิง)
 ```
 
-## เปิดใช้ LINE (ตั้งค่าบน Supabase แล้ว)
-Functions `line`, `line-webhook` deploy แล้ว Token/secret เก็บในตาราง `sm_line_settings` ตั้ง Webhook URL ใน LINE = `https://zkvjkbwveynakoylkbxp.supabase.co/functions/v1/line-webhook` และเปิด Use webhook
+## โปรเจกต์ Supabase
 
-### ขั้นตอนเดิม (ถ้าตั้งใหม่)
-1. รัน `supabase/line.sql` ใน SQL Editor
-2. `supabase functions deploy line --no-verify-jwt`
-3. `supabase secrets set LINE_CHANNEL_ACCESS_TOKEN=<token จาก LINE Developers>`
-4. เข้าเมนู "จัดการ LINE" ใส่ userId ของช่าง กด "ส่งทดสอบ"
+URL `https://xfqhyuxljqvgemrjpain.supabase.co` ใช้ publishable key (ตั้งใน `CFG` ของ `index.html`)
+ฐานข้อมูลสร้างด้วย migration `sm_01_core`, `sm_02_extras_line_public`, `sm_03_line_otp` ทุกตารางเปิด RLS
+ผู้ดูแลระบบเริ่มต้น `admin` รหัสผ่านเริ่มต้นถูกบังคับให้เปลี่ยนเมื่อเข้าสู่ระบบครั้งแรก
 
-Token ไม่อยู่ใน index.html/GitHub เก็บเป็น secret ฝั่ง Supabase เท่านั้น
-Edge Function เรียก `sm_api_bootstrap` เพื่อตรวจว่า token ผู้ใช้เป็น admin ก่อนทำงานทุกครั้ง
+## ฟีเจอร์ที่เพิ่ม
 
-## เข้าสู่ระบบด้วย LINE (ช่าง)
-1. LINE Developers: สร้าง **LINE Login channel** ใต้ Provider เดียวกับ Messaging API (ต้องอยู่ provider เดียวกัน userId จึงตรงกัน) ตั้ง Callback URL = URL เว็บของระบบ
-2. ใส่ Channel ID ใน `js/line.js` ที่ `LINE_LOGIN_ID` (ปุ่มจะโผล่ในหน้าล็อกอิน)
-3. `supabase secrets set LINE_LOGIN_CHANNEL_ID=... LINE_LOGIN_CHANNEL_SECRET=...` แล้ว `supabase functions deploy line-login --no-verify-jwt`
-4. แอดมินผูก LINE userId ของช่างในหน้า "จัดการ LINE"
-5. รัน/แก้ `supabase/line_login.sql` ให้สร้าง session ตามระบบเดิม
+1. **หน้าติดตาม** (ไม่ต้องล็อกอิน): สไลด์รูปโรงพยาบาล แท็บ "ค้นหารายการที่กำลังซ่อม" พิมพ์ชื่อสิ่งของหรือสถานที่ได้ เช่น เก้าอี้ โต๊ะ แอร์ รองรับคำพ้องและพิมพ์ผิดเล็กน้อย มีแท็บกรองสถานะ และแท็บ "ตรวจด้วยเลขที่ใบงาน"
+   ข้อมูลมาจาก `sm_api_public_repairs` ซึ่งไม่ส่งชื่อผู้แจ้งหรือเบอร์โทร แต่ส่งช่อง "อาการ" และ "สถานที่" ให้ทุกคนเห็น ควรแจ้งผู้ใช้ไม่ให้ใส่ข้อมูลผู้ป่วยในช่องอาการ
+2. **กระดานงาน**: ทุกสถานะอยู่ในหน้าเดียว (8 คอลัมน์ หรือ 4×2 บนจอแคบ) รายการยาวเลื่อนในคอลัมน์เอง ลากการ์ดข้ามคอลัมน์ได้ พร้อมเลื่อนอัตโนมัติ
+3. **จัดการ LINE** (เมนูผู้ดูแลระบบ): สถานะการเชื่อมต่อ Webhook URL ตั้งค่า Token/Secret/ที่อยู่เว็บ ผูก LINE userId กับช่าง กล่องคนที่ทักมา ทดสอบส่ง ประวัติการส่ง และถามยืนยันก่อนส่ง LINE ทุกครั้งที่มอบหมายงาน
+4. **โลโก้** ทุกหน้า (หน้าเข้าสู่ระบบ เมนูข้าง เมนูมือถือ) พาไปหน้าติดตาม
+5. **โหมดจำลอง**: เปิดจากปุ่ม "ทดลองระบบ (ผู้บริหาร)" หรือ `?demo=1` มีข้อมูลตัวอย่าง 40 รายการ สลับมุมมอง ผู้ดูแลระบบ/ช่าง/ผู้แจ้ง จำลองเหตุการณ์ เล่นอัตโนมัติ และรีเซ็ต
 
-## Rich Menu (LINE OA Manager)
-1. ปุ่ม "เข้าระบบ" -> Action: ลิงก์, URL = `<SITE_URL>/?line=1` (ต้องตั้ง LINE Login channel + ใส่ LINE_LOGIN_ID ใน js/line.js) หรือใช้แบบข้อความ `เข้าระบบ` เป็นทางเลือก
-2. ปุ่ม "ตารางงานของฉัน" -> Action: ข้อความ, text = `ตารางงานของฉัน` (บอทตอบงานที่ได้รับมอบหมายล่าสุด 8 รายการ)
-3. ปุ่ม "ติดตามรายการ" -> Action: ลิงก์, URL = `<SITE_URL>/?track=1`
-ตั้ง site_url: `insert into sm_line_settings(key,value) values('site_url','https://...') on conflict(key) do update set value=excluded.value;`
+## ตั้งค่า LINE
+
+1. LINE Developers: วาง Webhook URL `https://xfqhyuxljqvgemrjpain.supabase.co/functions/v1/line-webhook` แล้วเปิด Use webhook
+2. เข้าเมนู "จัดการ LINE" ใส่ Channel access token, Channel secret และที่อยู่เว็บของระบบ แล้วบันทึก
+3. ช่างเพิ่ม LINE OA เป็นเพื่อน แล้วผูกกับบัญชีช่างในหน้าเดียวกัน
+4. Rich Menu: ปุ่ม "เข้าระบบ" ส่งข้อความ `เข้าระบบ` ปุ่ม "ตารางงานของฉัน" ส่งข้อความ `ตารางงานของฉัน` ปุ่ม "ติดตามรายการ" ลิงก์ `<ที่อยู่เว็บ>/#/track`
+5. (ไม่บังคับ) LINE Login: ใส่ Channel ID/Secret ในหน้าตั้งค่า แล้วใส่ Channel ID ที่ `CFG.lineLoginId` ใน `index.html`
