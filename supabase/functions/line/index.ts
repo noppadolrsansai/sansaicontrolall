@@ -48,6 +48,15 @@ Deno.serve(async (req) => {
       else await sb.from('sm_line_map').upsert({ user_id: b.user_id, line_user_id: b.line_user_id, updated_at: new Date().toISOString() })
       return j({ ok: true })
     }
+    // กำหนดบทบาทให้ LINE ID: สร้างบัญชีใหม่จากชื่อ LINE หรือผูก/เปลี่ยนบทบาทบัญชีเดิม (เฉพาะผู้ดูแลระบบ)
+    if (b.action === 'bind_role') {
+      const { data, error: e } = await sb.rpc('sm_line_bind', { p_line: b.line_user_id, p_role: b.role, p_user: b.user_id || null, p_name: b.name || null, p_actor: boot.me.id })
+      return e ? j({ error: e.message }, 400) : j(data)
+    }
+    if (b.action === 'unbind') {
+      const { data, error: e } = await sb.rpc('sm_line_unbind', { p_line: b.line_user_id, p_actor: boot.me.id })
+      return e ? j({ error: e.message }, 400) : j(data)
+    }
     if (b.action === 'test') return j(await push(b.to, b.text || 'ทดสอบ', 'test'))
     if (b.action === 'notify_assign') {
       const { data } = await sb.from('sm_line_map').select('line_user_id').eq('user_id', b.tech_id).maybeSingle()

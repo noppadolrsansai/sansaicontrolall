@@ -1,0 +1,7 @@
+-- sm_09_line_roles_executive.sql  (ใช้กับโปรเจกต์ xfqhyuxljqvgemrjpain แล้ว ผ่าน migration sm_09_line_roles_executive)
+-- เพิ่มบทบาท "ผู้บริหาร" (executive) = ดูได้ทุกใบงาน/แดชบอร์ด แก้ไข/คอมเมนต์/แจ้งซ่อมไม่ได้
+-- เพิ่มฟังก์ชัน sm_line_bind / sm_line_unbind (service_role เท่านั้น) ให้หน้า "จัดการ LINE" กำหนดบทบาทของแต่ละ LINE ID
+--   บทบาทที่เลือกได้: admin, coordinator, technician, executive
+--   ถ้าเลือก "สร้างบัญชีใหม่" ระบบสร้างผู้ใช้ line_xxxxxxxxxx จากชื่อ LINE (เข้าสู่ระบบด้วยข้อความ "เข้าระบบ" เท่านั้น ไม่มีรหัสผ่านที่ใช้ได้)
+-- sm_api_login_line เปลี่ยนจากเฉพาะช่าง เป็นทุกบทบาทที่ผูก LINE และสถานะ active
+-- ไม่ต้องรันซ้ำ: ดูรายละเอียดโค้ดได้ใน Supabase > Database > Migrations

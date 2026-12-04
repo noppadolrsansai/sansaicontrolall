@@ -234,6 +234,13 @@ const DEMO = (() => {
       if (action === 'save_settings') return ok({ ok: true, saved: Object.values(p.values || {}).filter(v => String(v).trim()).length });
       if (action === 'inbox') return ok({ inbox: L.inbox.filter(x => !Object.values(L.map).includes(x.line_user_id)) });
       if (action === 'save_map') { if (!p.line_user_id) delete L.map[p.user_id]; else L.map[p.user_id] = p.line_user_id; return ok({ ok: true }) }
+      if (action === 'bind_role') {
+        let uid = p.user_id; const u0 = uid ? st.users.find(x => x.id === uid) : null;
+        if (!u0) { uid = 'd-line' + (++st.seq); st.users.push({ id: uid, username: 'line_' + uid, display_name: p.name || 'ผู้ใช้ LINE', department: '', phone: '', role: p.role, status: 'active', last_login: null }); } else u0.role = p.role;
+        Object.keys(L.map).forEach(k => { if (L.map[k] === p.line_user_id && k !== uid) delete L.map[k]; });
+        L.map[uid] = p.line_user_id; return ok({ ok: true, user_id: uid, created: !u0 });
+      }
+      if (action === 'unbind') { Object.keys(L.map).forEach(k => { if (L.map[k] === p.line_user_id) delete L.map[k]; }); return ok({ ok: true }); }
       if (action === 'log') return ok({ log: L.log.slice(0, 40) });
       if (action === 'test' || action === 'notify_assign') { L.log.unshift({ kind: action === 'test' ? 'test' : 'assign', to_id: p.to || L.map[p.tech_id] || '-', ticket_no: p.ticket?.no || null, ok: true, detail: 'จำลอง — ไม่ได้ส่งจริง', created_at: iso(Date.now()) }); return ok({ sent: true }) }
       ok({ error: 'unknown action' });

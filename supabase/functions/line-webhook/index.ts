@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
-const ST: Record<string, string> = { new: 'รอรับเรื่อง', accepted: 'รับเรื่องแล้ว', in_progress: 'กำลังซ่อม', waiting_parts: 'รออะไหล่/จัดซื้อ', outsourced: 'ส่งซ่อมภายนอก', ready_return: 'ซ่อมเสร็จ รอส่งคืน', closed: 'ปิดงาน', unrepairable: 'ซ่อมไม่ได้/เสนอจำหน่าย' }
+const ST: Record<string, string> = { new: 'รอรับเรื่อง', accepted: 'รับเรื่องแล้ว', in_progress: 'กำลังซ่อม', waiting_parts: 'รออะไหล่/จัดซื้อ', outsourced: 'ส่งซ่อมภายนอก', ready_return: 'ซ่อมเสร็จ รอส่งคืน', closed: 'ปิดงาน', unrepairable: 'ซ่อมไม่ได้/เสนอจำหน่าย', inspecting: 'กำลังตรวจสอบ' }
 const hex = async (s: string) => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map((x) => x.toString(16).padStart(2, '0')).join('')
 const ago = (d: string) => { const m = Math.floor((Date.now() - +new Date(d)) / 6e4), D = Math.floor(m / 1440), h = Math.floor(m % 1440 / 60); return D ? `${D} วัน ${h} ชม.` : h ? `${h} ชม.` : `${m} นาที` }
 // Webhook ของ LINE: บันทึกคนที่ทักมา + คำสั่งจาก Rich Menu ("เข้าระบบ", "ตารางงานของฉัน")
@@ -23,17 +23,27 @@ Deno.serve(async (req) => {
     await sb.from('sm_line_inbox').upsert({ line_user_id: uid, display_name: p.displayName, picture_url: p.pictureUrl, last_seen: new Date().toISOString(), last_text: txt.slice(0, 80) || null })
     const { data: m } = await sb.from('sm_line_map').select('user_id').eq('line_user_id', uid).maybeSingle()
     if (txt === 'เข้าระบบ' || txt === 'ตารางงานของฉัน') {
-      if (!m) { await reply(e.replyToken, 'LINE นี้ยังไม่ได้ผูกกับบัญชีช่าง กรุณาแจ้งผู้ดูแลระบบ'); continue }
+      if (!m) { await reply(e.replyToken, 'LINE นี้ยังไม่ได้กำหนดบทบาท กรุณาแจ้งผู้ดูแลระบบ'); continue }
       if (txt === 'เข้าระบบ') {
         if (!c.site_url) { await reply(e.replyToken, 'ระบบยังไม่ได้ตั้งค่าที่อยู่เว็บ กรุณาแจ้งผู้ดูแลระบบ'); continue }
         const tok = [...crypto.getRandomValues(new Uint8Array(24))].map((x) => x.toString(16).padStart(2, '0')).join('')
         await sb.from('sm_line_otp').insert({ token_hash: await hex(tok), user_id: m.user_id, expires_at: new Date(Date.now() + 10 * 6e4).toISOString() })
         await reply(e.replyToken, `เข้าสู่ระบบงานซ่อม (ลิงก์ใช้ได้ครั้งเดียว ภายใน 10 นาที อย่าส่งต่อ)\n${c.site_url.replace(/\/$/, '')}/?lt=${tok}`)
       } else {
-        const { data: tk } = await sb.from('sm_tickets').select('no,title,location,status,priority,created_at,updated_at').eq('assigned_to', m.user_id).neq('status', 'closed').order('updated_at', { ascending: false }).limit(8)
+        const { data: usr } = await sb.from('sm_users').select('role,status').eq('id', m.user_id).maybeSingle()
+        if (!usr || usr.status !== 'active') { await reply(e.replyToken, 'บัญชีของท่านถูกปิดใช้งาน กรุณาแจ้งผู้ดูแลระบบ'); continue }
+        if (usr.role !== 'technician') {
+          // admin / ผู้ประสานงาน / ผู้บริหาร: สรุปภาพรวมงานค้าง
+          const { data: all } = await sb.from('sm_tickets').select('no,title,status,assigned_to,due_date,created_at').not('status', 'in', '(closed,unrepairable)').order('created_at', { ascending: true }).limit(500)
+          const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)
+          const o = all || [], un = o.filter((t) => !t.assigned_to).length, od = o.filter((t) => t.due_date && t.due_date < today && t.status !== 'ready_return').length
+          await reply(e.replyToken, o.length ? `📊 ภาพรวมงานซ่อม\nงานค้างทั้งหมด ${o.length} · ยังไม่มอบหมาย ${un} · เกินกำหนด ${od}\n\nงานค้างนานที่สุด\n` + o.slice(0, 5).map((t) => `🔧 ${t.no} ${t.title}\n   ${ST[t.status] || t.status} · ค้าง ${ago(t.created_at)}`).join('\n\n') + '\n\nพิมพ์ "เข้าระบบ" เพื่อเปิดแดชบอร์ด' : 'ตอนนี้ไม่มีงานค้าง')
+          continue
+        }
+        const { data: tk } = await sb.from('sm_tickets').select('no,title,location,status,priority,created_at,updated_at').eq('assigned_to', m.user_id).not('status', 'in', '(closed,unrepairable)').order('updated_at', { ascending: false }).limit(8)
         await reply(e.replyToken, tk?.length ? `📋 งานของฉัน (${tk.length} รายการล่าสุด)\n\n` + tk.map((t) => `${t.priority === 'urgent' ? '🔴' : '🔧'} ${t.no} ${t.title}\n   ${t.location || '-'} · ${ST[t.status] || t.status} · ค้าง ${ago(t.created_at)}`).join('\n\n') + '\n\nพิมพ์ "เข้าระบบ" เพื่อเปิดระบบรายงานงาน' : 'ตอนนี้ไม่มีงานที่ได้รับมอบหมาย')
       }
-    } else if (!ex && e.replyToken) await reply(e.replyToken, 'ลงทะเบียนรับแจ้งเตือนงานซ่อมแล้ว กรุณาแจ้งผู้ดูแลระบบเพื่อผูกกับบัญชีช่างของท่าน')
+    } else if (!ex && e.replyToken) await reply(e.replyToken, 'ลงทะเบียนรับแจ้งเตือนงานซ่อมแล้ว กรุณาแจ้งผู้ดูแลระบบเพื่อกำหนดบทบาทของท่าน')
   }
   return new Response('ok')
 })
