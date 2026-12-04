@@ -346,7 +346,7 @@ input[type=radio]{width:18px;min-height:18px;height:18px;padding:0;accent-color:
 const CFG={
  url:'https://xfqhyuxljqvgemrjpain.supabase.co',
  key:'sb_publishable_ZGfRgY1CDgPzB0gysbj8Zg_Dt2WclES',
- lineLoginId:'',   // Channel ID ของ LINE Login channel (ไม่ใช่ความลับ)
+ lineLoginId:'2012975328',   // Channel ID ของ LINE Login channel (ไม่ใช่ความลับ)
  gas:'https://script.google.com/macros/s/AKfycbzGepcXbY0zNwATP5LsCqL0igkokOrzZ3rfbYp7oX9rZu2-iZ40yOsBdwf-gzWFFP701Q/exec',           // URL Web App (ลงท้าย /exec) ของ gas/Code.gs สำหรับถ่ายรูป/อัปรูปลง Google Drive — ดูวิธีติดตั้งใน README
  logo:'logo.png'
 };
@@ -420,21 +420,24 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();if($('#n
 async function boot(){
  const q=new URLSearchParams(location.search);
  if(q.get('demo')){history.replaceState(null,'',base());S.wantDemo=true;if(!S.token){location.hash='#/login';pubRoute();toast('โหมดจำลองใช้ได้เฉพาะผู้ดูแลระบบ กรุณาเข้าสู่ระบบด้วยบัญชี admin ก่อน');return}}
+ if(q.get('error')&&q.get('state')){history.replaceState(null,'',base());pubRoute();toast('ยกเลิกการเข้าสู่ระบบด้วย LINE',1);return}
  try{
   if(q.get('lt')){await lineExchange({lt:q.get('lt')})}
-  else if(q.get('code')&&q.get('state')){if(q.get('state')!==sessionStorage.getItem('sm_ls'))throw new Error('การยืนยันตัวตนผ่าน LINE ไม่ถูกต้อง ลองใหม่อีกครั้ง');await lineExchange({code:q.get('code'),redirect_uri:base()})}
+  else if(q.get('code')&&q.get('state')){if(!lineStateOk(q.get('state')))throw new Error('การยืนยันตัวตนผ่าน LINE ไม่ถูกต้อง ลองใหม่อีกครั้ง');await lineExchange({code:q.get('code'),redirect_uri:base()})}
   else if(q.get('line')&&!S.token){lineStart();return}
  }catch(e){history.replaceState(null,'',base());pubRoute();toast(e.message,1);return}
  if(q.has('lt')||q.has('code')||q.has('line'))history.replaceState(null,'',base()+(q.get('track')?'?track=1':''));
  if(S.token)await enter();else pubRoute();
+ if(q.has('line')&&!S.token)lineStart();   /* เซสชันเดิมหมดอายุ */
 }
+function lineStateOk(v){let x=null;try{x=JSON.parse(localStorage.getItem('sm_ls'))}catch{}localStorage.removeItem('sm_ls');return !!x&&x.v===v&&x.exp>Date.now()}
 async function lineExchange(body){
  const r=await fetch(CFG.url+'/functions/v1/line-login',{method:'POST',headers:{'Content-Type':'application/json',apikey:CFG.key},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok||!j.token)throw new Error(j.error||'เข้าสู่ระบบด้วย LINE ไม่สำเร็จ');
  S.token=j.token;localStorage.setItem('sm_token',j.token)}
 function lineStart(){
  if(!CFG.lineLoginId){history.replaceState(null,'',base());pubRoute();toast('ยังไม่ได้ตั้งค่า LINE Login กรุณาเข้าสู่ระบบด้วยชื่อผู้ใช้',1);return}
- const st=uid()+uid();sessionStorage.setItem('sm_ls',st);
+ const st=Array.from(crypto.getRandomValues(new Uint8Array(16)),x=>x.toString(16).padStart(2,'0')).join('');localStorage.setItem('sm_ls',JSON.stringify({v:st,exp:Date.now()+6e5}));
  location.href='https://access.line.me/oauth2/v2.1/authorize?'+new URLSearchParams({response_type:'code',client_id:CFG.lineLoginId,redirect_uri:base(),state:st,scope:'openid profile'})}
 async function enter(){
  clearInterval(pubTimer);clearInterval(trackTimer);
