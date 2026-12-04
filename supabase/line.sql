@@ -1,0 +1,3 @@
+-- (รันแล้วบนโปรเจกต์ zkvjkbwveynakoylkbxp) ตาราง LINE: เข้าถึงผ่าน Edge Function เท่านั้น
+-- sm_line_map(ผูกช่าง<->LINE), sm_line_log, sm_line_settings(เก็บ token/secret), sm_line_inbox(คนที่ทักมา)
+-- ทุกตารางเปิด RLS ไม่มี policy และ revoke จาก anon/authenticated
