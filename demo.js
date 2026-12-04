@@ -6,7 +6,7 @@
    ============================================================ */
 const DEMO = (() => {
   const H = 36e5, DAY = 864e5;
-  const STAT = [['new', 'แจ้งซ่อม (รอรับเรื่อง)'], ['accepted', 'รับเรื่องแล้ว'], ['in_progress', 'กำลังซ่อม'], ['waiting_parts', 'รออะไหล่/รอจัดซื้อ'], ['outsourced', 'ส่งซ่อมภายนอก'], ['ready_return', 'ซ่อมเสร็จ รอส่งคืน'], ['closed', 'ปิดงาน'], ['unrepairable', 'ซ่อมไม่ได้/เสนอจำหน่าย']];
+  const STAT = [['new', 'แจ้งซ่อม'], ['accepted', 'รับเรื่องแล้ว'], ['inspecting', 'กำลังตรวจสอบ'], ['waiting_parts', 'รออะไหล่'], ['in_progress', 'กำลังซ่อม'], ['outsourced', 'ส่งซ่อมภายนอก'], ['closed', 'ปิดงาน'], ['unrepairable', 'ซ่อมไม่ได้/เสนอจำหน่าย']];
   const SN = Object.fromEntries(STAT);
   const OPEN = k => !['closed', 'unrepairable'].includes(k);
   const iso = ms => new Date(ms).toISOString();
@@ -35,6 +35,10 @@ const DEMO = (() => {
     ['ประตูอัตโนมัติค้าง ปิดไม่สนิท', 'ประตูอัตโนมัติ', 'ทางเข้าห้องฉุกเฉิน', 'bd', 'urgent', 'accepted', 12, 1, 1, 2],
     ['เตียงผู้ป่วยปรับระดับไม่ได้', 'เตียงผู้ป่วยไฟฟ้า', 'ตึกผู้ป่วยใน ชั้น 3 เตียง 12', 'bm', 'high', 'accepted', 40, 3, 2, 1],
     ['ปลั๊กไฟชำรุด ไฟช็อต', 'ปลั๊กพ่วง', 'ห้องพักพยาบาล ชั้น 2', 'el', 'high', 'accepted', 18, 1, 1, 1],
+    ['ตู้ควบคุมไฟฟ้า ICU ตัดบ่อย', 'ตู้ควบคุมไฟฟ้า', 'ICU ตึกผู้ป่วยใน', 'el', 'urgent', 'inspecting', 10, 1, 1, 2],
+    ['ลิฟต์ผู้ป่วยหยุดค้างชั้น 2', 'ลิฟต์ผู้ป่วย', 'อาคาร A ชั้น 2', 'bd', 'urgent', 'inspecting', 16, 2, 1, 1],
+    ['เครื่องวัดความดันแบบแขวนผนังเข็มค้าง', 'เครื่องวัดความดัน', 'OPD ห้องตรวจ 4', 'bm', 'normal', 'inspecting', 22, 3, 2, 0],
+    ['ประตูห้องน้ำฝืด ปิดไม่สนิท', 'ประตูห้องน้ำ', 'ห้องน้ำชาย ชั้น 2', 'bd', 'low', 'new', 3, 1, null, 1],
     ['เก้าอี้ทำฟันไฮดรอลิกตก', 'เก้าอี้ทำฟัน', 'คลินิกทันตกรรม', 'bm', 'high', 'in_progress', 70, 3, 2, 0],
     ['โต๊ะผ่าตัดควบคุมไฟฟ้าขัดข้อง', 'โต๊ะผ่าตัด', 'ห้องผ่าตัด 2', 'bm', 'urgent', 'in_progress', 26, 3, 1, 2],
     ['คอมพิวเตอร์เปิดไม่ติด', 'คอมพิวเตอร์ตั้งโต๊ะ PC-0412', 'งานประกันสุขภาพ', 'it', 'normal', 'in_progress', 52, 3, 2, 3],
@@ -50,10 +54,10 @@ const DEMO = (() => {
     ['เครื่องวัดสัญญาณชีพ (Monitor) จอดับ', 'Patient Monitor', 'ห้องฉุกเฉิน', 'bm', 'urgent', 'outsourced', 170, 3, 6, 2, { vendor: 'บริษัท เมดิเทค เชียงใหม่ จำกัด' }],
     ['เครื่องถ่ายเอกสารกระดาษติดบ่อย', 'เครื่องถ่ายเอกสาร Ricoh', 'งานธุรการ', 'it', 'normal', 'outsourced', 140, 3, 5, 3, { vendor: 'ร้านโอเอ เซอร์วิส' }],
     ['เครื่องทำน้ำเย็น Chiller มีเสียงดัง', 'Chiller', 'ห้องเครื่อง อาคาร B', 'ac', 'high', 'outsourced', 220, 2, 9, 1, { vendor: 'บริษัท แอร์เทค จำกัด' }],
-    ['เก้าอี้นั่งรอผู้ป่วยขาหัก', 'เก้าอี้นั่งรอ 4 ที่นั่ง', 'โถงรอรับบริการ OPD', 'fn', 'normal', 'ready_return', 80, 4, null, 0, { resolution: 'เชื่อมซ่อมขาและเปลี่ยนสกรู ทดสอบรับน้ำหนักแล้ว', cost: 350 }],
-    ['หลอดไฟห้องตรวจ 2 ไม่ติด', 'โคมไฟ LED', 'OPD ห้องตรวจ 2', 'el', 'normal', 'ready_return', 50, 1, null, 0, { resolution: 'เปลี่ยนบัลลาสต์และหลอด LED', cost: 480 }],
-    ['เครื่องวัดอุณหภูมิหน้าผากไม่แสดงผล', 'เครื่องวัดไข้อินฟราเรด', 'จุดคัดกรองหน้าโรงพยาบาล', 'bm', 'normal', 'ready_return', 64, 3, null, 2, { resolution: 'เปลี่ยนแบตเตอรี่และปรับเทียบค่า' }],
-    ['ท่อน้ำทิ้งอ่างล้างมืออุดตัน', 'ท่อน้ำทิ้ง', 'ห้องทำแผล', 'pl', 'normal', 'ready_return', 44, 4, null, 0, { resolution: 'ล้างท่อและเปลี่ยนตะแกรงกรอง' }],
+    ['เก้าอี้นั่งรอผู้ป่วยขาหัก', 'เก้าอี้นั่งรอ 4 ที่นั่ง', 'โถงรอรับบริการ OPD', 'fn', 'normal', 'in_progress', 80, 4, null, 0, { resolution: 'เชื่อมซ่อมขาและเปลี่ยนสกรู ทดสอบรับน้ำหนักแล้ว', cost: 350 }],
+    ['หลอดไฟห้องตรวจ 2 ไม่ติด', 'โคมไฟ LED', 'OPD ห้องตรวจ 2', 'el', 'normal', 'in_progress', 50, 1, null, 0, { resolution: 'เปลี่ยนบัลลาสต์และหลอด LED', cost: 480 }],
+    ['เครื่องวัดอุณหภูมิหน้าผากไม่แสดงผล', 'เครื่องวัดไข้อินฟราเรด', 'จุดคัดกรองหน้าโรงพยาบาล', 'bm', 'normal', 'in_progress', 64, 3, null, 2, { resolution: 'เปลี่ยนแบตเตอรี่และปรับเทียบค่า' }],
+    ['ท่อน้ำทิ้งอ่างล้างมืออุดตัน', 'ท่อน้ำทิ้ง', 'ห้องทำแผล', 'pl', 'normal', 'in_progress', 44, 4, null, 0, { resolution: 'ล้างท่อและเปลี่ยนตะแกรงกรอง' }],
     ['ก๊อกน้ำห้องน้ำหญิงรั่ว', 'ก๊อกน้ำ', 'ห้องน้ำหญิง ชั้น 1', 'pl', 'normal', 'closed', 24 * 6, 4, null, 0, { resolution: 'เปลี่ยนซีลก๊อก', cost: 120, stars: 5 }],
     ['คอมพิวเตอร์ค้างบ่อย', 'คอมพิวเตอร์ตั้งโต๊ะ', 'ห้องการเงิน', 'it', 'normal', 'closed', 24 * 11, 3, null, 3, { resolution: 'เปลี่ยน SSD ลงระบบใหม่', cost: 1450, stars: 4 }],
     ['เก้าอี้ผู้ป่วยปรับระดับไม่ได้', 'เก้าอี้ผู้ป่วย', 'คลินิกฟอกไต', 'bm', 'high', 'closed', 24 * 18, 3, null, 1, { resolution: 'เปลี่ยนชุดกระบอกไฮดรอลิก', cost: 3200, stars: 5 }],
@@ -83,9 +87,9 @@ const DEMO = (() => {
   const meUser = () => user(role === 'admin' ? 'd-admin' : role === 'technician' ? 'd-t1' : 'd-r1');
   const pad = (n, l = 4) => String(n).padStart(l, '0');
   const nextNo = () => { const d = new Date(); return 'SM' + pad((d.getFullYear() + 543) % 100, 2) + pad(d.getMonth() + 1, 2) + '-' + pad(++st.seq); };
-  const pathTo = s => s === 'new' ? ['new'] : s === 'accepted' ? ['new', 'accepted'] : s === 'in_progress' ? ['new', 'accepted', 'in_progress'] :
-    ['waiting_parts', 'outsourced'].includes(s) ? ['new', 'accepted', 'in_progress', s] : s === 'ready_return' ? ['new', 'accepted', 'in_progress', 'ready_return'] :
-    s === 'closed' ? ['new', 'accepted', 'in_progress', 'ready_return', 'closed'] : ['new', 'accepted', 'in_progress', 'unrepairable'];
+  const pathTo = s => ({ new: ['new'], accepted: ['new', 'accepted'], inspecting: ['new', 'accepted', 'inspecting'],
+    in_progress: ['new', 'accepted', 'inspecting', 'in_progress'], waiting_parts: ['new', 'accepted', 'inspecting', 'waiting_parts'], outsourced: ['new', 'accepted', 'inspecting', 'outsourced'],
+    ready_return: ['new', 'accepted', 'inspecting', 'in_progress', 'ready_return'], closed: ['new', 'accepted', 'inspecting', 'in_progress', 'closed'], unrepairable: ['new', 'accepted', 'inspecting', 'unrepairable'] })[s];
 
   function addEv(t, kind, extra) { st.events.push({ id: ++st.eid, ticket_id: t.id, kind, created_at: iso(Date.now()), actor: meUser().display_name, ...extra }) }
   function notify(t, kind, message) { st.notifs.unshift({ id: ++st.nid, kind, ticket_id: t.id, no: t.no, title: t.title, message, read: false, created_at: iso(Date.now()) }) }
@@ -105,7 +109,7 @@ const DEMO = (() => {
         if (k === 0) st.events.push({ id: ++st.eid, ticket_id: t.id, kind: 'created', created_at: iso(created), actor, message: '' });
         else { st.events.push({ id: ++st.eid, ticket_id: t.id, kind: 'status', to_status: s2, created_at: iso(at), actor, message: s2 === 'closed' ? 'ตรวจรับเรียบร้อย ปิดงาน' : s2 === 'waiting_parts' ? x.parts_note || '' : s2 === 'outsourced' ? x.vendor || '' : '' });
           if (s2 === 'accepted') t.accepted_at = iso(at); if (s2 === 'ready_return') t.finished_at = iso(at); if (s2 === 'closed') { t.closed_at = iso(at); t.finished_at = t.finished_at || iso(at) } } });
-      st.extras[t.id] = { diagnosis: status === 'new' ? '' : 'ตรวจสอบเบื้องต้นพบอาการตามที่แจ้ง ' + (x.resolution ? '— ' + x.resolution : 'อยู่ระหว่างดำเนินการ'), checklist: ['in_progress', 'waiting_parts', 'outsourced', 'ready_return'].includes(status) ? [{ t: 'ตรวจสอบอาการ/หาสาเหตุ', d: true }, { t: 'เตรียมอะไหล่/อุปกรณ์', d: status !== 'in_progress' }, { t: 'ทดสอบหลังซ่อม', d: status === 'ready_return' }] : [], worklog: tech && status !== 'new' && status !== 'accepted' ? [{ id: ++st.wid, user_id: tech.id, by_name: tech.display_name, hours: [0.5, 1, 1.5, 2, 3][i % 5], note: 'ตรวจเช็กและแก้ไขเบื้องต้น', created_at: iso(updated) }] : [], rating: x.stars ? { stars: x.stars, note: x.stars >= 5 ? 'ซ่อมไว บริการดีมาก' : 'ใช้งานได้ปกติแล้ว' } : null };
+      st.extras[t.id] = { diagnosis: ['new', 'accepted', 'inspecting'].includes(status) ? '' : '[ตรวจพบ]\nพบอาการตามที่แจ้ง' + (x.resolution ? ' — ' + x.resolution : ' กำลังดำเนินการแก้ไข') + '\n[สาเหตุ]\nชิ้นส่วนเสื่อมสภาพตามอายุการใช้งาน\n[ข้อเสนอแนะ]\nตรวจเช็กตามรอบทุก 6 เดือน\n[ความรุนแรง]\n' + ['ต่ำ', 'ปานกลาง', 'สูง'][i % 3] + '\n[ประเมิน]\nชม.=' + [1, 2, 3][i % 3] + ';บาท=' + [500, 1200, 2500][i % 3] + ';วัน=' + [1, 2, 3][i % 3], checklist: ['in_progress', 'waiting_parts', 'outsourced'].includes(status) ? [{ t: 'ตรวจสอบอาการ/หาสาเหตุ', d: true }, { t: 'เตรียมอะไหล่/อุปกรณ์', d: status !== 'in_progress' }, { t: 'ทดสอบหลังซ่อม', d: !!x.resolution }] : [], worklog: tech && status !== 'new' && status !== 'accepted' ? [{ id: ++st.wid, user_id: tech.id, by_name: tech.display_name, hours: [0.5, 1, 1.5, 2, 3][i % 5], note: 'ตรวจเช็กและแก้ไขเบื้องต้น', created_at: iso(updated) }] : [], rating: x.stars ? { stars: x.stars, note: x.stars >= 5 ? 'ซ่อมไว บริการดีมาก' : 'ใช้งานได้ปกติแล้ว' } : null };
     });
     st.tickets.reverse(); st.tickets.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach(t => t.no = nextNo()); // เลขที่เรียงตามเวลาแจ้ง
     st.notifs = st.tickets.filter(t => OPEN(t.status)).slice(0, 6).map(t => ({ id: ++st.nid, kind: t.status === 'new' ? 'created' : 'status', ticket_id: t.id, no: t.no, title: t.title, message: t.status === 'new' ? 'มีใบแจ้งซ่อมใหม่' : 'เปลี่ยนสถานะเป็น ' + SN[t.status], read: false, created_at: t.updated_at }));
@@ -207,7 +211,7 @@ const DEMO = (() => {
         const t = createTicket({ title, asset, location, category, priority, contact_phone: rep.phone }, rep);
         msg = 'มีใบแจ้งซ่อมใหม่ ' + t.no + ' — ' + title;
       } else {
-        const t = pick(open), nx = { new: 'accepted', accepted: 'in_progress', in_progress: pick(['ready_return', 'waiting_parts', 'outsourced']), waiting_parts: 'in_progress', outsourced: 'ready_return', ready_return: 'closed' }[t.status];
+        const t = pick(open), nx = { new: 'accepted', accepted: 'inspecting', inspecting: pick(['in_progress', 'waiting_parts']), in_progress: pick(['closed', 'waiting_parts', 'outsourced']), waiting_parts: 'in_progress', outsourced: 'in_progress', ready_return: 'closed' }[t.status];
         if (!t.assigned_to) { const c = cat(t.category), u = c && c.technician_id ? user(c.technician_id) : user('d-t1'); t.assigned_to = u.id; t.assignee_name = u.display_name }
         move(t, nx, '', nx === 'waiting_parts' ? { parts_note: 'รออะไหล่จากผู้จำหน่าย' } : nx === 'outsourced' ? { vendor: 'ศูนย์บริการภายนอก' } : nx === 'closed' ? { resolution: 'ตรวจรับเรียบร้อย' } : null);
         msg = t.no + ' → ' + SN[nx];

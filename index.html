@@ -152,32 +152,53 @@ dl.kv{display:grid;grid-template-columns:max-content 1fr;gap:6px 20px;font-size:
 @media(max-width:1100px){.lr{grid-template-columns:100px minmax(0,1fr) 140px 110px}.lr>:nth-child(3),.lr>:nth-child(6),.lr>:nth-child(7){display:none}}
 @media(max-width:700px){.flt{grid-template-columns:1fr 1fr}.flt input{grid-column:1/-1}.lr{grid-template-columns:minmax(0,1fr) auto;gap:4px 10px}.lr.h{display:none}.lr>:nth-child(n+3){display:none}.lr>:nth-child(1){order:2;font-size:12.5px;color:var(--mut)}.lr>:nth-child(2){grid-column:1/-1;order:3}.lr>:nth-child(4){display:block;order:1;justify-self:end;grid-row:1}.lr>:nth-child(1){grid-row:1;grid-column:1}}
 
-/* ---------- kanban: ทุกสถานะอยู่ในหน้าเดียว ไม่ต้องเลื่อนซ้าย-ขวา (รายการในคอลัมน์เลื่อนขึ้น-ลงเองเมื่อยาว) ---------- */
-.sheet.fit{display:flex;flex-direction:column;overflow:hidden}
-.sheet.fit>.view{flex:1;min-height:0;display:flex;flex-direction:column;padding:12px 14px}
-.sheet.fit .vh{margin-bottom:8px;flex:none}
-.kbw{position:relative;flex:1;min-height:0;display:flex;flex-direction:column}
-.kt{flex:1;min-height:0;display:grid;grid-template-columns:repeat(var(--n,8),minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:8px;user-select:none;-webkit-user-select:none}
-.kc{min-width:0;min-height:0;display:flex;flex-direction:column;border-radius:12px;background:var(--bg2);padding:8px;transition:background .2s}.kc.tg{background:#e8edf3}
-.kh{display:flex;align-items:flex-start;gap:6px;padding:0 2px;margin-bottom:8px;flex:none}.kh i{width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:6px;flex:none}
-.kh h3{font-size:12.5px;font-weight:600;flex:1;min-width:0;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.kh .n{min-width:22px;height:20px;border-radius:6px;background:rgba(16,24,40,.07);font-size:12px;font-weight:500;display:grid;place-items:center;color:var(--ink2);padding:0 5px;flex:none}
-.kl{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;display:flex;flex-direction:column;gap:6px;scrollbar-width:thin}
-.kl:empty{flex:none;min-height:52px;border:1.5px dashed var(--line2);border-radius:10px;display:grid;place-items:center}
+/* ---------- kanban: 4 สถานะหลักอยู่แถวบน คอลัมน์ยาว ไม่เลื่อนในคอลัมน์ (เลื่อนทั้งหน้า) สถานะอื่นอยู่แถวล่าง ---------- */
+.kb{display:flex;flex-direction:column;gap:18px;padding-bottom:40px}
+.kt{display:grid;gap:12px;align-items:stretch;user-select:none;-webkit-user-select:none}
+.kt.main{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kt.sub{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.kgh{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}.kgh h2{font-size:15px;font-weight:600}
+.kc{min-width:0;display:flex;flex-direction:column;border-radius:12px;background:var(--bg2);padding:10px;transition:background .2s}.kc.tg{background:#e8edf3}
+.kt.main .kc{min-height:max(420px,calc(100dvh - 250px))}
+.kt.sub .kc{min-height:150px}
+.kh{display:flex;align-items:flex-start;gap:6px;padding:0 2px;margin-bottom:10px;flex:none}.kh i{width:8px;height:8px;border-radius:50%;background:var(--c);margin-top:7px;flex:none}
+.kh h3{font-size:14px;font-weight:600;flex:1;min-width:0;line-height:1.5}
+.kh .n{min-width:24px;height:22px;border-radius:6px;background:rgba(16,24,40,.07);font-size:12.5px;font-weight:500;display:grid;place-items:center;color:var(--ink2);padding:0 6px;flex:none}
+.kl{flex:1;min-height:60px;display:flex;flex-direction:column;gap:8px}
+.kl:empty{flex:1;border:1.5px dashed var(--line2);border-radius:10px;display:grid;place-items:center;align-content:start;padding-top:18px}
 .kl:empty::after{content:"ไม่มีงาน";font-size:12.5px;color:var(--mut)}
-.kd{background:#fff;border:1px solid var(--line);border-radius:9px;padding:8px 9px;cursor:grab;box-shadow:var(--sh1);text-align:left;width:100%;touch-action:pan-x pan-y;position:relative;flex:none}
+.kmore{margin-top:10px;align-self:stretch}
+.kd{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 11px;cursor:grab;box-shadow:var(--sh1);text-align:left;width:100%;touch-action:pan-x pan-y;position:relative;flex:none}
 .kd:hover{border-color:var(--line2)}.kd.gb{outline:2px solid var(--pri);outline-offset:1px}
-.kd .tag{max-width:100%;height:20px;font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:20px}
-.kd .t1{margin-top:6px;font-size:13px;font-weight:500;line-height:1.4;overflow-wrap:anywhere}.kd .t2{font-size:12px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.kd .ft{display:flex;align-items:center;gap:8px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}.kd .ft .av{width:22px;height:22px;font-size:10px}
+.kd .tag{max-width:100%;height:20px;font-size:11.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:inline-block;line-height:20px}
+.kd .t1{margin-top:6px;font-size:14px;font-weight:500;line-height:1.45;overflow-wrap:anywhere}.kd .t2{font-size:12.5px;color:var(--mut);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kd .t3{font-size:12.5px;color:var(--warn);margin-top:2px;overflow-wrap:anywhere}
+.kd .ft{display:flex;align-items:center;gap:8px;margin-top:8px;padding-top:8px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mut)}.kd .ft .av{width:24px;height:24px;font-size:10px}
 .kd .ft span.dd{display:inline-flex;align-items:center;gap:4px}
 .kd .od{color:var(--err);font-weight:500}
 .kd.fl{position:fixed;left:0;top:0;z-index:70;pointer-events:none;cursor:grabbing;box-shadow:var(--sh2);transform-origin:top left;margin:0}
 .ph{border:1.5px dashed var(--line2);border-radius:10px;background:rgba(255,255,255,.55);flex:none}
-.hint{font-size:13px;color:var(--mut);margin:-4px 0 10px;flex:none}
-@media(max-width:1700px){.kt{grid-template-columns:repeat(4,minmax(0,1fr))}}
-@media(max-width:700px){.kt{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.kd .t2,.kd .ft .dd{display:none}.kh h3{font-size:12px}}
-@media(max-height:680px){.hint{display:none}}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 12px;flex:none}
+@media(max-width:1100px){.kt.main{grid-template-columns:repeat(2,minmax(0,1fr))}.kt.main .kc{min-height:260px}}
+@media(max-width:600px){.kt.main{grid-template-columns:1fr}.kt.sub{grid-template-columns:1fr}.kt.main .kc{min-height:160px}}
+
+/* ---------- ขั้นตอนในลิ้นชัก + งานของช่าง ---------- */
+.dh .ms{margin:14px 0 6px}.ms div.sk{opacity:.5}
+.jtabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
+.jtabs button{display:inline-flex;gap:6px;align-items:center;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line2);background:#fff;font-size:14px;font-weight:500;color:var(--ink2)}
+.jtabs button:hover{background:var(--bg2)}.jtabs button.on{background:var(--ink);border-color:var(--ink);color:#fff}.jtabs .n{font-size:12.5px;opacity:.7}
+.jg{display:grid;grid-template-columns:repeat(auto-fill,minmax(310px,1fr));gap:12px}
+.jc{display:flex;flex-direction:column;gap:8px;text-align:left;border:1px solid var(--line);border-left:4px solid var(--c,var(--line2));border-radius:12px;padding:14px;background:#fff;box-shadow:var(--sh1);cursor:pointer}
+.jc:hover{border-color:var(--line2);border-left-color:var(--c,var(--line2))}
+.jt{font-size:15.5px;font-weight:600;line-height:1.45;overflow-wrap:anywhere}
+.jl{display:flex;align-items:flex-start;gap:4px;font-size:13px;color:var(--mut)}.jl svg{margin-top:3px}
+.jn{font-size:13px;color:var(--warn);overflow-wrap:anywhere}.jn.dn{color:var(--ok)}
+.jf{display:flex;align-items:center;gap:8px;margin-top:auto;padding-top:10px;border-top:1px solid var(--line);flex-wrap:wrap}
+.jf .dd{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mut)}.jf .od{color:var(--err);font-weight:500}
+.jp{display:flex;gap:3px}.jp i{flex:1;height:4px;border-radius:2px;background:var(--line)}.jp i.on{background:var(--c)}
+dl.dgn{display:grid;grid-template-columns:max-content 1fr;gap:6px 18px;font-size:14px}dl.dgn dt{color:var(--mut)}dl.dgn dd{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+.dz{display:flex;flex-direction:column;align-items:center;gap:4px;padding:22px 12px;border:1.5px dashed var(--line2);border-radius:12px;background:var(--bg2);color:var(--ink2);text-align:center;cursor:pointer;font-size:14px}
+.dz small{font-size:12.5px;color:var(--mut)}.dz.hv{border-color:var(--pri);background:var(--pri-w)}.dz.off{cursor:default;color:var(--mut)}
 
 /* ---------- drawer & misc ---------- */
 .dr{position:fixed;top:0;right:0;bottom:0;width:min(620px,100vw);background:#fff;z-index:45;box-shadow:var(--sh2);transform:translateX(102%);transition:transform .26s var(--ease),visibility 0s .26s;visibility:hidden;display:flex;flex-direction:column}
@@ -302,8 +323,8 @@ const IC={search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',bel
 const ic=(n,s,cls)=>`<svg class="i${cls?' '+cls:''}" viewBox="0 0 24 24" aria-hidden="true"${s?` style="width:${s}px;height:${s}px"`:''}>${IC[n]||''}</svg>`;
 const starsHtml=n=>`<span class="stars" role="img" aria-label="${n} จาก 5 ดาว">${[1,2,3,4,5].map(i=>ic('star',0,i<=n?'fill':'off')).join('')}</span>`;
 const PRI={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'เร่งด่วน'};
-const SC={new:'#b54708',accepted:'#175cd3',in_progress:'#6941c6',waiting_parts:'#c4320a',outsourced:'#475467',ready_return:'#0e7090',closed:'#067647',unrepairable:'#b42318'};
-const SN0={new:'แจ้งซ่อม (รอรับเรื่อง)',accepted:'รับเรื่องแล้ว',in_progress:'กำลังซ่อม',waiting_parts:'รออะไหล่/รอจัดซื้อ',outsourced:'ส่งซ่อมภายนอก',ready_return:'ซ่อมเสร็จ รอส่งคืน',closed:'ปิดงาน',unrepairable:'ซ่อมไม่ได้/เสนอจำหน่าย'};
+const SC={new:'#b54708',accepted:'#175cd3',inspecting:'#0e7090',in_progress:'#6941c6',waiting_parts:'#c4320a',outsourced:'#475467',ready_return:'#667085',closed:'#067647',unrepairable:'#b42318'};
+const SN0={new:'แจ้งซ่อม',accepted:'รับเรื่องแล้ว',inspecting:'กำลังตรวจสอบ',in_progress:'กำลังซ่อม',waiting_parts:'รออะไหล่',outsourced:'ส่งซ่อมภายนอก',ready_return:'ซ่อมเสร็จ รอส่งคืน (สถานะเดิม)',closed:'ปิดงาน',unrepairable:'ซ่อมไม่ได้/เสนอจำหน่าย'};
 const ROLE={admin:'ผู้ดูแลระบบ',technician:'ช่าง',reporter:'ผู้แจ้งซ่อม'};
 const S={token:localStorage.getItem('sm_token'),me:null,statuses:[],cats:[],tickets:[],users:[],tabs:[],active:'',open:null,D:null,dtab:'ov',notifs:{unread:0,items:[]},maxN:null,ntab:'all',busyDrag:false,lastFocus:null,demo:false,pub:false};
 const stName=k=>S.statuses.find(s=>s.key===k)?.name||SN0[k]||k;
@@ -366,7 +387,8 @@ async function enter(){
  if(S.me.role==='admin')lineCall('status').then(r=>{LINE.on=!!r.configured;LINE.map=r.map||{}}).catch(()=>{});
  if(location.hash.startsWith('#/track')){S.pub=true;pubRoute()}
  if(S.me.must_change&&!S.demo)pwDialog(true)}
-async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;S.statuses=b.statuses||[];S.cats=b.categories||[];S.tickets=b.tickets||[];S.users=b.users||[]}
+async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;S.cats=b.categories||[];let tk=b.tickets||[];if(b.me.role==='technician')tk=tk.filter(t=>t.assigned_to===b.me.id); /* ช่างเห็นเฉพาะงานของตัวเอง */
+ S.tickets=tk;S.statuses=buildStatuses(b.statuses,tk);S.users=b.users||[]}
 function signOut(silent){if(S.demo){exitDemo();return}if(S.token&&!silent)rpc('sm_api_logout',{p_token:S.token}).catch(()=>{});S.token=null;S.me=null;localStorage.removeItem('sm_token');clearInterval(S.poll);closeT(true);closeNotif();location.hash='';pubRoute();if(silent)toast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',1)}
 window.addEventListener('hashchange',()=>{if(!S.me)return pubRoute();if(location.hash.startsWith('#/track')){S.pub=true;pubRoute()}else if(S.pub)backToApp()});
 /* โลโก้ (ทุกหน้า) -> หน้าติดตามงานซ่อม */
@@ -388,7 +410,7 @@ function logo(){return `<img src="${CFG.logo}" alt="" onerror="this.style.displa
 /* ค้นหาแบบใกล้เคียง (ไม่ต้องรู้เลขที่ใบงาน): ตัดวรรณยุกต์, คำพ้อง, จับคู่ตัวอักษรคู่เพื่อรองรับพิมพ์ผิดเล็กน้อย */
 let pubTimer=null,pubTab='search';
 const PUB={rows:null,err:'',q:'',g:'work',limit:30,at:0};
-const PG=[['work','กำลังซ่อม',['accepted','in_progress','waiting_parts','outsourced']],['wait','รอรับเรื่อง',['new']],['done','ซ่อมเสร็จแล้ว',['ready_return','closed','unrepairable']],['all','ทั้งหมด',null]];
+const PG=[['work','กำลังซ่อม',['accepted','inspecting','in_progress','waiting_parts','outsourced']],['wait','รอรับเรื่อง',['new']],['done','ซ่อมเสร็จแล้ว',['ready_return','closed','unrepairable']],['all','ทั้งหมด',null]];
 const nz=s=>String(s??'').toLowerCase().normalize('NFC').replace(/[\u0E47-\u0E4E]/g,'').replace(/[^\p{L}\p{N}\p{M}]+/gu,' ').replace(/\s+/g,' ').trim();
 const bg2=s=>{const a=new Set;for(let i=0;i<s.length-1;i++)a.add(s.slice(i,i+2));return a};
 const SYNN=[['เก้าอี้','chair'],['โต๊ะ','desk','table'],['แอร์','เครื่องปรับอากาศ','air','aircon'],['ทีวี','โทรทัศน์','tv'],['คอม','คอมพิวเตอร์','computer','pc','โน้ตบุ๊ก','notebook'],['ปริ้นเตอร์','พริ้นเตอร์','เครื่องพิมพ์','printer','ปริ้น'],['เตียง','bed'],['หลอดไฟ','โคมไฟ','ไฟฟ้า','ปลั๊ก'],['ก๊อกน้ำ','ประปา','ท่อน้ำ','ชักโครก','อ่างล้างมือ'],['ตู้เย็น','ตู้แช่','fridge'],['รถเข็น','วีลแชร์','wheelchair'],['พัดลม','fan'],['ประตู','door'],['อินเทอร์เน็ต','เน็ต','wifi','ไวไฟ','lan','เครือข่าย']].map(g=>g.map(nz));
@@ -440,7 +462,7 @@ function landing(){
  <p class="eg">รูปแบบเลขที่ใบงาน เช่น SM6912-0001 (ดูได้จากข้อความแจ้งเตือนหรือหน้าที่ยืนยันการแจ้งซ่อม)</p><div id="tr" aria-live="polite"></div></div></section>
  <aside class="side2"><figure class="pic"><img src="images/hospital-sign.webp" alt="ป้ายโรงพยาบาลสันทราย" loading="lazy"><figcaption>โรงพยาบาลสันทราย จังหวัดเชียงใหม่</figcaption></figure>
  <div class="flowbox"><h2>ขั้นตอนการซ่อม</h2><p class="sm mut">สถานะที่เห็นในหน้าติดตามเรียงตามนี้</p>
- <ol class="flow"><li><b>แจ้งซ่อม</b><span>ผู้แจ้งส่งใบงานเข้าระบบ ระบบออกเลขที่ใบงาน</span></li><li><b>รับเรื่อง</b><span>ช่างผู้รับผิดชอบรับงานและประเมินอาการ</span></li><li><b>กำลังซ่อม</b><span>อาจมีสถานะรออะไหล่หรือส่งซ่อมภายนอกคั่นกลาง</span></li><li><b>ซ่อมเสร็จ รอส่งคืน</b><span>งานเสร็จ รอส่งมอบหรือตรวจรับ</span></li><li><b>ปิดงาน</b><span>ผู้แจ้งตรวจรับและให้คะแนนความพึงพอใจ</span></li></ol></div></aside></main>
+ <ol class="flow"><li><b>แจ้งซ่อม</b><span>ผู้แจ้งส่งใบงานเข้าระบบ ระบบออกเลขที่ใบงาน</span></li><li><b>รับเรื่อง</b><span>ช่างผู้รับผิดชอบรับงานและตรวจสอบอาการ</span></li><li><b>กำลังซ่อม</b><span>อาจมีสถานะรออะไหล่หรือส่งซ่อมภายนอกคั่นกลาง</span></li><li><b>ปิดงาน</b><span>ผู้ดูแลระบบตรวจรับและปิดงาน ผู้แจ้งให้คะแนนความพึงพอใจได้</span></li></ol></div></aside></main>
  ${back?'':`<section class="band"><div style="flex:1;min-width:240px"><b>ผู้แจ้งซ่อมและช่าง</b><div class="sm mut">เข้าสู่ระบบเพื่อแจ้งซ่อม ดูงานที่รับผิดชอบ และบันทึกความคืบหน้า ช่างเข้าสู่ระบบด้วย LINE ได้โดยพิมพ์ “เข้าระบบ” ในแชทของ LINE OA</div></div><a class="btn p" href="#/login">เข้าสู่ระบบ</a><a class="btn" href="#/register">ขอสร้างบัญชีผู้แจ้งซ่อม</a></section>`}
  <footer class="foot"><span>© 2026 โรงพยาบาลสันทราย · งานซ่อมบำรุง</span>${creditLine()}</footer></div>`;
  $('#tf').onsubmit=e=>{e.preventDefault();const v=$('#tno').value.trim();history.replaceState(null,'','#/track/'+encodeURIComponent(v));track(v,true)};
@@ -451,10 +473,10 @@ function landing(){
  if($('#dm'))$('#dm').onclick=()=>startDemo('admin');
  pubDraw();pubLoad();clearInterval(pubTimer);pubTimer=setInterval(()=>{if(!$('#psl')){clearInterval(pubTimer);return}if(!document.hidden)pubLoad()},30000)}
 function trackHtml(r,bare){
- const MS=[['new','แจ้งซ่อม'],['accepted','รับเรื่อง'],['in_progress','กำลังซ่อม'],['ready_return','ซ่อมเสร็จ'],['closed','ปิดงาน']],IDX={new:0,accepted:1,in_progress:2,waiting_parts:2,outsourced:2,ready_return:3,closed:4,unrepairable:4},ci=IDX[r.status]??0,bad=r.status==='unrepairable',mid=['waiting_parts','outsourced'].includes(r.status);
+ const MS=[['new','แจ้งซ่อม'],['accepted','รับเรื่อง'],['in_progress','กำลังซ่อม'],['closed','ปิดงาน']],IDX={new:0,accepted:1,inspecting:1,in_progress:2,waiting_parts:2,outsourced:2,ready_return:2,closed:3,unrepairable:3},ci=IDX[r.status]??0,bad=r.status==='unrepairable',mid=['inspecting','waiting_parts','outsourced','ready_return'].includes(r.status);
  const steps=[{name:'แจ้งซ่อม',at:r.created_at},...(r.steps||[])];
  return `<div class="${bare?'trk-bare':'panel res'}"><div class="row" style="margin-bottom:16px"><div><div class="sm mut">เลขที่ใบงาน</div><div class="b" style="font-size:20px">${esc(r.no)}</div></div><div class="sp"></div>${chip(r.status,r.status_name)}</div>
- <div class="ms" role="img" aria-label="ความคืบหน้า: ${esc(r.status_name)}">${MS.map((m,i)=>`<div class="${bad&&i===4?'x c':i<ci?'d':i===ci?'c':''}"><i></i>${bad&&i===4?'ซ่อมไม่ได้':mid&&i===2?esc(r.status_name):m[1]}</div>`).join('')}</div>
+ <div class="ms" role="img" aria-label="ความคืบหน้า: ${esc(r.status_name)}">${MS.map((m,i)=>`<div class="${bad&&i===3?'x c':i<ci?'d':i===ci?'c':''}"><i></i>${bad&&i===3?'ซ่อมไม่ได้':mid&&i===ci?esc(r.status_name):m[1]}</div>`).join('')}</div>
  <dl class="kv"><dt>ประเภทงาน</dt><dd>${esc(r.category||'—')}</dd><dt>แจ้งเมื่อ</dt><dd>${fdt(r.created_at)}</dd><dt>อัปเดตล่าสุด</dt><dd>${fdt(r.updated_at)} (${ago(r.updated_at)})</dd><dt>กำหนดเสร็จ</dt><dd>${r.due_date?fd(r.due_date):'ยังไม่กำหนด'}</dd></dl>
  <h4 class="sm b mut" style="margin:20px 0 8px">ประวัติสถานะ</h4><ol class="tl">${steps.slice().reverse().map(s=>`<li><b>${esc(s.name)}</b><div class="sm mut">${fdt(s.at)}</div></li>`).join('')}</ol>
  ${bare?'':`<p class="sm mut" style="margin-top:8px">หน้านี้อัปเดตอัตโนมัติทุก 30 วินาที · ตรวจล่าสุด ${new Date().toLocaleTimeString('th-TH',{hour:'2-digit',minute:'2-digit'})}</p>`}</div>`}
@@ -488,10 +510,10 @@ function authView(reg){
   catch(x){$('#ae').textContent=x.message}})}}
 
 /* ---------- shell: sidebar + chrome-like tabs ---------- */
-const NAV={board:['กระดานงาน','board'],list:['รายการงาน','list'],dash:['แดชบอร์ด','chart'],new:['แจ้งซ่อม','plus'],mine:['งานของฉัน','list'],users:['ผู้ใช้งาน','users'],route:['การส่งงานตามประเภท','route'],line:['จัดการ LINE','chat']};
-const navFor=r=>r==='reporter'?['new','mine']:r==='admin'?['board','list','dash','users','route','line']:['board','list','dash'];
+const NAV={board:['กระดานงาน','board'],list:['รายการงาน','list'],dash:['แดชบอร์ด','chart'],new:['แจ้งซ่อม','plus'],mine:['งานของฉัน','list'],users:['ผู้ใช้งาน','users'],route:['การส่งงานตามประเภท','route'],line:['จัดการ LINE','chat'],jobs:['งานของฉัน','checks']};
+const navFor=r=>r==='reporter'?['new','mine']:r==='admin'?['board','list','dash','users','route','line']:['jobs','board','list','dash'];
 const openCount=()=>S.tickets.filter(t=>!['closed','unrepairable'].includes(t.status)).length;
-const navCnt=n=>n==='list'||n==='mine'?openCount():0;
+const navCnt=n=>n==='list'||n==='mine'||n==='jobs'?openCount():0;
 function tabsLoad(){S.tabs=[];try{const j=JSON.parse(localStorage['sm_tabs_'+S.me.id]);S.tabs=(j.tabs||[]).filter(t=>navFor(S.me.role).includes(t.nav));S.active=j.active}catch{}
  if(!S.tabs.length)S.tabs=[{id:uid(),nav:navFor(S.me.role)[0]}];if(!S.tabs.find(t=>t.id===S.active))S.active=S.tabs[0].id}
 const tabsSave=()=>{try{localStorage['sm_tabs_'+S.me.id]=JSON.stringify({tabs:S.tabs,active:S.active})}catch{}};
@@ -534,8 +556,8 @@ function paintTabs(){
   tb.ondrop=e=>{e.preventDefault();const from=e.dataTransfer.getData('text/plain');if(!from||from===id)return;const a=S.tabs.findIndex(t=>t.id===from),b=S.tabs.findIndex(t=>t.id===id);const[m]=S.tabs.splice(a,1);S.tabs.splice(b,0,m);paintTabs()}});
  $('.tab.on',el)?.scrollIntoView({block:'nearest',inline:'nearest'});
  $('#sheet').classList.toggle('r',S.tabs[0]?.id!==S.active);paintNav();tabsSave()}
-const VIEWS={board:vBoard,list:v=>vList(v,'all'),mine:v=>vList(v,'mine'),dash:vDash,new:vNew,users:vUsers,route:vRoute,line:vLine};
-function paintView(){const v=$('#view');if(!v)return;paintNav();$('#sheet').classList.toggle('fit',curNav()==='board');v.style.animation='none';void v.offsetWidth;v.style.animation='';v.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';Promise.resolve(VIEWS[curNav()](v)).catch(e=>{v.innerHTML=`<div class="empty">${ic('inbox')}<p>${esc(e.message)}</p></div>`})}
+const VIEWS={jobs:vJobs,board:vBoard,list:v=>vList(v,'all'),mine:v=>vList(v,'mine'),dash:vDash,new:vNew,users:vUsers,route:vRoute,line:vLine};
+function paintView(){const v=$('#view');if(!v)return;paintNav();const sh=$('#sheet'),key=S.active+':'+curNav(),sy=S.lp===key?sh.scrollTop:0;S.lp=key;sh.classList.remove('fit');v.style.animation='none';void v.offsetWidth;v.style.animation='';v.innerHTML='<div class="sk"></div><div class="sk"></div><div class="sk"></div>';Promise.resolve(VIEWS[curNav()](v)).then(()=>{if(S.lp===key)sh.scrollTop=sy}).catch(e=>{v.innerHTML=`<div class="empty">${ic('inbox')}<p>${esc(e.message)}</p></div>`})}
 function startPoll(){clearInterval(S.poll);S.poll=setInterval(async()=>{if(document.hidden||!S.me)return;loadNotifs(false);
  if($('dialog[open]')||S.busyDrag||$('#sheet input:focus,#sheet textarea:focus,#sheet select:focus')||S.open&&$('#dr :focus'))return;
  try{await load();if(!['new'].includes(curNav()))paintView()}catch{}},30000)}
@@ -560,13 +582,19 @@ function vList(v,mode){
 function vBoard(v){
  const model={};S.statuses.forEach(s=>model[s.key]=[]);
  S.tickets.slice().sort((a,b)=>(a.sort_key??0)-(b.sort_key??0)||new Date(b.created_at)-new Date(a.created_at)).forEach(t=>(model[t.status]||(model[t.status]=[])).push(t));
- v.innerHTML=`<div class="vh"><h1>กระดานงาน</h1><span class="mut sm">${S.tickets.length} รายการ</span></div><p class="hint">ลากการ์ดเพื่อเปลี่ยนสถานะ หรือโฟกัสที่การ์ดแล้วกดช่องว่าง ใช้ลูกศรย้าย กดช่องว่างอีกครั้งเพื่อวาง (Esc ยกเลิก)</p><div class="kbw"><div class="kt" id="kt" role="group" aria-label="กระดานงานซ่อม"></div><div class="rail" id="rail" hidden><i></i></div></div><p id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>`;
- const kt=$('#kt'),live=m=>$('#live').textContent=m;kt.style.setProperty('--n',S.statuses.length||8);
- const card=t=>`<div class="kd" data-id="${t.id}" tabindex="0" role="button" aria-roledescription="การ์ดที่ลากได้" aria-label="${esc(t.no+' '+t.title)} กดช่องว่างเพื่อยก"><div class="row" style="gap:6px"><span class="tag">${esc(catName(t.category))}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}</div><div class="t1">${esc(t.title)}</div><div class="t2">${esc(t.no)}${t.location?' · '+esc(t.location):''}</div><div class="ft">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}${fd(t.due_date)}</span>`:'<span></span>'}<span class="sp"></span>${t.assignee_name?`<span class="av" title="${esc(t.assignee_name)}">${ini(t.assignee_name)}</span>`:'<span class="mut">รอมอบหมาย</span>'}</div></div>`;
- const paint=()=>{const sv={};$$('.kl',kt).forEach(l=>sv[l.dataset.list]=l.scrollTop);kt.innerHTML=S.statuses.map(s=>`<div class="kc" data-col="${s.key}"><div class="kh" style="--c:${SC[s.key]||'#475467'}"><i></i><h3>${esc(s.name)}</h3><span class="n">${model[s.key].length}</span></div><div class="kl" data-list="${s.key}">${model[s.key].map(card).join('')}</div></div>`).join('');wire();edges();$$('.kl',kt).forEach(l=>{l.scrollTop=sv[l.dataset.list]||0})};
+ if(model.closed)model.closed.sort((a,b)=>new Date(b.closed_at||b.updated_at||0)-new Date(a.closed_at||a.updated_at||0));
+ const lim={closed:12},waitClose=S.tickets.filter(t=>t.status==='in_progress'&&t.resolution).length;
+ v.innerHTML=`<div class="vh"><h1>กระดานงาน</h1><span class="mut sm">${S.tickets.length} รายการ</span>${waitClose&&canClose()?`<span class="chip" style="--c:#067647">แจ้งซ่อมเสร็จ รอปิดงาน ${waitClose}</span>`:''}</div><p class="hint">ลากการ์ดเพื่อเปลี่ยนสถานะ หรือโฟกัสที่การ์ดแล้วกดช่องว่าง ใช้ลูกศรย้าย กดช่องว่างอีกครั้งเพื่อวาง (Esc ยกเลิก)</p><div class="kb" id="kt" role="group" aria-label="กระดานงานซ่อม"></div><p id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>`;
+ const kt=$('#kt'),live=m=>$('#live').textContent=m;
+ const card=t=>`<div class="kd" data-id="${t.id}" tabindex="0" role="button" aria-roledescription="การ์ดที่ลากได้" aria-label="${esc(t.no+' '+t.title)} กดช่องว่างเพื่อยก"><div class="row" style="gap:6px"><span class="tag">${esc(catName(t.category))}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${t.status==='in_progress'&&t.resolution?'<span class="chip" style="--c:#067647">รอปิดงาน</span>':''}</div><div class="t1">${esc(t.title)}</div><div class="t2">${esc(t.no)}${t.location?' · '+esc(t.location):''}</div>${t.status==='waiting_parts'&&t.parts_note?`<div class="t3">รอ: ${esc(t.parts_note)}</div>`:''}<div class="ft">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}${fd(t.due_date)}</span>`:'<span></span>'}<span class="sp"></span>${t.assignee_name?`<span class="av" title="${esc(t.assignee_name)}">${ini(t.assignee_name)}</span>`:'<span class="mut">รอมอบหมาย</span>'}</div></div>`;
+ const col=s=>{const n=model[s.key].length,lm=lim[s.key]||1e9;return `<div class="kc" data-col="${s.key}"><div class="kh" style="--c:${SC[s.key]||'#475467'}"><i></i><h3>${esc(s.name)}</h3><span class="n">${n}</span></div><div class="kl" data-list="${s.key}">${model[s.key].slice(0,lm).map(card).join('')}</div>${n>lm?`<button class="btn s kmore" data-more="${s.key}">แสดงเพิ่ม (${n-lm})</button>`:''}</div>`};
+ const paint=()=>{const sh=$('#sheet'),sy=sh.scrollTop,main=MAIN.map(k=>S.statuses.find(s=>s.key===k)).filter(Boolean),sub=S.statuses.filter(s=>!MAIN.includes(s.key));
+  kt.innerHTML=`<div class="kt main">${main.map(col).join('')}</div>${sub.length?`<div class="kgh"><h2>สถานะอื่น ๆ</h2><span class="mut sm">${sub.map(s=>esc(s.name)).join(' · ')}</span></div><div class="kt sub">${sub.map(col).join('')}</div>`:''}`;
+  wire();$$('[data-more]',kt).forEach(b=>b.onclick=()=>{lim[b.dataset.more]+=12;paint()});sh.scrollTop=sy};
  const find=id=>{for(const k in model){const i=model[k].findIndex(t=>t.id===id);if(i>-1)return{col:k,i,t:model[k][i]}}};
  async function persist(id,col,i,fromCol){const arr=model[col],t=arr[i];const a=arr[i-1],b=arr[i+1];const sk=a&&b?((a.sort_key??0)+(b.sort_key??0))/2:a?(a.sort_key??0)+1000:b?(b.sort_key??0)-1000:Date.now();
   if(col===fromCol&&t.sort_key===sk)return;
+  if(col==='closed'&&col!==fromCol&&!canClose()){toast('ช่างปิดงานเองไม่ได้ ต้องให้ผู้ดูแลระบบตรวจรับและปิดงาน',1);await load().catch(()=>{});paintView();return}
   try{const r=await call('sm_api_move_ticket',{p_id:id,p_status:col,p_sort:sk,p_note:col===fromCol?'':'ย้ายบนกระดาน'});Object.assign(t,r);const g=S.tickets.findIndex(x=>x.id===id);if(g>-1)S.tickets[g]=Object.assign(S.tickets[g],r);if(col!==fromCol)toast(`${t.no} → ${stName(col)}`)}
   catch(e){toast(e.message,1);await load().catch(()=>{});paintView()}}
  const moveLocal=(id,col,i)=>{const f=find(id);if(!f)return;model[f.col].splice(f.i,1);model[col].splice(Math.min(i,model[col].length),0,f.t);f.t.status=col};
@@ -581,13 +609,14 @@ function vBoard(v){
  function startDrag(el,e){const f=find(el.dataset.id);if(!f)return;const r=el.getBoundingClientRect();S.busyDrag=true;
   const fl=el.cloneNode(true);fl.classList.add('fl');fl.removeAttribute('tabindex');fl.style.width=r.width+'px';document.body.append(fl);
   const ph=document.createElement('div');ph.className='ph';ph.style.height=r.height+'px';
-  drag={id:f.t.id,from:f.col,fromI:f.i,ox:e.clientX-r.left,oy:e.clientY-r.top,fl,ph,el,mids:null,scroll:0,slot:null};
+  drag={id:f.t.id,from:f.col,fromI:f.i,ox:e.clientX-r.left,oy:e.clientY-r.top,fl,ph,el,mids:null,scroll:0,slot:null,vy:0};
   el.hidden=true;drag.mids=snap();drag.slot={col:f.col,i:f.i};place(drag.slot);move(e);
   fl.animate([{transform:`translate(${r.left}px,${r.top}px) scale(1) rotate(0)`},{transform:`translate(${r.left}px,${r.top}px) scale(1.02) rotate(1.2deg)`}],{duration:150,fill:'forwards'});
   const mv=ev=>move(ev),up=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',up);removeEventListener('pointercancel',up);cancelAnimationFrame(drag.raf);end()};
   addEventListener('pointermove',mv);addEventListener('pointerup',up);addEventListener('pointercancel',up);
-  const tick=()=>{if(drag.vy&&drag.vl){const l=drag.vl,b=l.scrollTop;l.scrollTop+=drag.vy;if(l.scrollTop!==b){drag.ph.remove();drag.mids=snap();place(drag.slot=slotAt(drag.cx,drag.cy))}}drag.raf=requestAnimationFrame(tick)};tick()}
- function move(e){fl_pos(e);const s=slotAt(e.clientX,e.clientY);if(!drag.slot||s.col!==drag.slot.col||s.i!==drag.slot.i){drag.slot=s;place(s)}drag.cx=e.clientX;drag.cy=e.clientY;const l=$(`.kl[data-list="${drag.slot.col}"]`,kt),r=l.getBoundingClientRect();drag.vl=l;drag.vy=e.clientY<r.top+48?-10:e.clientY>r.bottom-48?10:0}
+  /* เลื่อนทั้งหน้าอัตโนมัติเมื่อลากการ์ดไปใกล้ขอบบน/ล่าง */
+  const sh=$('#sheet'),tick=()=>{if(drag.vy){const b=sh.scrollTop;sh.scrollTop+=drag.vy;if(sh.scrollTop!==b)place(drag.slot=slotAt(drag.cx,drag.cy))}drag.raf=requestAnimationFrame(tick)};tick()}
+ function move(e){fl_pos(e);const s=slotAt(e.clientX,e.clientY);if(!drag.slot||s.col!==drag.slot.col||s.i!==drag.slot.i){drag.slot=s;place(s)}drag.cx=e.clientX;drag.cy=e.clientY;const r=$('#sheet').getBoundingClientRect();drag.vy=e.clientY<r.top+70?-14:e.clientY>r.bottom-70?14:0}
  function fl_pos(e){drag.fl.getAnimations().forEach(a=>a.cancel());drag.fl.style.transform=`translate(${e.clientX-drag.ox}px,${e.clientY-drag.oy}px) scale(1.02) rotate(1.2deg)`}
  async function end(){const d=drag,s=d.slot;drag=null;d.fl.remove();d.ph.remove();$$('.kc',kt).forEach(c=>c.classList.remove('tg'));S.busyDrag=false;
   if(s.col===d.from&&s.i===d.fromI){paint();return}
@@ -608,11 +637,6 @@ function vBoard(v){
    const mv=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>(touch?8:4)){if(touch){clearTimeout(tmr);cl()}else if(!drag){moved=true;cl();startDrag(el,ev)}}},cl=()=>{removeEventListener('pointermove',mv);removeEventListener('pointerup',cl);removeEventListener('pointercancel',cl);clearTimeout(tmr)};
    addEventListener('pointermove',mv);addEventListener('pointerup',cl);addEventListener('pointercancel',cl)};
   el.onclick=e=>{if(moved){moved=false;return}if(!drag&&!grab)openT(el.dataset.id)};el.oncontextmenu=e=>{if(e.pointerType==='touch')e.preventDefault()}})}
- /* edges + rail */
- const rail=$('#rail'),th=$('i',rail);
- function edges(){const sw=kt.scrollWidth,cw=kt.clientWidth;rail.hidden=sw<=cw+2;if(rail.hidden)return;const ratio=cw/sw,max=sw-cw;th.style.width=ratio*100+'%';th.style.left=(max?kt.scrollLeft/max:0)*(100-ratio*100)+'%'}
- kt.onscroll=edges;new ResizeObserver(edges).observe(kt);
- rail.onpointerdown=e=>{const go=ev=>{const r=rail.getBoundingClientRect(),tw=r.width*(kt.clientWidth/kt.scrollWidth);const p=(ev.clientX-r.left-tw/2)/(r.width-tw);kt.scrollLeft=Math.max(0,Math.min(1,p))*(kt.scrollWidth-kt.clientWidth)};go(e);const up=()=>{removeEventListener('pointermove',go);removeEventListener('pointerup',up)};addEventListener('pointermove',go);addEventListener('pointerup',up)};
  paint()}
 
 /* ---------- dashboard ---------- */
@@ -669,25 +693,27 @@ async function reloadT(){await fetchT(S.open);const i=S.tickets.findIndex(x=>x.i
 function paintT(){
  const{t,ev,ph,x}=S.D,w=canWork(t),dr=$('#dr'),tabs=[['ov','ภาพรวม'],['ph','รูปภาพ',ph.length],['wk','งานช่าง'],['ac','ความเคลื่อนไหว',ev.length]];
  dr.innerHTML=`<div class="dh"><div class="row" style="align-items:flex-start;flex-wrap:nowrap"><div style="flex:1;min-width:0"><div class="row" style="gap:8px;margin-bottom:4px"><span class="sm mut">${esc(t.no)}</span>${chip(t.status)}${overdue(t)?'<span class="chip" style="--c:#b42318">เกินกำหนด</span>':''}</div><h2>${esc(t.title)}</h2></div><button class="ib" id="dx" aria-label="ปิดรายละเอียด">${ic('x',20)}</button></div>
-  <div class="dtabs" role="tablist">${tabs.map(([k,n,c])=>`<button class="dt${S.dtab===k?' on':''}" role="tab" aria-selected="${S.dtab===k}" data-t="${k}">${n}${c?`<span class="c">${c}</span>`:''}</button>`).join('')}</div></div><div class="dbody" id="dbody"></div>`;
+  ${stepperHtml(t,ev)}<div class="dtabs" role="tablist">${tabs.map(([k,n,c])=>`<button class="dt${S.dtab===k?' on':''}" role="tab" aria-selected="${S.dtab===k}" data-t="${k}">${n}${c?`<span class="c">${c}</span>`:''}</button>`).join('')}</div></div><div class="dbody" id="dbody"></div>`;
  $('#dx').onclick=()=>closeT();$$('.dt',dr).forEach(b=>b.onclick=()=>{S.dtab=b.dataset.t;paintT()});
  const b=$('#dbody');({ov:tOv,ph:tPh,wk:tWk,ac:tAc})[S.dtab](b,t,w,ev,ph,x)}
 function tOv(b,t,w,ev,ph,x){
  const isRep=t.reporter_id===S.me.id,canEdit=w||(isRep&&t.status==='new'),canRate=isRep&&['ready_return','closed'].includes(t.status),techs=S.users.filter(u=>u.role==='technician'&&u.status==='active');
- b.innerHTML=`<div class="act">${w?`<button class="btn p s" id="a1">เปลี่ยนสถานะ</button>`:''}${canEdit?`<button class="btn s" id="a2">${ic('edit',16)}แก้ไข</button>`:''}${canRate?`<button class="btn s" id="a3">${ic('star',16)}${x.rating?'แก้คะแนน':'ให้คะแนน'}</button>`:''}<button class="btn s" id="a4">${ic('link',16)}คัดลอกลิงก์ติดตาม</button>${S.me.role==='admin'?`<button class="btn s d" id="a5">${ic('trash',16)}ลบ</button>`:''}</div>
+ const acts=actionsFor(t);
+ b.innerHTML=`<div class="act">${acts.map((a,i)=>`<button class="btn ${i?'':'p '}s" data-ak="${a.k}">${ic(a.icon,16)}${a.label}</button>`).join('')}${w?`<button class="btn s" id="a1">เปลี่ยนสถานะ</button>`:''}${canEdit?`<button class="btn s" id="a2">${ic('edit',16)}แก้ไข</button>`:''}${canRate?`<button class="btn s" id="a3">${ic('star',16)}${x.rating?'แก้คะแนน':'ให้คะแนน'}</button>`:''}<button class="btn s" id="a4">${ic('link',16)}คัดลอกลิงก์ติดตาม</button>${S.me.role==='admin'?`<button class="btn s d" id="a5">${ic('trash',16)}ลบ</button>`:''}</div>
  ${S.me.role==='admin'?`<div class="f"><label class="l" for="as">ช่างผู้รับผิดชอบ</label><select id="as"><option value="">— ยังไม่มอบหมาย —</option>${techs.map(u=>`<option value="${u.id}" ${t.assigned_to===u.id?'selected':''}>${esc(u.display_name)}</option>`).join('')}</select></div>`:''}
  <dl class="kv sec"><dt>ประเภท</dt><dd>${esc(catName(t.category))}</dd><dt>ความเร่งด่วน</dt><dd>${PRI[t.priority]||''}</dd><dt>ผู้แจ้ง</dt><dd>${esc(t.reporter_name||'—')}${t.reporter_dept?' · '+esc(t.reporter_dept):''}</dd><dt>เบอร์ติดต่อ</dt><dd>${t.contact_phone?`<a href="tel:${esc(t.contact_phone)}">${esc(t.contact_phone)}</a>`:'—'}</dd><dt>สถานที่</dt><dd>${esc(t.location||'—')}</dd><dt>ครุภัณฑ์</dt><dd>${esc(t.asset||'—')}</dd><dt>ช่าง</dt><dd>${esc(t.assignee_name||'รอมอบหมาย')}</dd><dt>แจ้งเมื่อ</dt><dd>${fdt(t.created_at)}</dd><dt>รับเรื่อง</dt><dd>${fdt(t.accepted_at)}</dd><dt>กำหนดเสร็จ</dt><dd style="${overdue(t)?'color:var(--err);font-weight:500':''}">${t.due_date?fd(t.due_date):'ยังไม่กำหนด'}</dd>${t.finished_at?`<dt>ซ่อมเสร็จ</dt><dd>${fdt(t.finished_at)}</dd>`:''}${t.closed_at?`<dt>ปิดงาน</dt><dd>${fdt(t.closed_at)}</dd>`:''}</dl>
  ${t.description?`<section class="sec"><h4>รายละเอียด</h4><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.description)}</p></section>`:''}
+ ${x.diagnosis?`<section class="sec"><h4>ผลการตรวจสอบโดยช่าง</h4>${diagCard(x)}</section>`:''}
  ${t.parts_note||t.vendor||t.resolution?`<section class="sec"><h4>ความคืบหน้าจากช่าง</h4><dl class="kv">${t.parts_note?`<dt>อะไหล่</dt><dd>${esc(t.parts_note)}</dd>`:''}${t.vendor?`<dt>ส่งซ่อมที่</dt><dd>${esc(t.vendor)}</dd>`:''}${t.resolution?`<dt>สรุปผล</dt><dd>${esc(t.resolution)}</dd>`:''}</dl></section>`:''}
  ${x.rating?`<section class="sec"><h4>ความพึงพอใจ</h4><div class="row" style="gap:10px">${starsHtml(x.rating.stars)}<span class="mut sm">${esc(x.rating.note||'')}</span></div></section>`:''}`;
- if($('#a1'))$('#a1').onclick=()=>statusDlg(t);if($('#a2'))$('#a2').onclick=()=>editDlg(t,w);if($('#a3'))$('#a3').onclick=()=>rateDlg(t,x.rating);
+ $$('[data-ak]',b).forEach(bt=>bt.onclick=()=>act(bt,async()=>acts.find(a=>a.k===bt.dataset.ak).run()));if($('#a1'))$('#a1').onclick=()=>statusDlg(t);if($('#a2'))$('#a2').onclick=()=>editDlg(t,w);if($('#a3'))$('#a3').onclick=()=>rateDlg(t,x.rating);
  $('#a4').onclick=()=>{const l=base()+'#/track/'+t.no;navigator.clipboard?.writeText(l).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast(l))};
  if($('#a5'))$('#a5').onclick=async()=>{if(await confirmD(`ลบใบงาน ${t.no} ถาวร? การกระทำนี้ย้อนกลับไม่ได้`,'ลบถาวร')){try{await call('sm_api_delete_ticket',{p_id:t.id});closeT();await load();paintView();toast('ลบแล้ว')}catch(e){toast(e.message,1)}}};
  if($('#as'))$('#as').onchange=async e=>{const tech=e.target.value||null;try{await call('sm_api_assign_ticket',{p_id:t.id,p_tech:tech});toast('มอบหมายแล้ว');
    if(tech&&LINE.on&&LINE.map[tech]){const nm=S.users.find(u=>u.id===tech)?.display_name||'',ok=await askLine(nm,t);if(ok){try{const r=await lineCall('notify_assign',{tech_id:tech,ticket:t});toast(r.sent?'ส่ง LINE แจ้งช่างแล้ว':'ส่ง LINE ไม่สำเร็จ: '+(r.error||''),!r.sent)}catch(x){toast(x.message,1)}}}
    await load();await reloadT()}catch(x){toast(x.message,1)}}}
-function statusDlg(t){
- const d=dlg('เปลี่ยนสถานะ',`<div class="f"><label class="l">สถานะใหม่</label><select id="ss">${S.statuses.map(s=>`<option value="${s.key}" ${s.key===t.status?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div id="sx"></div><div class="f"><label class="l">หมายเหตุ (ผู้แจ้งจะเห็นในไทม์ไลน์)</label><textarea id="sn" maxlength="500"></textarea></div>`,`<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">บันทึก</button>`);
+function statusDlg(t,pre){
+ const d=dlg('เปลี่ยนสถานะ',`<div class="f"><label class="l">สถานะใหม่</label><select id="ss">${S.statuses.filter(s=>allowedTo(t).includes(s.key)).map(s=>`<option value="${s.key}" ${s.key===(pre||t.status)?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div id="sx"></div><div class="f"><label class="l">หมายเหตุ (ผู้แจ้งจะเห็นในไทม์ไลน์)</label><textarea id="sn" maxlength="500"></textarea></div>`,`<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">บันทึก</button>`);
  const ex=()=>{const s=d.q('#ss').value;d.q('#sx').innerHTML=s==='waiting_parts'?`<div class="f"><label class="l">รายการอะไหล่ที่รอ</label><input id="xp" value="${esc(t.parts_note||'')}"></div>`:s==='outsourced'?`<div class="f"><label class="l">ส่งซ่อมที่</label><input id="xv" value="${esc(t.vendor||'')}"></div>`:['ready_return','closed','unrepairable'].includes(s)?`<div class="f"><label class="l">สรุปผลการซ่อม</label><textarea id="xr">${esc(t.resolution||'')}</textarea></div><div class="f"><label class="l">ค่าใช้จ่าย (บาท)</label><input id="xc" type="number" min="0" step="any" value="${t.cost??''}"></div>`:''};ex();d.q('#ss').onchange=ex;
  d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{const p={};if(d.q('#xp'))p.parts_note=d.q('#xp').value;if(d.q('#xv'))p.vendor=d.q('#xv').value;if(d.q('#xr'))p.resolution=d.q('#xr').value;if(d.q('#xc'))p.cost=d.q('#xc').value;
   await call('sm_api_move_ticket',{p_id:t.id,p_status:d.q('#ss').value,p_note:d.q('#sn').value,p});d.close();toast('อัปเดตสถานะแล้ว');await load();await reloadT();if(curNav()!=='new')paintView()})}
@@ -703,19 +729,22 @@ function tPh(b,t,w,ev,ph){
  b.innerHTML=gal('before')+gal('after');
  $$('[data-big]',b).forEach(i=>i.onclick=()=>lightbox(i.dataset.big));
  $$('[data-rm]',b).forEach(r=>r.onclick=async()=>{if(await confirmD('ลบรูปนี้? ไฟล์ใน Drive จะยังอยู่','ลบรูป')){try{await call('sm_api_remove_photo',{p_id:r.dataset.rm});await reloadT()}catch(e){toast(e.message,1)}}});
- $$('[data-up]',b).forEach(i=>i.onchange=async()=>{const files=[...i.files],k=i.dataset.up;if(!files.length)return;try{await call('sm_api_check_upload',{p_ticket:t.id,p_kind:k});let n=0;for(const f of files){toast(`กำลังอัปโหลด ${++n}/${files.length}`);const data=await shrink(f);const r=await fetch(CFG.gas,{method:'POST',body:JSON.stringify({action:'upload',token:S.token,ticket:t.id,ticketNo:t.no,kind:k,name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',data})}).then(r=>r.json());if(!r.ok)throw new Error('อัปโหลดไม่สำเร็จ: '+(r.error||''));await call('sm_api_add_photo',{p_ticket:t.id,p_kind:k,p_drive_id:r.id,p_name:f.name})}toast('อัปโหลดแล้ว');await reloadT()}catch(e){toast(e.message,1)}})}
+$$('[data-up]',b).forEach(i=>i.onchange=async()=>{const files=[...i.files];if(!files.length)return;try{await uploadPhotos(t,i.dataset.up,files);await reloadT()}catch(e){toast(e.message,1)}})}
+async function uploadPhotos(t,k,files){if(!CFG.gas)throw new Error('ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป');await call('sm_api_check_upload',{p_ticket:t.id,p_kind:k});let n=0;for(const f of files){toast(`กำลังอัปโหลด ${++n}/${files.length}`);const data=await shrink(f);const r=await fetch(CFG.gas,{method:'POST',body:JSON.stringify({action:'upload',token:S.token,ticket:t.id,ticketNo:t.no,kind:k,name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',data})}).then(r=>r.json());if(!r.ok)throw new Error('อัปโหลดไม่สำเร็จ: '+(r.error||''));await call('sm_api_add_photo',{p_ticket:t.id,p_kind:k,p_drive_id:r.id,p_name:f.name})}toast('อัปโหลดแล้ว')}
 function shrink(file){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};i.onerror=()=>no(new Error('อ่านรูปไม่ได้'));i.src=u})}
 function tWk(b,t,w,ev,ph,x){
- if(!w){b.innerHTML=`<section class="sec"><h4>ผลการวินิจฉัย</h4><p style="white-space:pre-wrap">${esc(x.diagnosis)||'<span class="mut">ยังไม่มีการบันทึก</span>'}</p></section><section class="sec"><h4>เช็กลิสต์</h4>${(x.checklist||[]).length?x.checklist.map(c=>`<div class="ck ${c.d?'dn':''}">${ic(c.d?'check':'clock',16)}<span>${esc(c.t)}</span></div>`).join(''):'<p class="mut sm">ไม่มีรายการ</p>'}</section>`;return}
+ if(!w){b.innerHTML=`<section class="sec"><h4>ผลการตรวจสอบโดยช่าง</h4>${diagCard(x)||'<span class="mut">ยังไม่มีการบันทึก</span>'}</section><section class="sec"><h4>เช็กลิสต์</h4>${(x.checklist||[]).length?x.checklist.map(c=>`<div class="ck ${c.d?'dn':''}">${ic(c.d?'check':'clock',16)}<span>${esc(c.t)}</span></div>`).join(''):'<p class="mut sm">ไม่มีรายการ</p>'}</section>`;return}
  let list=(x.checklist||[]).map(c=>({...c}));
  b.innerHTML=`<section class="sec"><h4>ข้อมูลงาน</h4><div class="g2"><div class="f"><label class="l">กำหนดเสร็จ</label><input id="wd" type="date" value="${t.due_date||''}"></div><div class="f"><label class="l">ค่าใช้จ่าย (บาท)</label><input id="wc" type="number" min="0" step="any" value="${t.cost??''}"></div></div><div class="f"><label class="l">อะไหล่/รายการจัดซื้อ</label><input id="wp" value="${esc(t.parts_note||'')}" maxlength="500"></div><div class="f"><label class="l">ส่งซ่อมภายนอกที่</label><input id="wv" value="${esc(t.vendor||'')}" maxlength="200"></div><div class="f"><label class="l">สรุปผลการซ่อม</label><textarea id="wr" maxlength="2000">${esc(t.resolution||'')}</textarea></div><button class="btn p s" id="ws">บันทึกข้อมูลงาน</button></section>
- <section class="sec"><h4>ผลการวินิจฉัยและเช็กลิสต์</h4><div class="f"><textarea id="dg" maxlength="2000" placeholder="สาเหตุที่พบ แนวทางแก้ไข">${esc(x.diagnosis)}</textarea></div><div id="cl"></div><div class="row" style="margin-top:6px"><input id="ci" placeholder="เพิ่มรายการตรวจ" style="flex:1;min-width:140px"><button class="btn s" id="ca">${ic('plus',16)}เพิ่ม</button></div><button class="btn p s" id="cs" style="margin-top:12px">บันทึกผลวินิจฉัย</button></section>
+  <section class="sec"><h4>ผลการตรวจสอบโดยช่าง</h4>${diagCard(x)||'<p class="mut sm">ยังไม่มีผลตรวจสอบ</p>'}<button class="btn p s" id="dgb" style="margin-top:10px">${ic('edit',16)}${x.diagnosis?'แก้ผลตรวจสอบ':'บันทึกผลตรวจสอบ'}</button></section>
+  <section class="sec"><h4>เช็กลิสต์</h4><div id="cl"></div><div class="row" style="margin-top:6px"><input id="ci" placeholder="เพิ่มรายการตรวจ" style="flex:1;min-width:140px"><button class="btn s" id="ca">${ic('plus',16)}เพิ่ม</button></div><button class="btn p s" id="cs" style="margin-top:12px">บันทึกเช็กลิสต์</button></section>
  <section class="sec"><h4>บันทึกเวลาทำงาน (รวม ${(x.worklog||[]).reduce((a,w)=>a+Number(w.hours),0)} ชม.)</h4>${(x.worklog||[]).map(l=>`<div class="wl"><div class="row"><b>${Number(l.hours)} ชม.</b><span class="mut sm">${esc(l.by_name||'')} · ${fdt(l.created_at)}</span><span class="sp"></span>${(S.me.role==='admin'||l.user_id===S.me.id)?`<button class="ib" data-dw="${l.id}" aria-label="ลบบันทึกเวลา" style="width:28px;height:28px">${ic('trash',15)}</button>`:''}</div>${l.note?`<div class="sm">${esc(l.note)}</div>`:''}</div>`).join('')}<div class="g2" style="grid-template-columns:100px 1fr"><input id="wh" type="number" min="0" step="0.25" placeholder="ชั่วโมง" aria-label="ชั่วโมงที่ทำงาน"><input id="wn" placeholder="รายละเอียดงานที่ทำ" aria-label="รายละเอียดงานที่ทำ"></div><button class="btn s" id="wa" style="margin-top:8px">เพิ่มบันทึก</button></section>`;
  const dc=()=>{$('#cl',b).innerHTML=list.map((c,i)=>`<div class="ck"><input type="checkbox" ${c.d?'checked':''} data-i="${i}" aria-label="เสร็จแล้ว"><input type="text" value="${esc(c.t)}" data-t="${i}" maxlength="200" aria-label="รายการตรวจ ${i+1}"><button class="ib" data-r="${i}" aria-label="ลบรายการ" style="width:30px;height:30px">${ic('x',15)}</button></div>`).join('');
   $$('[data-i]',b).forEach(e=>e.onchange=()=>list[+e.dataset.i].d=e.checked);$$('[data-t]',b).forEach(e=>e.oninput=()=>list[+e.dataset.t].t=e.value);$$('[data-r]',b).forEach(e=>e.onclick=()=>{list.splice(+e.dataset.r,1);dc()})};dc();
  const add=()=>{const v=$('#ci',b).value.trim();if(v){list.push({t:v,d:false});$('#ci',b).value='';dc()}};$('#ca',b).onclick=add;$('#ci',b).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
  $('#ws',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_update_ticket',{p_id:t.id,p:{due_date:$('#wd',b).value,cost:$('#wc',b).value,parts_note:$('#wp',b).value,vendor:$('#wv',b).value,resolution:$('#wr',b).value}});toast('บันทึกแล้ว');await load();await reloadT()});
- $('#cs',b).onclick=e=>act(e.currentTarget,async()=>{add();await call('sm_api_save_extra',{p_id:t.id,p_diag:$('#dg',b).value,p_list:list});toast('บันทึกแล้ว');await reloadT()});
+ $('#cs',b).onclick=e=>act(e.currentTarget,async()=>{add();await call('sm_api_save_extra',{p_id:t.id,p_diag:x.diagnosis||'',p_list:list});toast('บันทึกแล้ว');await reloadT()});
+ $('#dgb',b).onclick=()=>diagDlg(t,x);;
  $('#wa',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_add_worklog',{p_id:t.id,p_hours:Number($('#wh',b).value||0),p_note:$('#wn',b).value});toast('เพิ่มบันทึกแล้ว');await reloadT()});
  $$('[data-dw]',b).forEach(e=>e.onclick=async()=>{try{await call('sm_api_del_worklog',{p_id:e.dataset.dw});await reloadT()}catch(x){toast(x.message,1)}})}
 function tAc(b,t,w,ev){
@@ -723,6 +752,124 @@ function tAc(b,t,w,ev){
  b.innerHTML=`<ol class="tl">${ev.slice().reverse().map(e=>`<li class="${e.kind==='comment'?'cm':''}"><b>${e.kind==='status'?esc(stName(e.to_status)):L[e.kind]||esc(e.kind)}</b> <span class="sm mut">· ${esc(e.actor||'ระบบ')} · ${fdt(e.created_at)}</span>${e.message?`<div class="sm" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.message)}</div>`:''}</li>`).join('')}</ol>
  <div class="f" style="margin-top:16px"><label class="l" for="cm">เพิ่มความคิดเห็น</label><textarea id="cm" maxlength="2000" placeholder="พิมพ์ข้อความถึงผู้แจ้งหรือช่าง"></textarea></div><button class="btn p s" id="cs">${ic('send',16)}ส่งข้อความ</button>`;
  $('#cs',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_add_comment',{p_id:t.id,p_msg:$('#cm',b).value});await reloadT()})}
+
+/* ---------- สถานะ / สิทธิ์ / ขั้นตอนงานช่าง ---------- */
+const MAIN=['new','accepted','in_progress','closed'];   /* 4 สถานะหลักบนกระดาน (แถวบน) */
+const WF=['new','accepted','inspecting','waiting_parts','in_progress','outsourced','closed','unrepairable'];
+const STEPS=[['new','แจ้งซ่อม'],['accepted','รับเรื่อง'],['inspecting','ตรวจสอบ'],['waiting_parts','รออะไหล่'],['in_progress','ซ่อม'],['closed','ปิดงาน']];
+const stepIdx=t=>({new:0,accepted:1,inspecting:2,waiting_parts:3,in_progress:4,outsourced:4,ready_return:4,closed:5,unrepairable:5})[t.status]??0;
+const PR={urgent:0,high:1,normal:2,low:3};
+/* ช่างเปลี่ยนสถานะได้เฉพาะตามนี้ (ปิดงานเป็นของผู้ดูแลระบบ) */
+const TECH_TO={new:['accepted'],accepted:['inspecting','waiting_parts','in_progress','outsourced','unrepairable'],inspecting:['waiting_parts','in_progress','outsourced','unrepairable'],waiting_parts:['inspecting','in_progress','outsourced','unrepairable'],in_progress:['inspecting','waiting_parts','outsourced','unrepairable'],outsourced:['in_progress','waiting_parts','unrepairable']};
+const canClose=()=>S.me.role==='admin';   /* ปิดงานได้: ผู้ดูแลระบบ (เมื่อมีบทบาท "เจ้าหน้าที่รับเรื่อง" ให้เพิ่มเงื่อนไขที่นี่) */
+const allowedTo=t=>canClose()?S.statuses.map(s=>s.key):[t.status,...(TECH_TO[t.status]||[])];
+/* สถานะที่แสดง: ตัด "ซ่อมเสร็จ รอส่งคืน" ออก (แสดงเฉพาะเมื่อยังมีใบงานเก่าค้างอยู่) เพิ่ม "กำลังตรวจสอบ" และใช้ชื่อตามขั้นตอนใหม่ */
+function buildStatuses(db,tk){
+ const keys=[...WF];if((tk||[]).some(t=>t.status==='ready_return'))keys.splice(keys.indexOf('closed'),0,'ready_return');
+ (db||[]).forEach(s=>{if(!keys.includes(s.key)&&s.key!=='ready_return')keys.push(s.key)});
+ return keys.map(k=>({key:k,name:SN0[k]||(db||[]).find(s=>s.key===k)?.name||k}))}
+function stepperHtml(t,ev){
+ const ci=stepIdx(t),seen=new Set((ev||[]).filter(e=>e.kind==='status').map(e=>e.to_status)),bad=t.status==='unrepairable';
+ return `<div class="ms" role="img" aria-label="ความคืบหน้า: ${esc(stName(t.status))}">${STEPS.map(([k,n],i)=>{const last=i===5;let c='';
+  if(bad&&last)c='x c';else if(i===ci)c='c';else if(i<ci)c=(k==='waiting_parts'&&!seen.has(k))?'d sk':'d';
+  const lb=bad&&last?'ซ่อมไม่ได้':(i===ci&&['outsourced','ready_return'].includes(t.status)?stName(t.status):n);
+  return `<div class="${c}"><i></i>${esc(lb)}</div>`}).join('')}</div>`}
+
+/* ---------- ผลตรวจสอบโดยช่าง (เก็บเป็นข้อความมีหัวข้อ ไม่ต้องแก้ฐานข้อมูล) ---------- */
+const SEV=['ต่ำ','ปานกลาง','สูง','วิกฤต'],SEVC={'ต่ำ':'#067647','ปานกลาง':'#b54708','สูง':'#c4320a','วิกฤต':'#b42318'};
+const DK=[['ตรวจพบ','found'],['สาเหตุ','cause'],['ข้อเสนอแนะ','advice'],['ความรุนแรง','sev'],['ประเมิน','est']];
+function diagParse(s){s=String(s||'');const o={found:'',cause:'',advice:'',sev:'',h:'',cost:'',days:''};
+ const re=/^\[(ตรวจพบ|สาเหตุ|ข้อเสนอแนะ|ความรุนแรง|ประเมิน)\][ \t]*\r?$/gm,idx=[];let m;
+ while((m=re.exec(s)))idx.push([m[1],m.index,re.lastIndex]);
+ if(!idx.length){o.found=s.trim();return o}
+ idx.forEach(([k,,en],i)=>{const body=s.slice(en,i+1<idx.length?idx[i+1][1]:s.length).trim(),f=DK.find(d=>d[0]===k)[1];
+  if(f==='est')body.split(';').forEach(p=>{const[a,b]=p.split('=');if(a==='ชม.')o.h=b||'';if(a==='บาท')o.cost=b||'';if(a==='วัน')o.days=b||''});else o[f]=body});
+ return o}
+const diagEncode=o=>[['ตรวจพบ',o.found],['สาเหตุ',o.cause],['ข้อเสนอแนะ',o.advice],['ความรุนแรง',o.sev],['ประเมิน',(o.h||o.cost||o.days)?`ชม.=${o.h||''};บาท=${o.cost||''};วัน=${o.days||''}`:'']].filter(([,v])=>String(v||'').trim()).map(([k,v])=>`[${k}]\n${String(v).trim()}`).join('\n');
+function diagCard(x){const o=diagParse(x&&x.diagnosis);if(!o.found&&!o.cause&&!o.advice)return '';
+ const est=[o.h&&`${esc(o.h)} ชม.`,o.cost&&!isNaN(o.cost)&&`${Number(o.cost).toLocaleString('th-TH')} บาท`,o.days&&`${esc(o.days)} วัน`].filter(Boolean).join(' · ');
+ return `<dl class="dgn">${o.found?`<dt>ตรวจพบ</dt><dd>${esc(o.found)}</dd>`:''}${o.cause?`<dt>สาเหตุ</dt><dd>${esc(o.cause)}</dd>`:''}${o.advice?`<dt>ข้อเสนอแนะ</dt><dd>${esc(o.advice)}</dd>`:''}${o.sev?`<dt>ความรุนแรง</dt><dd><span class="chip" style="--c:${SEVC[o.sev]||'#475467'}">${esc(o.sev)}</span></dd>`:''}${est?`<dt>ประเมิน</dt><dd>${est}</dd>`:''}</dl>`}
+
+/* ---------- ปุ่มดำเนินการตามสถานะ (ใช้ร่วมกันทั้งการ์ดงานช่างและลิ้นชักรายละเอียด) ---------- */
+async function quickMove(t,status,note,p){
+ await call('sm_api_move_ticket',{p_id:t.id,p_status:status,p_note:note||'',...(p?{p}:{})});
+ toast(`${t.no} → ${stName(status)}`);await refreshAll(t)}
+async function refreshAll(t){await load();if(S.open&&S.D&&S.D.t.id===t.id)await reloadT();if(curNav()!=='new')paintView()}
+async function openDiag(t){let x=S.D&&S.D.t.id===t.id?S.D.x:null;if(!x)x=await call('sm_api_extras',{p_id:t.id});diagDlg(t,x)}
+function actionsFor(t){
+ const w=canWork(t),A=[],st=t.status;
+ if(w){
+  if(st==='new')A.push({k:'acc',label:'รับเรื่อง',icon:'check',run:()=>quickMove(t,'accepted','รับเรื่องแล้ว')});
+  if(st==='accepted')A.push({k:'ins',label:'เริ่มตรวจสอบ',icon:'search',run:()=>quickMove(t,'inspecting','เริ่มตรวจสอบ')});
+  if(st==='waiting_parts')A.push({k:'go',label:'อะไหล่พร้อม เริ่มซ่อม',icon:'play',run:()=>quickMove(t,'in_progress','อะไหล่พร้อม เริ่มซ่อม')});
+  if(st==='outsourced')A.push({k:'bk',label:'รับคืนแล้ว เริ่มซ่อม',icon:'play',run:()=>quickMove(t,'in_progress','รับคืนจากร้านแล้ว')});
+  if(st==='in_progress')A.push({k:'done',label:t.resolution?'แก้ผลการซ่อม':'แจ้งซ่อมเสร็จ',icon:'checks',run:()=>doneDlg(t)});
+  if(['accepted','inspecting','waiting_parts','in_progress'].includes(st))A.push({k:'dg',label:st==='inspecting'?'บันทึกผลตรวจสอบ':'ผลตรวจสอบ',icon:'edit',run:()=>openDiag(t)});
+ }
+ if(canClose()&&['in_progress','outsourced','ready_return'].includes(st)){const c={k:'close',label:'ปิดงาน',icon:'checks',run:()=>statusDlg(t,'closed')};if(t.resolution||st==='ready_return')A.unshift(c);else A.push(c)}
+ return A}
+/* หน้าต่างบันทึกผลตรวจสอบ (ตามแบบ: สิ่งที่ตรวจพบ/สาเหตุ/ข้อเสนอแนะ/ความรุนแรง/ประเมิน/สถานะถัดไป/รูปภาพ) */
+function diagDlg(t,x){
+ const o=diagParse(x&&x.diagnosis),req=' <span style="color:var(--err)">*</span>';
+ const ta=(id,l,v,r)=>`<div class="f"><label class="l" for="${id}">${l}${r?req:''}</label><textarea id="${id}" maxlength="800" style="min-height:76px">${esc(v)}</textarea></div>`;
+ const nexts=[['waiting_parts','รออะไหล่'],['in_progress','กำลังซ่อม (มีอะไหล่/วัสดุพร้อมแล้ว)'],['outsourced','ส่งซ่อมภายนอก'],['unrepairable','ซ่อมไม่ได้ / เสนอจำหน่าย']].filter(([k])=>k!==t.status&&allowedTo(t).includes(k));
+ const d=dlg(`ผลการตรวจสอบโดยช่าง · ${esc(t.no)}`,
+  `${ta('df','สิ่งที่ตรวจพบ',o.found,true)}${ta('dc','สาเหตุ',o.cause)}${ta('da','ข้อเสนอแนะ',o.advice)}
+  <div class="g2"><div class="f"><label class="l" for="ds">ความรุนแรง</label><select id="ds">${SEV.map(s=>`<option value="${s}" ${(o.sev||'ปานกลาง')===s?'selected':''}>${s}</option>`).join('')}</select></div><div class="f"><label class="l" for="dh">ประเมินชั่วโมง</label><input id="dh" type="number" min="0" step="0.25" value="${esc(o.h)}"></div></div>
+  <div class="g2"><div class="f"><label class="l" for="dm">ประเมินค่าใช้จ่าย (บาท)</label><input id="dm" type="number" min="0" step="any" value="${esc(o.cost)}"></div><div class="f"><label class="l" for="dd">ประเมินเวลาซ่อม (วัน)</label><input id="dd" type="number" min="0" step="0.5" value="${esc(o.days)}"></div></div>
+  <div class="f"><label class="l" for="dn">สถานะถัดไป</label><select id="dn"><option value="">คงสถานะเดิม (${esc(stName(t.status))})</option>${nexts.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><div class="sm mut" style="margin-top:4px">ต้องรออะไหล่ → เลือก “รออะไหล่” · มีอะไหล่พร้อมแล้ว → เลือก “กำลังซ่อม”</div></div>
+  <div id="dx2"></div>
+  <div class="f"><label class="l">รูปภาพ</label>${CFG.gas?`<label class="dz" id="dz">${ic('image',28)}<span>ลากรูปมาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</span><small>ระบบย่อรูปอัตโนมัติไม่เกิน 1600px</small><input id="dfi" type="file" accept="image/*" multiple hidden></label><div class="sm mut" id="dfl"></div>`:`<div class="dz off">${ic('image',28)}<span>ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป</span><small>ตั้งค่า CFG.gas ใน index.html เพื่อเปิดใช้งาน</small></div>`}</div>`,
+  `<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">${ic('check',16)}บันทึก</button>`);
+ d.style.width='min(720px,calc(100vw - 24px))';
+ const ex=()=>{const s=d.q('#dn').value;d.q('#dx2').innerHTML=s==='waiting_parts'?`<div class="f"><label class="l" for="dp">รายการอะไหล่ที่ต้องรอ${req}</label><input id="dp" maxlength="500" value="${esc(t.parts_note||'')}" placeholder="เช่น คอมเพรสเซอร์ 1 ตัว"></div>`:s==='outsourced'?`<div class="f"><label class="l" for="dv">ส่งซ่อมที่</label><input id="dv" maxlength="200" value="${esc(t.vendor||'')}"></div>`:''};
+ d.q('#dn').onchange=ex;
+ let files=[];const showF=()=>{const e=d.q('#dfl');if(e)e.textContent=files.length?`เลือกแล้ว ${files.length} รูป`:''};
+ if(CFG.gas){const dz=d.q('#dz'),add=l=>{files=[...files,...[...l].filter(f=>f.type.startsWith('image/'))].slice(0,12);showF()};
+  d.q('#dfi').onchange=e=>{add(e.target.files);e.target.value=''};
+  dz.ondragover=e=>{e.preventDefault();dz.classList.add('hv')};dz.ondragleave=()=>dz.classList.remove('hv');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('hv');add(e.dataTransfer.files)}}
+ d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{
+  const found=d.q('#df').value.trim();if(!found)throw new Error('กรุณากรอกสิ่งที่ตรวจพบ');
+  const ns=d.q('#dn').value,parts=ns==='waiting_parts'?d.q('#dp').value.trim():'';if(ns==='waiting_parts'&&!parts)throw new Error('ระบุรายการอะไหล่ที่ต้องรอ');
+  const o2={found,cause:d.q('#dc').value,advice:d.q('#da').value,sev:d.q('#ds').value,h:d.q('#dh').value,cost:d.q('#dm').value,days:d.q('#dd').value};
+  await call('sm_api_save_extra',{p_id:t.id,p_diag:diagEncode(o2),p_list:(x&&x.checklist)||[]});
+  if(o2.days&&!t.due_date){const due=new Date(Date.now()+Math.ceil(Number(o2.days))*864e5).toLocaleDateString('sv-SE');await call('sm_api_update_ticket',{p_id:t.id,p:{due_date:due}})}
+  if(ns){const p={};if(ns==='waiting_parts')p.parts_note=parts;if(ns==='outsourced')p.vendor=d.q('#dv').value;
+   await call('sm_api_move_ticket',{p_id:t.id,p_status:ns,p_note:'ผลตรวจสอบ: '+found.slice(0,120),p})}
+  if(files.length)await uploadPhotos(t,'before',files);
+  d.close();toast(ns?`${t.no} → ${stName(ns)}`:'บันทึกผลตรวจสอบแล้ว');await refreshAll(t)})}
+/* ช่างแจ้งซ่อมเสร็จ -> ระบบแจ้งผู้ดูแลระบบให้ปิดงาน (ช่างปิดงานเองไม่ได้) */
+function doneDlg(t){
+ const d=dlg(`แจ้งซ่อมเสร็จ · ${esc(t.no)}`,`<p class="sm mut" style="margin-bottom:12px">บันทึกผลแล้วผู้ดูแลระบบจะได้รับแจ้งให้ตรวจรับและปิดงาน</p><div class="f"><label class="l" for="rs">สรุปผลการซ่อม <span style="color:var(--err)">*</span></label><textarea id="rs" maxlength="2000">${esc(t.resolution||'')}</textarea></div><div class="g2"><div class="f"><label class="l" for="rc">ค่าใช้จ่ายจริง (บาท)</label><input id="rc" type="number" min="0" step="any" value="${t.cost??''}"></div><div class="f"><label class="l" for="rh">เพิ่มบันทึกชั่วโมงทำงาน</label><input id="rh" type="number" min="0" step="0.25" placeholder="เช่น 1.5"></div></div>`,`<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">${ic('check',16)}บันทึกและแจ้งผู้ดูแลระบบ</button>`);
+ d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{
+  const rs=d.q('#rs').value.trim();if(!rs)throw new Error('กรุณากรอกสรุปผลการซ่อม');const h=Number(d.q('#rh').value||0);
+  await call('sm_api_update_ticket',{p_id:t.id,p:{resolution:rs,cost:d.q('#rc').value}});
+  if(h>0)await call('sm_api_add_worklog',{p_id:t.id,p_hours:h,p_note:'ซ่อมเสร็จ'});
+  await call('sm_api_add_comment',{p_id:t.id,p_msg:'ช่างแจ้งซ่อมเสร็จแล้ว รอผู้ดูแลระบบตรวจรับและปิดงาน'});
+  d.close();toast('แจ้งผู้ดูแลระบบแล้ว');await refreshAll(t)})}
+
+/* ---------- งานของช่าง: เห็นเฉพาะงานของตัวเอง กดอัปเดตได้ทันที ---------- */
+const JG=[['open','ที่ต้องทำ',['new','accepted','inspecting','waiting_parts','in_progress','outsourced','ready_return']],['todo','รอตรวจสอบ',['new','accepted']],['insp','กำลังตรวจสอบ',['inspecting']],['wait','รออะไหล่',['waiting_parts']],['fix','กำลังซ่อม',['in_progress','outsourced','ready_return']],['done','ปิดแล้ว',['closed','unrepairable']]];
+let jtab='open';
+function vJobs(v){
+ const mine=S.tickets.filter(t=>t.assigned_to===S.me.id),cnt=g=>mine.filter(t=>g[2].includes(t.status)).length,cur=JG.find(g=>g[0]===jtab)||JG[0];
+ const rk=t=>(overdue(t)?-10:0)+(PR[t.priority]??2);
+ const list=mine.filter(t=>cur[2].includes(t.status)).sort(cur[0]==='done'?(a,b)=>new Date(b.updated_at)-new Date(a.updated_at):(a,b)=>rk(a)-rk(b)||new Date(a.created_at)-new Date(b.created_at)).slice(0,60);
+ const jcard=t=>{const a=actionsFor(t)[0],ci=stepIdx(t);
+  return `<article class="jc" style="--c:${SC[t.status]||'#475467'}" data-id="${t.id}" tabindex="0" role="button" aria-label="เปิดใบงาน ${esc(t.no)}">
+  <div class="row" style="gap:6px"><span class="sm mut">${esc(t.no)}</span>${chip(t.status)}${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${overdue(t)?'<span class="chip" style="--c:#b42318">เกินกำหนด</span>':''}</div>
+  <h3 class="jt">${esc(t.title)}</h3>
+  <div class="jl">${ic('pin',14)}<span>${esc(t.location||'ไม่ระบุสถานที่')}${t.asset?' · '+esc(t.asset):''}</span></div>
+  ${t.status==='waiting_parts'&&t.parts_note?`<div class="jn">รอ: ${esc(t.parts_note)}</div>`:''}${t.status==='in_progress'&&t.resolution?'<div class="jn dn">แจ้งซ่อมเสร็จแล้ว รอผู้ดูแลระบบปิดงาน</div>':''}
+  <div class="jp" aria-hidden="true">${STEPS.map((s,i)=>`<i class="${i<=ci?'on':''}"></i>`).join('')}</div>
+  <div class="jf">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}กำหนด ${fd(t.due_date)}</span>`:`<span class="dd">${ic('clock',14)}${ago(t.created_at)}</span>`}<span class="sp"></span>${a?`<button class="btn p s" data-ja="${t.id}">${ic(a.icon,16)}${a.label}</button>`:''}</div></article>`};
+ v.innerHTML=`<div class="vh"><h1>งานของฉัน</h1><span class="mut sm">${esc(S.me.display_name)}</span><div class="sp"></div><button class="btn s" id="jr">${ic('refresh',16)}รีเฟรช</button></div>
+ <div class="jtabs" role="tablist" aria-label="กรองงานตามสถานะ">${JG.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-jt="${g[0]}">${g[1]} <span class="n">${cnt(g)}</span></button>`).join('')}</div>
+ ${list.length?`<div class="jg">${list.map(jcard).join('')}</div>`:`<div class="empty">${ic('inbox')}<p>${mine.length?'ไม่มีงานในกลุ่มนี้':'ยังไม่มีงานที่ผู้ดูแลระบบมอบหมายให้คุณ'}</p></div>`}`;
+ $$('[data-jt]',v).forEach(b=>b.onclick=()=>{jtab=b.dataset.jt;paintView()});
+ $('#jr').onclick=e=>act(e.currentTarget,async()=>{await load();paintView()});
+ $$('.jc',v).forEach(c=>{c.onclick=e=>{if(e.target.closest('[data-ja]'))return;openT(c.dataset.id)};c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openT(c.dataset.id)}}});
+ $$('[data-ja]',v).forEach(b=>b.onclick=e=>{e.stopPropagation();const t=S.tickets.find(x=>x.id===b.dataset.ja),a=t&&actionsFor(t)[0];if(a)act(b,async()=>a.run())})}
 
 /* ---------- notifications ---------- */
 const NK={created:['plus','แจ้งซ่อมใหม่'],status:['checks','เปลี่ยนสถานะ'],assign:['user','มอบหมายงาน'],comment:['send','ความคิดเห็นใหม่'],photo:['image','รูปภาพ'],edit:['edit','แก้ไขข้อมูล']};
