@@ -7,12 +7,14 @@ Deno.serve(async (req) => {
   try {
     const b = await req.json()
     const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
-    // ยืนยันตัวตนด้วย token ของระบบเดิม: ต้องเป็น admin เท่านั้น
+    // ยืนยันตัวตนด้วย token ของระบบ: admin ทำได้ทุกอย่าง, ผู้ประสานงานทำได้เฉพาะ status / notify_assign
     const { data: boot, error } = await sb.rpc('sm_api_bootstrap', { p_token: b.token })
-    if (error || boot?.me?.role !== 'admin') return j({ error: 'ต้องเป็นผู้ดูแลระบบ' }, 403)
-    // Token เก็บในตาราง sm_line_settings (ปิด RLS ไม่มี policy) หรือ env LINE_CHANNEL_ACCESS_TOKEN
-    const { data: st } = await sb.from('sm_line_settings').select('value').eq('key', 'messaging_access_token').maybeSingle()
-    const TOKEN = st?.value || Deno.env.get('LINE_CHANNEL_ACCESS_TOKEN')
+    const role = boot?.me?.role
+    if (error || !['admin', 'coordinator'].includes(role)) return j({ error: 'ต้องเป็นผู้ดูแลระบบ' }, 403)
+    if (role !== 'admin' && !['status', 'notify_assign'].includes(b.action)) return j({ error: 'ต้องเป็นผู้ดูแลระบบ' }, 403)
+    const { data: cfg } = await sb.from('sm_line_settings').select('key,value')
+    const c = Object.fromEntries((cfg || []).map((x) => [x.key, x.value]))
+    const TOKEN = c.messaging_access_token || Deno.env.get('LINE_CHANNEL_ACCESS_TOKEN')
     const push = async (to: string, text: string, kind: string, no?: string) => {
       if (!TOKEN) return { sent: false, error: 'ยังไม่ได้ตั้ง Channel access token' }
       if (!to) return { sent: false, error: 'ไม่มี LINE ID ปลายทาง' }
@@ -25,11 +27,21 @@ Deno.serve(async (req) => {
     }
     if (b.action === 'status') {
       const { data } = await sb.from('sm_line_map').select('*')
-      return j({ configured: !!TOKEN, map: Object.fromEntries((data || []).map((x) => [x.user_id, x.line_user_id])) })
+      return j({ configured: !!TOKEN, secret: !!c.messaging_channel_secret, site_url: c.site_url || '', login: !!(c.login_channel_id && c.login_channel_secret), webhook: Deno.env.get('SUPABASE_URL') + '/functions/v1/line-webhook', map: Object.fromEntries((data || []).map((x) => [x.user_id, x.line_user_id])) })
     }
     if (b.action === 'inbox') {
       const { data } = await sb.from('sm_line_inbox').select('*').order('last_seen', { ascending: false }).limit(40)
       return j({ inbox: data || [] })
+    }
+    if (b.action === 'log') {
+      const { data } = await sb.from('sm_line_log').select('kind,to_id,ticket_no,ok,detail,created_at').order('id', { ascending: false }).limit(40)
+      return j({ log: data || [] })
+    }
+    if (b.action === 'save_settings') {
+      const ok = ['messaging_access_token', 'messaging_channel_secret', 'site_url', 'login_channel_id', 'login_channel_secret']
+      const rows = Object.entries(b.values || {}).filter(([k, v]) => ok.includes(k) && typeof v === 'string' && v.trim()).map(([key, v]) => ({ key, value: String(v).trim() }))
+      if (rows.length) await sb.from('sm_line_settings').upsert(rows)
+      return j({ ok: true, saved: rows.length })
     }
     if (b.action === 'save_map') {
       if (!b.line_user_id) await sb.from('sm_line_map').delete().eq('user_id', b.user_id)

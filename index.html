@@ -302,6 +302,22 @@ body.demo #app{height:calc(100dvh - 40px)}body.demo .pbar{top:40px}body.demo .np
 .lsec{margin-bottom:24px;max-width:900px}.lsec>h4{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:8px}.lsec>.sm{margin:-4px 0 8px}
 .llog{display:grid;grid-template-columns:150px 100px minmax(0,1fr) 90px;gap:10px;align-items:center;padding:9px 16px;border-bottom:1px solid var(--line);font-size:13px}.llog:last-child{border-bottom:0}.llog.h{background:var(--bg2);color:var(--mut);font-size:12.5px;font-weight:500}
 @media(max-width:700px){.llog{grid-template-columns:1fr 1fr}.llog.h{display:none}}
+/* ---------- ผู้ประสานงาน / มอบหมาย / โอนงาน / ถ่ายรูป ---------- */
+input[type=radio]{width:18px;min-height:18px;height:18px;padding:0;accent-color:var(--pri)}
+.pf{display:flex;flex-direction:column;gap:8px;border-radius:10px}.pf.hv{outline:2px dashed var(--pri);outline-offset:4px}
+.pfb{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pfg{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}.pfg:empty{display:none}
+.pft{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--bg2);border:1px solid var(--line)}.pft img{width:100%;height:100%;object-fit:cover;display:block}
+.pft button{position:absolute;top:3px;right:3px;width:26px;height:26px;border-radius:50%;background:rgba(16,24,40,.72);color:#fff;display:grid;place-items:center;border:0;cursor:pointer}
+.tpk{display:grid;gap:8px;max-height:min(52vh,430px);overflow:auto;padding:2px}
+.tp{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--line2);border-radius:10px;padding:10px 12px;cursor:pointer;background:#fff;transition:border-color .15s,background .15s;width:100%}
+.tp:has(input:checked){border-color:var(--pri);background:var(--pri-w)}.tp:has(input:focus-visible){outline:2px solid var(--pri);outline-offset:2px}
+.tp input[type=radio]{margin-top:3px;flex:none}.tp .tn{font-weight:600;display:flex;gap:8px;align-items:center;flex-wrap:wrap}.tp .tm{display:block;font-size:12.5px;color:var(--mut);margin-top:2px}
+.tpc{margin-left:auto;text-align:right;flex:none;min-width:64px}.tpc b{font-size:22px;display:block;line-height:1.1}.tpc span{font-size:12px;color:var(--mut)}
+.wbar{display:block;height:5px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.wbar i{display:block;height:100%;background:var(--pri)}.wbar.md i{background:#b54708}.wbar.hi i{background:var(--err)}
+.xf{border:1px solid color-mix(in srgb,#b54708 30%,#fff);background:color-mix(in srgb,#b54708 6%,#fff);border-radius:10px;padding:12px 14px;margin-bottom:12px}.xf .row{margin-top:8px;gap:8px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px}.seg button{min-height:44px;border:1px solid var(--line2);border-radius:10px;background:#fff;text-align:left;padding:0 14px;cursor:pointer;font:inherit}.seg button.on{border-color:var(--pri);background:var(--pri-w);color:var(--pri);font-weight:600}
+.asg{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-bottom:14px}.asg .sp{flex:1}
 </style>
 </head>
 <body>
@@ -314,7 +330,7 @@ const CFG={
  url:'https://xfqhyuxljqvgemrjpain.supabase.co',
  key:'sb_publishable_ZGfRgY1CDgPzB0gysbj8Zg_Dt2WclES',
  lineLoginId:'',   // Channel ID ของ LINE Login channel (ไม่ใช่ความลับ)
- gas:'',           // URL Web App ของ Google Apps Script สำหรับอัปโหลดรูปลง Drive (เว้นว่างถ้ายังไม่ใช้)
+ gas:'',           // URL Web App (ลงท้าย /exec) ของ gas/Code.gs สำหรับถ่ายรูป/อัปรูปลง Google Drive — ดูวิธีติดตั้งใน README
  logo:'logo.png'
 };
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
@@ -325,8 +341,8 @@ const starsHtml=n=>`<span class="stars" role="img" aria-label="${n} จาก 5 
 const PRI={low:'ต่ำ',normal:'ปกติ',high:'สูง',urgent:'เร่งด่วน'};
 const SC={new:'#b54708',accepted:'#175cd3',inspecting:'#0e7090',in_progress:'#6941c6',waiting_parts:'#c4320a',outsourced:'#475467',ready_return:'#667085',closed:'#067647',unrepairable:'#b42318'};
 const SN0={new:'แจ้งซ่อม',accepted:'รับเรื่องแล้ว',inspecting:'กำลังตรวจสอบ',in_progress:'กำลังซ่อม',waiting_parts:'รออะไหล่',outsourced:'ส่งซ่อมภายนอก',ready_return:'ซ่อมเสร็จ รอส่งคืน (สถานะเดิม)',closed:'ปิดงาน',unrepairable:'ซ่อมไม่ได้/เสนอจำหน่าย'};
-const ROLE={admin:'ผู้ดูแลระบบ',technician:'ช่าง',reporter:'ผู้แจ้งซ่อม'};
-const S={token:localStorage.getItem('sm_token'),me:null,statuses:[],cats:[],tickets:[],users:[],tabs:[],active:'',open:null,D:null,dtab:'ov',notifs:{unread:0,items:[]},maxN:null,ntab:'all',busyDrag:false,lastFocus:null,demo:false,pub:false};
+const ROLE={admin:'ผู้ดูแลระบบ',coordinator:'ผู้ประสานงาน',technician:'ช่าง',reporter:'ผู้แจ้งซ่อม'};
+const S={token:localStorage.getItem('sm_token'),me:null,statuses:[],cats:[],tickets:[],users:[],tabs:[],active:'',open:null,D:null,dtab:'ov',notifs:{unread:0,items:[]},maxN:null,ntab:'all',busyDrag:false,lastFocus:null,demo:false,pub:false,techs:[],transfers:[],realToken:null,wantDemo:false};
 const stName=k=>S.statuses.find(s=>s.key===k)?.name||SN0[k]||k;
 const catName=k=>S.cats.find(c=>c.key===k)?.name||k||'—';
 const chip=(k,n)=>`<span class="chip" style="--c:${SC[k]||'#475467'}">${esc(n||stName(k))}</span>`;
@@ -363,7 +379,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){closePop();if($('#n
 /* ---------- boot ---------- */
 async function boot(){
  const q=new URLSearchParams(location.search);
- if(q.get('demo')){history.replaceState(null,'',base());await startDemo('admin');return}
+ if(q.get('demo')){history.replaceState(null,'',base());S.wantDemo=true;if(!S.token){location.hash='#/login';pubRoute();toast('โหมดจำลองใช้ได้เฉพาะผู้ดูแลระบบ กรุณาเข้าสู่ระบบด้วยบัญชี admin ก่อน');return}}
  try{
   if(q.get('lt')){await lineExchange({lt:q.get('lt')})}
   else if(q.get('code')&&q.get('state')){if(q.get('state')!==sessionStorage.getItem('sm_ls'))throw new Error('การยืนยันตัวตนผ่าน LINE ไม่ถูกต้อง ลองใหม่อีกครั้ง');await lineExchange({code:q.get('code'),redirect_uri:base()})}
@@ -384,11 +400,12 @@ async function enter(){
  clearInterval(pubTimer);clearInterval(trackTimer);
  try{await load();}catch(e){if(!S.token){pubRoute();return}toast(e.message,1);pubRoute();return}
  tabsLoad();shell();loadNotifs(true);startPoll();
- if(S.me.role==='admin')lineCall('status').then(r=>{LINE.on=!!r.configured;LINE.map=r.map||{}}).catch(()=>{});
+ if(S.me.role==='admin'||S.me.role==='coordinator')lineCall('status').then(r=>{LINE.on=!!r.configured;LINE.map=r.map||{}}).catch(()=>{});
  if(location.hash.startsWith('#/track')){S.pub=true;pubRoute()}
- if(S.me.must_change&&!S.demo)pwDialog(true)}
+ if(S.me.must_change&&!S.demo)pwDialog(true);
+ if(S.wantDemo&&!S.demo){S.wantDemo=false;if(S.me.role!=='admin')toast('โหมดจำลองใช้ได้เฉพาะผู้ดูแลระบบ (admin) เท่านั้น',1);else if(S.me.must_change)toast('กรุณาตั้งรหัสผ่านใหม่ก่อน แล้วเปิดโหมดจำลองจากเมนู ⋯',1);else startDemo('admin').catch(e=>toast(e.message,1))}}
 async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;S.cats=b.categories||[];let tk=b.tickets||[];if(b.me.role==='technician')tk=tk.filter(t=>t.assigned_to===b.me.id); /* ช่างเห็นเฉพาะงานของตัวเอง */
- S.tickets=tk;S.statuses=buildStatuses(b.statuses,tk);S.users=b.users||[]}
+ S.tickets=tk;S.statuses=buildStatuses(b.statuses,tk);S.users=b.users||[];S.techs=b.techs||[];S.transfers=b.transfers||[]}
 function signOut(silent){if(S.demo){exitDemo();return}if(S.token&&!silent)rpc('sm_api_logout',{p_token:S.token}).catch(()=>{});S.token=null;S.me=null;localStorage.removeItem('sm_token');clearInterval(S.poll);closeT(true);closeNotif();location.hash='';pubRoute();if(silent)toast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',1)}
 window.addEventListener('hashchange',()=>{if(!S.me)return pubRoute();if(location.hash.startsWith('#/track')){S.pub=true;pubRoute()}else if(S.pub)backToApp()});
 /* โลโก้ (ทุกหน้า) -> หน้าติดตามงานซ่อม */
@@ -451,7 +468,7 @@ function landing(){
  const back=!!S.me,on=k=>pubTab===k;
  $('#root').innerHTML=`<div class="pub">
  <header class="pbar"><a class="brand" href="#/track" data-go-track title="หน้าติดตามงานซ่อม">${logo()}<div>Sansai Maintenance System<small>งานซ่อมบำรุง โรงพยาบาลสันทราย</small></div></a><div class="sp"></div>
- ${back?`<button class="btn p" id="bk">${ic('cl')}กลับระบบงานซ่อม</button>`:`<button class="btn hide-s" id="dm">${ic('play',16)}ทดลองระบบ (ผู้บริหาร)</button><a class="btn hide-s" href="#/register">ขอสร้างบัญชี</a><a class="btn p" href="#/login">เข้าสู่ระบบ</a>`}</header>
+ ${back?`<button class="btn p" id="bk">${ic('cl')}กลับระบบงานซ่อม</button>`:`<a class="btn hide-s" href="#/register">ขอสร้างบัญชี</a><a class="btn p" href="#/login">เข้าสู่ระบบ</a>`}</header>
  <main class="hero"><div class="bgs" aria-hidden="true"><i style="background-image:url(images/hospital-aerial.webp)"></i><i style="background-image:url(images/hospital-building.webp)"></i><i style="background-image:url(images/hospital-sign.webp)"></i></div>
  <section class="hs"><h1>ติดตามงานซ่อม<br>โรงพยาบาลสันทราย</h1>
  <p class="lead">ค้นหาสิ่งของที่แจ้งซ่อมจากชื่อได้เลย เช่น เก้าอี้ โต๊ะ แอร์ หรือกรอกเลขที่ใบงานเพื่อดูความคืบหน้า โดยไม่ต้องเข้าสู่ระบบ</p>
@@ -470,7 +487,7 @@ function landing(){
  $('#psq').oninput=e=>{PUB.q=e.target.value;PUB.limit=30;$('#psx').hidden=!PUB.q;pubDraw()};
  $('#psx').onclick=()=>{PUB.q='';$('#psq').value='';$('#psx').hidden=true;pubDraw();$('#psq').focus()};
  if($('#bk'))$('#bk').onclick=()=>{location.hash=''};
- if($('#dm'))$('#dm').onclick=()=>startDemo('admin');
+ 
  pubDraw();pubLoad();clearInterval(pubTimer);pubTimer=setInterval(()=>{if(!$('#psl')){clearInterval(pubTimer);return}if(!document.hidden)pubLoad()},30000)}
 function trackHtml(r,bare){
  const MS=[['new','แจ้งซ่อม'],['accepted','รับเรื่อง'],['in_progress','กำลังซ่อม'],['closed','ปิดงาน']],IDX={new:0,accepted:1,inspecting:1,in_progress:2,waiting_parts:2,outsourced:2,ready_return:2,closed:3,unrepairable:3},ci=IDX[r.status]??0,bad=r.status==='unrepairable',mid=['inspecting','waiting_parts','outsourced','ready_return'].includes(r.status);
@@ -502,7 +519,7 @@ function authView(reg){
  <div class="err" id="ae" role="alert"></div>
  <button class="btn p" id="ab" style="width:100%;min-height:46px">${reg?'ส่งคำขอสร้างบัญชี':'เข้าสู่ระบบ'}</button>
  ${!reg&&CFG.lineLoginId?`<a class="btn" href="?line=1" style="width:100%;min-height:46px;margin-top:10px">เข้าสู่ระบบด้วย LINE (สำหรับช่าง)</a>`:''}
- <p class="sm" style="text-align:center;margin-top:16px">${reg?'<a href="#/login">มีบัญชีแล้ว เข้าสู่ระบบ</a>':'<a href="#/register">ยังไม่มีบัญชี ขอสร้างบัญชี</a>'} · <a href="#/track">กลับหน้าติดตามงาน</a></p><p class="sm" style="text-align:center;margin-top:8px"><a href="?demo=1">ทดลองระบบด้วยข้อมูลจำลอง (สำหรับผู้บริหาร)</a></p></form>${creditLine()}</div>`;
+ <p class="sm" style="text-align:center;margin-top:16px">${reg?'<a href="#/login">มีบัญชีแล้ว เข้าสู่ระบบ</a>':'<a href="#/register">ยังไม่มีบัญชี ขอสร้างบัญชี</a>'} · <a href="#/track">กลับหน้าติดตามงาน</a></p></form>${creditLine()}</div>`;
  $('#au').focus();
  $('#af').onsubmit=e=>{e.preventDefault();$('#ae').textContent='';act($('#ab'),async()=>{
   try{if(reg){await rpc('sm_api_register',{p_username:$('#au').value,p_password:$('#aw').value,p_name:$('#an').value,p_dept:$('#ad').value,p_phone:$('#ap').value});location.hash='#/login';toast('ส่งคำขอแล้ว รอผู้ดูแลระบบอนุมัติก่อนเข้าใช้งาน')}
@@ -510,8 +527,8 @@ function authView(reg){
   catch(x){$('#ae').textContent=x.message}})}}
 
 /* ---------- shell: sidebar + chrome-like tabs ---------- */
-const NAV={board:['กระดานงาน','board'],list:['รายการงาน','list'],dash:['แดชบอร์ด','chart'],new:['แจ้งซ่อม','plus'],mine:['งานของฉัน','list'],users:['ผู้ใช้งาน','users'],route:['การส่งงานตามประเภท','route'],line:['จัดการ LINE','chat'],jobs:['งานของฉัน','checks']};
-const navFor=r=>r==='reporter'?['new','mine']:r==='admin'?['board','list','dash','users','route','line']:['jobs','board','list','dash'];
+const NAV={board:['กระดานงาน','board'],list:['รายการงาน','list'],dash:['แดชบอร์ด','chart'],new:['แจ้งซ่อม','plus'],mine:['งานของฉัน','list'],users:['ผู้ใช้งาน','users'],route:['มอบหมายงาน','route'],line:['จัดการ LINE','chat'],jobs:['งานของฉัน','checks']};
+const navFor=r=>r==='reporter'?['new','mine']:r==='coordinator'?['board','list','dash','route','new']:r==='admin'?['board','list','dash','users','route','line']:['jobs','board','list','dash'];
 const openCount=()=>S.tickets.filter(t=>!['closed','unrepairable'].includes(t.status)).length;
 const navCnt=n=>n==='list'||n==='mine'||n==='jobs'?openCount():0;
 function tabsLoad(){S.tabs=[];try{const j=JSON.parse(localStorage['sm_tabs_'+S.me.id]);S.tabs=(j.tabs||[]).filter(t=>navFor(S.me.role).includes(t.nav));S.active=j.active}catch{}
@@ -533,8 +550,8 @@ function shell(){
  $('#mbtn').onclick=()=>navSheet();
  $('#addt').onclick=e=>pop(e.currentTarget,`<div class="cap">เปิดแท็บใหม่</div>`+navFor(S.me.role).map(n=>`<button data-n="${n}">${ic(NAV[n][1])}${NAV[n][0]}</button>`).join(''),{}).onclick=e=>{const b=e.target.closest('[data-n]');if(b){closePop();addTab(b.dataset.n)}};
  $('#bell').onclick=toggleNotif;
- $('#more').onclick=e=>{const p=pop(e.currentTarget,`<button data-a="pw">${ic('key')}เปลี่ยนรหัสผ่าน</button><button data-a="about">${ic('info')}เกี่ยวกับระบบ</button><button data-a="close" ${S.tabs.length<2?'disabled':''}>${ic('x')}ปิดแท็บทั้งหมด</button><hr><button data-a="out" style="color:var(--err)">${ic('out')}ออกจากระบบ</button>`,{right:true});
-  p.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;closePop();if(a==='pw')pwDialog(false);if(a==='about')aboutDlg();if(a==='close'){S.tabs=[S.tabs.find(t=>t.id===S.active)||S.tabs[0]];S.active=S.tabs[0].id;paintTabs()}if(a==='out')signOut()}};
+ $('#more').onclick=e=>{const p=pop(e.currentTarget,`<button data-a="pw">${ic('key')}เปลี่ยนรหัสผ่าน</button><button data-a="about">${ic('info')}เกี่ยวกับระบบ</button>${S.me.role==='admin'&&!S.demo?`<button data-a="demo">${ic('flask')}โหมดจำลองข้อมูล</button>`:''}<button data-a="close" ${S.tabs.length<2?'disabled':''}>${ic('x')}ปิดแท็บทั้งหมด</button><hr><button data-a="out" style="color:var(--err)">${ic('out')}ออกจากระบบ</button>`,{right:true});
+  p.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;closePop();if(a==='pw')pwDialog(false);if(a==='about')aboutDlg();if(a==='close'){S.tabs=[S.tabs.find(t=>t.id===S.active)||S.tabs[0]];S.active=S.tabs[0].id;paintTabs()}if(a==='demo')startDemo('admin').catch(x=>toast(x.message,1));if(a==='out')signOut()}};
  paintNav();paintTabs();paintView()}
 function navSheet(){const o=document.createElement('div');o.innerHTML=`<div class="scrim"></div><aside class="nsheet" role="dialog" aria-label="เมนูหลัก"><div class="sh"><a class="bl" href="#/track" data-go-track title="หน้าติดตามงานซ่อม">${brandHtml()}</a><button class="ib" aria-label="ปิด">${ic('x')}</button></div><nav class="nv">${navFor(S.me.role).map(navBtn).join('')}</nav><div class="uf"><div class="av">${ini(S.me.display_name)}</div><div class="t"><b>${esc(S.me.display_name)}</b><span>${ROLE[S.me.role]}</span></div></div></aside>`;
  document.body.append(o);$('.ib',o).focus();o.onclick=e=>{const b=e.target.closest('[data-n]');if(b)setNav(b.dataset.n);if(b||e.target.closest('.scrim')||e.target.closest('.ib')||e.target.closest('[data-go-track]'))o.remove()};o.onkeydown=e=>{if(e.key==='Escape'){o.remove();$('#mbtn')?.focus()}}}
@@ -584,9 +601,9 @@ function vBoard(v){
  S.tickets.slice().sort((a,b)=>(a.sort_key??0)-(b.sort_key??0)||new Date(b.created_at)-new Date(a.created_at)).forEach(t=>(model[t.status]||(model[t.status]=[])).push(t));
  if(model.closed)model.closed.sort((a,b)=>new Date(b.closed_at||b.updated_at||0)-new Date(a.closed_at||a.updated_at||0));
  const lim={closed:12},waitClose=S.tickets.filter(t=>t.status==='in_progress'&&t.resolution).length;
- v.innerHTML=`<div class="vh"><h1>กระดานงาน</h1><span class="mut sm">${S.tickets.length} รายการ</span>${waitClose&&canClose()?`<span class="chip" style="--c:#067647">แจ้งซ่อมเสร็จ รอปิดงาน ${waitClose}</span>`:''}</div><p class="hint">ลากการ์ดเพื่อเปลี่ยนสถานะ หรือโฟกัสที่การ์ดแล้วกดช่องว่าง ใช้ลูกศรย้าย กดช่องว่างอีกครั้งเพื่อวาง (Esc ยกเลิก)</p><div class="kb" id="kt" role="group" aria-label="กระดานงานซ่อม"></div><p id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>`;
- const kt=$('#kt'),live=m=>$('#live').textContent=m;
- const card=t=>`<div class="kd" data-id="${t.id}" tabindex="0" role="button" aria-roledescription="การ์ดที่ลากได้" aria-label="${esc(t.no+' '+t.title)} กดช่องว่างเพื่อยก"><div class="row" style="gap:6px"><span class="tag">${esc(catName(t.category))}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${t.status==='in_progress'&&t.resolution?'<span class="chip" style="--c:#067647">รอปิดงาน</span>':''}</div><div class="t1">${esc(t.title)}</div><div class="t2">${esc(t.no)}${t.location?' · '+esc(t.location):''}</div>${t.status==='waiting_parts'&&t.parts_note?`<div class="t3">รอ: ${esc(t.parts_note)}</div>`:''}<div class="ft">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}${fd(t.due_date)}</span>`:'<span></span>'}<span class="sp"></span>${t.assignee_name?`<span class="av" title="${esc(t.assignee_name)}">${ini(t.assignee_name)}</span>`:'<span class="mut">รอมอบหมาย</span>'}</div></div>`;
+ v.innerHTML=`<div class="vh"><h1>กระดานงาน</h1><span class="mut sm">${S.tickets.length} รายการ</span>${waitClose&&canClose()?`<span class="chip" style="--c:#067647">แจ้งซ่อมเสร็จ รอปิดงาน ${waitClose}</span>`:''}${isCo()&&S.transfers.length?`<button class="chip" id="xfb" style="--c:#b54708;cursor:pointer;border:0">คำขอโอนงาน ${S.transfers.length}</button>`:''}</div>${S.me.role==='technician'?'<p class="hint">ช่างย้ายงานได้เฉพาะไปขั้นถัดไป ย้อนกลับหรือปิดงานไม่ได้ ถ้าต้องเปลี่ยนผู้ซ่อมให้เปิดใบงานแล้วกด “ขอโอนงาน / เปลี่ยนผู้ซ่อม”</p>':''}<p class="hint">ลากการ์ดเพื่อเปลี่ยนสถานะ หรือโฟกัสที่การ์ดแล้วกดช่องว่าง ใช้ลูกศรย้าย กดช่องว่างอีกครั้งเพื่อวาง (Esc ยกเลิก)</p><div class="kb" id="kt" role="group" aria-label="กระดานงานซ่อม"></div><p id="live" role="status" aria-live="polite" style="position:absolute;left:-9999px"></p>`;
+ const kt=$('#kt'),live=m=>$('#live').textContent=m;if($('#xfb'))$('#xfb').onclick=()=>transfersDlg();
+ const card=t=>`<div class="kd" data-id="${t.id}" tabindex="0" role="button" aria-roledescription="การ์ดที่ลากได้" aria-label="${esc(t.no+' '+t.title)} กดช่องว่างเพื่อยก"><div class="row" style="gap:6px"><span class="tag">${esc(catName(t.category))}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${t.status==='in_progress'&&t.resolution?'<span class="chip" style="--c:#067647">รอปิดงาน</span>':''}${xfOf(t)?'<span class="chip" style="--c:#b54708">รอรับโอน</span>':''}</div><div class="t1">${esc(t.title)}</div><div class="t2">${esc(t.no)}${t.location?' · '+esc(t.location):''}</div>${t.status==='waiting_parts'&&t.parts_note?`<div class="t3">รอ: ${esc(t.parts_note)}</div>`:''}<div class="ft">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}${fd(t.due_date)}</span>`:'<span></span>'}<span class="sp"></span>${t.assignee_name?`<span class="av" title="${esc(t.assignee_name)}">${ini(t.assignee_name)}</span>`:'<span class="mut">รอมอบหมาย</span>'}</div></div>`;
  const col=s=>{const n=model[s.key].length,lm=lim[s.key]||1e9;return `<div class="kc" data-col="${s.key}"><div class="kh" style="--c:${SC[s.key]||'#475467'}"><i></i><h3>${esc(s.name)}</h3><span class="n">${n}</span></div><div class="kl" data-list="${s.key}">${model[s.key].slice(0,lm).map(card).join('')}</div>${n>lm?`<button class="btn s kmore" data-more="${s.key}">แสดงเพิ่ม (${n-lm})</button>`:''}</div>`};
  const paint=()=>{const sh=$('#sheet'),sy=sh.scrollTop,main=MAIN.map(k=>S.statuses.find(s=>s.key===k)).filter(Boolean),sub=S.statuses.filter(s=>!MAIN.includes(s.key));
   kt.innerHTML=`<div class="kt main">${main.map(col).join('')}</div>${sub.length?`<div class="kgh"><h2>สถานะอื่น ๆ</h2><span class="mut sm">${sub.map(s=>esc(s.name)).join(' · ')}</span></div><div class="kt sub">${sub.map(col).join('')}</div>`:''}`;
@@ -594,7 +611,7 @@ function vBoard(v){
  const find=id=>{for(const k in model){const i=model[k].findIndex(t=>t.id===id);if(i>-1)return{col:k,i,t:model[k][i]}}};
  async function persist(id,col,i,fromCol){const arr=model[col],t=arr[i];const a=arr[i-1],b=arr[i+1];const sk=a&&b?((a.sort_key??0)+(b.sort_key??0))/2:a?(a.sort_key??0)+1000:b?(b.sort_key??0)-1000:Date.now();
   if(col===fromCol&&t.sort_key===sk)return;
-  if(col==='closed'&&col!==fromCol&&!canClose()){toast('ช่างปิดงานเองไม่ได้ ต้องให้ผู้ดูแลระบบตรวจรับและปิดงาน',1);await load().catch(()=>{});paintView();return}
+  if(col!==fromCol&&!allowedTo({...t,status:fromCol}).includes(col)){toast(['closed','ready_return'].includes(col)?'ช่างปิดงานเองไม่ได้ ให้ผู้ประสานงานตรวจรับและปิดงาน':'ช่างย้อนสถานะกลับไม่ได้ ถ้าต้องเปลี่ยนให้แจ้งผู้ประสานงาน หรือขอโอนงานให้ช่างคนอื่น',1);await load().catch(()=>{});paintView();return}
   try{const r=await call('sm_api_move_ticket',{p_id:id,p_status:col,p_sort:sk,p_note:col===fromCol?'':'ย้ายบนกระดาน'});Object.assign(t,r);const g=S.tickets.findIndex(x=>x.id===id);if(g>-1)S.tickets[g]=Object.assign(S.tickets[g],r);if(col!==fromCol)toast(`${t.no} → ${stName(col)}`)}
   catch(e){toast(e.message,1);await load().catch(()=>{});paintView()}}
  const moveLocal=(id,col,i)=>{const f=find(id);if(!f)return;model[f.col].splice(f.i,1);model[col].splice(Math.min(i,model[col].length),0,f.t);f.t.status=col};
@@ -672,13 +689,21 @@ function vUsers(v){
  $('#ua').onclick=()=>form();$$('[data-ed]').forEach(b=>b.onclick=()=>form(S.users.find(u=>u.id===b.dataset.ed)));
  $$('[data-ap]').forEach(b=>b.onclick=()=>{const u=S.users.find(x=>x.id===b.dataset.ap);act(b,async()=>{await call('sm_api_save_user',{p:{id:u.id,username:u.username,display_name:u.display_name,department:u.department,phone:u.phone,role:u.role,status:'active',password:''}});await load();toast('อนุมัติแล้ว');paintView()})})}
 function vRoute(v){
- const techs=S.users.filter(u=>u.role==='technician'&&u.status==='active');
- v.innerHTML=`<div class="vh"><h1>การส่งงานตามประเภท</h1></div><p class="hint" style="margin-top:-8px">เลือกช่างประจำแต่ละประเภท งานใหม่ในประเภทนั้นจะถูกส่งถึงช่างคนนี้อัตโนมัติ งานค้างที่ยังไม่มีผู้รับผิดชอบจะถูกส่งต่อให้ทันที</p>
- <div class="tbl" style="max-width:720px">${S.cats.map(c=>`<div class="ur" style="grid-template-columns:1fr 240px"><span>${esc(c.name)}</span><select data-k="${c.key}" aria-label="ช่างประจำ ${esc(c.name)}"><option value="">— ยังไม่กำหนด —</option>${techs.map(t=>`<option value="${t.id}" ${c.technician_id===t.id?'selected':''}>${esc(t.display_name)}</option>`).join('')}</select></div>`).join('')}</div>`;
- $$('select[data-k]').forEach(s=>s.onchange=async()=>{try{await call('sm_api_set_category_tech',{p_key:s.dataset.k,p_tech:s.value||null});toast('บันทึกแล้ว');await load()}catch(e){toast(e.message,1)}})}
+ const un=S.tickets.filter(t=>!t.assigned_to&&!['closed','unrepairable'].includes(t.status)).sort((a,b)=>(PR[a.priority]??2)-(PR[b.priority]??2)||new Date(a.created_at)-new Date(b.created_at));
+ const list=techsSorted(null).reverse(),mx=Math.max(1,...list.map(x=>x.open));
+ v.innerHTML=`<div class="vh"><h1>มอบหมายงาน</h1><span class="mut sm">ใบงานรอมอบหมาย ${un.length} รายการ</span>${S.transfers.length?`<button class="chip" id="xfb" style="--c:#b54708;cursor:pointer;border:0">คำขอโอนงาน ${S.transfers.length}</button>`:''}</div>
+ <section class="lsec" style="max-width:none"><h4>ใบงานรอมอบหมาย</h4>${un.length?`<div class="tbl">${un.slice(0,60).map(t=>`<div class="ur" style="grid-template-columns:minmax(0,1fr) auto"><span style="min-width:0"><span class="row" style="gap:6px"><b style="font-weight:600">${esc(t.no)}</b>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}</span><div class="sm">${esc(t.title)}</div><div class="sm mut">${esc(catName(t.category))}${t.location?' · '+esc(t.location):''} · ${ago(t.created_at)}</div></span><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn s" data-ro="${t.id}">ดู</button><button class="btn s p" data-ra="${t.id}">${ic('user',16)}มอบหมาย</button></span></div>`).join('')}</div>`:'<div class="panel sm mut">ไม่มีใบงานที่รอมอบหมาย</div>'}</section>
+ <section class="lsec"><h4>งานค้างของช่างแต่ละคน</h4>${list.length?`<div class="tbl">${list.map(x=>`<div class="ur" style="grid-template-columns:minmax(0,1fr) 120px 96px;align-items:center"><span style="min-width:0"><b style="font-weight:500">${esc(x.display_name)}</b><div class="sm mut">${byStatus(x)||'ไม่มีงานค้าง'}</div></span><span class="wbar ${loadLv(x.open,mx)}" style="margin:0"><i style="width:${x.open/mx*100}%"></i></span><span style="text-align:right"><b>${x.open}</b> <span class="sm">งานค้าง</span>${x.overdue?`<div class="sm" style="color:var(--err)">เกินกำหนด ${x.overdue}</div>`:''}</span></div>`).join('')}</div>`:'<div class="panel sm mut">ยังไม่มีช่างที่ใช้งานอยู่ในระบบ</div>'}</section>
+ <section class="lsec"><h4>ช่างประจำตามประเภทงาน</h4><p class="sm">งานใหม่ในประเภทนั้นจะถูกส่งถึงช่างคนนี้อัตโนมัติ งานค้างที่ยังไม่มีผู้รับผิดชอบจะถูกส่งต่อให้ทันที</p><div class="tbl" style="max-width:720px">${S.cats.map(c=>`<div class="ur" style="grid-template-columns:1fr 260px"><span>${esc(c.name)}</span><select data-k="${c.key}" aria-label="ช่างประจำ ${esc(c.name)}"><option value="">— ยังไม่กำหนด —</option>${S.techs.map(x=>`<option value="${x.id}" ${c.technician_id===x.id?'selected':''}>${esc(x.display_name)} (ค้าง ${x.open})</option>`).join('')}</select></div>`).join('')}</div></section>`;
+ $$('[data-ra]',v).forEach(b=>b.onclick=()=>assignDlg(S.tickets.find(t=>t.id===b.dataset.ra)));
+ $$('[data-ro]',v).forEach(b=>b.onclick=()=>openT(b.dataset.ro));
+ if($('#xfb'))$('#xfb').onclick=()=>transfersDlg();
+ $$('select[data-k]',v).forEach(s=>s.onchange=async()=>{try{await call('sm_api_set_category_tech',{p_key:s.dataset.k,p_tech:s.value||null});toast('บันทึกแล้ว');await load();paintView()}catch(e){toast(e.message,1)}})}
 
 /* ---------- ticket drawer ---------- */
-const canWork=t=>S.me.role==='admin'||(S.me.role==='technician'&&t.assigned_to===S.me.id);
+const isCo=()=>!!S.me&&(S.me.role==='admin'||S.me.role==='coordinator');   /* ผู้ดูแลระบบ หรือ ผู้ประสานงาน: มอบหมาย/ปิดงาน */
+const canWork=t=>isCo()||(S.me.role==='technician'&&t.assigned_to===S.me.id);
+const xfOf=t=>S.transfers.find(x=>x.ticket_id===t.id);
 async function openT(id){
  if(!S.open)S.lastFocus=document.activeElement;
  S.open=id;const dr=$('#dr');dr.removeAttribute('inert');dr.classList.add('on');dr.setAttribute('aria-hidden','false');
@@ -699,8 +724,8 @@ function paintT(){
 function tOv(b,t,w,ev,ph,x){
  const isRep=t.reporter_id===S.me.id,canEdit=w||(isRep&&t.status==='new'),canRate=isRep&&['ready_return','closed'].includes(t.status),techs=S.users.filter(u=>u.role==='technician'&&u.status==='active');
  const acts=actionsFor(t);
- b.innerHTML=`<div class="act">${acts.map((a,i)=>`<button class="btn ${i?'':'p '}s" data-ak="${a.k}">${ic(a.icon,16)}${a.label}</button>`).join('')}${w?`<button class="btn s" id="a1">เปลี่ยนสถานะ</button>`:''}${canEdit?`<button class="btn s" id="a2">${ic('edit',16)}แก้ไข</button>`:''}${canRate?`<button class="btn s" id="a3">${ic('star',16)}${x.rating?'แก้คะแนน':'ให้คะแนน'}</button>`:''}<button class="btn s" id="a4">${ic('link',16)}คัดลอกลิงก์ติดตาม</button>${S.me.role==='admin'?`<button class="btn s d" id="a5">${ic('trash',16)}ลบ</button>`:''}</div>
- ${S.me.role==='admin'?`<div class="f"><label class="l" for="as">ช่างผู้รับผิดชอบ</label><select id="as"><option value="">— ยังไม่มอบหมาย —</option>${techs.map(u=>`<option value="${u.id}" ${t.assigned_to===u.id?'selected':''}>${esc(u.display_name)}</option>`).join('')}</select></div>`:''}
+ b.innerHTML=`${xfBanner(t)}<div class="act">${acts.map((a,i)=>`<button class="btn ${i?'':'p '}s" data-ak="${a.k}">${ic(a.icon,16)}${a.label}</button>`).join('')}${w?`<button class="btn s" id="a1">เปลี่ยนสถานะ</button>`:''}${canEdit?`<button class="btn s" id="a2">${ic('edit',16)}แก้ไข</button>`:''}${canRate?`<button class="btn s" id="a3">${ic('star',16)}${x.rating?'แก้คะแนน':'ให้คะแนน'}</button>`:''}<button class="btn s" id="a4">${ic('link',16)}คัดลอกลิงก์ติดตาม</button>${S.me.role==='admin'?`<button class="btn s d" id="a5">${ic('trash',16)}ลบ</button>`:''}</div>
+ ${isCo()?`<div class="asg"><span class="sm mut">ช่างผู้รับผิดชอบ</span><b>${esc(t.assignee_name||'ยังไม่มอบหมาย')}</b>${(()=>{const k=S.techs.find(x=>x.id===t.assigned_to);return k?`<span class="sm mut">งานค้าง ${k.open}</span>`:''})()}<span class="sp"></span>${['closed','unrepairable'].includes(t.status)?'':`<button class="btn s p" id="as">${ic('user',16)}${t.assigned_to?'เปลี่ยนช่าง':'มอบหมายช่าง'}</button>`}</div>`:''}
  <dl class="kv sec"><dt>ประเภท</dt><dd>${esc(catName(t.category))}</dd><dt>ความเร่งด่วน</dt><dd>${PRI[t.priority]||''}</dd><dt>ผู้แจ้ง</dt><dd>${esc(t.reporter_name||'—')}${t.reporter_dept?' · '+esc(t.reporter_dept):''}</dd><dt>เบอร์ติดต่อ</dt><dd>${t.contact_phone?`<a href="tel:${esc(t.contact_phone)}">${esc(t.contact_phone)}</a>`:'—'}</dd><dt>สถานที่</dt><dd>${esc(t.location||'—')}</dd><dt>ครุภัณฑ์</dt><dd>${esc(t.asset||'—')}</dd><dt>ช่าง</dt><dd>${esc(t.assignee_name||'รอมอบหมาย')}</dd><dt>แจ้งเมื่อ</dt><dd>${fdt(t.created_at)}</dd><dt>รับเรื่อง</dt><dd>${fdt(t.accepted_at)}</dd><dt>กำหนดเสร็จ</dt><dd style="${overdue(t)?'color:var(--err);font-weight:500':''}">${t.due_date?fd(t.due_date):'ยังไม่กำหนด'}</dd>${t.finished_at?`<dt>ซ่อมเสร็จ</dt><dd>${fdt(t.finished_at)}</dd>`:''}${t.closed_at?`<dt>ปิดงาน</dt><dd>${fdt(t.closed_at)}</dd>`:''}</dl>
  ${t.description?`<section class="sec"><h4>รายละเอียด</h4><p style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(t.description)}</p></section>`:''}
  ${x.diagnosis?`<section class="sec"><h4>ผลการตรวจสอบโดยช่าง</h4>${diagCard(x)}</section>`:''}
@@ -709,9 +734,7 @@ function tOv(b,t,w,ev,ph,x){
  $$('[data-ak]',b).forEach(bt=>bt.onclick=()=>act(bt,async()=>acts.find(a=>a.k===bt.dataset.ak).run()));if($('#a1'))$('#a1').onclick=()=>statusDlg(t);if($('#a2'))$('#a2').onclick=()=>editDlg(t,w);if($('#a3'))$('#a3').onclick=()=>rateDlg(t,x.rating);
  $('#a4').onclick=()=>{const l=base()+'#/track/'+t.no;navigator.clipboard?.writeText(l).then(()=>toast('คัดลอกลิงก์แล้ว'),()=>toast(l))};
  if($('#a5'))$('#a5').onclick=async()=>{if(await confirmD(`ลบใบงาน ${t.no} ถาวร? การกระทำนี้ย้อนกลับไม่ได้`,'ลบถาวร')){try{await call('sm_api_delete_ticket',{p_id:t.id});closeT();await load();paintView();toast('ลบแล้ว')}catch(e){toast(e.message,1)}}};
- if($('#as'))$('#as').onchange=async e=>{const tech=e.target.value||null;try{await call('sm_api_assign_ticket',{p_id:t.id,p_tech:tech});toast('มอบหมายแล้ว');
-   if(tech&&LINE.on&&LINE.map[tech]){const nm=S.users.find(u=>u.id===tech)?.display_name||'',ok=await askLine(nm,t);if(ok){try{const r=await lineCall('notify_assign',{tech_id:tech,ticket:t});toast(r.sent?'ส่ง LINE แจ้งช่างแล้ว':'ส่ง LINE ไม่สำเร็จ: '+(r.error||''),!r.sent)}catch(x){toast(x.message,1)}}}
-   await load();await reloadT()}catch(x){toast(x.message,1)}}}
+ if($('#as'))$('#as').onclick=()=>assignDlg(t);wireXf(b)}
 function statusDlg(t,pre){
  const d=dlg('เปลี่ยนสถานะ',`<div class="f"><label class="l">สถานะใหม่</label><select id="ss">${S.statuses.filter(s=>allowedTo(t).includes(s.key)).map(s=>`<option value="${s.key}" ${s.key===(pre||t.status)?'selected':''}>${esc(s.name)}</option>`).join('')}</select></div><div id="sx"></div><div class="f"><label class="l">หมายเหตุ (ผู้แจ้งจะเห็นในไทม์ไลน์)</label><textarea id="sn" maxlength="500"></textarea></div>`,`<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">บันทึก</button>`);
  const ex=()=>{const s=d.q('#ss').value;d.q('#sx').innerHTML=s==='waiting_parts'?`<div class="f"><label class="l">รายการอะไหล่ที่รอ</label><input id="xp" value="${esc(t.parts_note||'')}"></div>`:s==='outsourced'?`<div class="f"><label class="l">ส่งซ่อมที่</label><input id="xv" value="${esc(t.vendor||'')}"></div>`:['ready_return','closed','unrepairable'].includes(s)?`<div class="f"><label class="l">สรุปผลการซ่อม</label><textarea id="xr">${esc(t.resolution||'')}</textarea></div><div class="f"><label class="l">ค่าใช้จ่าย (บาท)</label><input id="xc" type="number" min="0" step="any" value="${t.cost??''}"></div>`:''};ex();d.q('#ss').onchange=ex;
@@ -723,32 +746,66 @@ function editDlg(t,w){
 function rateDlg(t,cur){let v=cur?.stars||5;const d=dlg('ความพึงพอใจต่อการซ่อม',`<div class="rate" id="stars" role="radiogroup" aria-label="คะแนนความพึงพอใจ"></div><div class="f" style="margin-top:12px"><label class="l">ความคิดเห็น (ไม่บังคับ)</label><textarea id="rn" maxlength="500">${esc(cur?.note||'')}</textarea></div>`,`<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">ส่งคะแนน</button>`);
  const dr=()=>{d.q('#stars').innerHTML=[1,2,3,4,5].map(i=>`<button type="button" role="radio" class="${i<=v?'on':''}" aria-checked="${i===v}" aria-label="${i} ดาว" data-v="${i}">${ic('star',0,i<=v?'fill':'')}</button>`).join('');$$('#stars button',d).forEach(b=>b.onclick=()=>{v=+b.dataset.v;dr();$(`#stars [data-v="${v}"]`,d).focus()})};dr();
  d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_rate',{p_id:t.id,p_stars:v,p_note:d.q('#rn').value});d.close();toast('ขอบคุณสำหรับคะแนน');await reloadT()})}
-function thumb(id,sz=800){return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${sz}`}
+const DEMO_IMG={};   /* รูปในโหมดจำลอง (อยู่ในเบราว์เซอร์เท่านั้น) */
+const upOK=()=>S.demo||!!CFG.gas;
+function thumb(id,sz=800){if(DEMO_IMG[id])return DEMO_IMG[id];return `https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${sz}`}
 function tPh(b,t,w,ev,ph){
- const can=k=>k==='after'?w:(w||t.reporter_id===S.me.id),gal=k=>{const a=ph.filter(p=>p.kind===k);return `<section class="sec"><h4>${k==='before'?'ก่อนซ่อม':'หลังซ่อม'} (${a.length}/12)</h4>${a.length?`<div class="gal">${a.map(p=>`<div class="ph2"><img loading="lazy" src="${thumb(p.drive_id,400)}" data-big="${thumb(p.drive_id,1600)}" alt="${esc(p.name||'รูปงานซ่อม')}">${(S.me.role==='admin'||p.uploaded_by===S.me.id)?`<button class="rm" data-rm="${p.id}" aria-label="ลบรูป">${ic('x',14)}</button>`:''}</div>`).join('')}</div>`:'<p class="mut sm">ยังไม่มีรูป</p>'}${can(k)&&a.length<12?(CFG.gas?`<label class="btn s" style="margin-top:10px">${ic('cam',16)}เพิ่มรูป<input type="file" accept="image/*" multiple hidden data-up="${k}"></label>`:'<p class="mut sm" style="margin-top:8px">ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป</p>'):''}</section>`};
+ const can=k=>k==='after'?w:(w||t.reporter_id===S.me.id),gal=k=>{const a=ph.filter(p=>p.kind===k);return `<section class="sec"><h4>${k==='before'?'ก่อนซ่อม':'หลังซ่อม'} (${a.length}/12)</h4>${a.length?`<div class="gal">${a.map(p=>`<div class="ph2"><img loading="lazy" src="${thumb(p.drive_id,400)}" data-big="${thumb(p.drive_id,1600)}" alt="${esc(p.name||'รูปงานซ่อม')}">${(isCo()||p.uploaded_by===S.me.id)?`<button class="rm" data-rm="${p.id}" aria-label="ลบรูป">${ic('x',14)}</button>`:''}</div>`).join('')}</div>`:'<p class="mut sm">ยังไม่มีรูป</p>'}${can(k)&&a.length<12?(upOK()?`<div class="pfb" style="margin-top:10px"><label class="btn s">${ic('cam',16)}ถ่ายรูป<input type="file" accept="image/*" capture="environment" hidden data-up="${k}"></label><label class="btn s">${ic('image',16)}เลือกจากเครื่อง<input type="file" accept="image/*" multiple hidden data-up="${k}"></label><span class="sm mut">เหลืออีก ${12-a.length} รูป</span></div>`:'<p class="mut sm" style="margin-top:8px">ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป (ผู้ดูแลระบบตั้งค่า CFG.gas ใน index.html)</p>'):''}</section>`};
  b.innerHTML=gal('before')+gal('after');
  $$('[data-big]',b).forEach(i=>i.onclick=()=>lightbox(i.dataset.big));
  $$('[data-rm]',b).forEach(r=>r.onclick=async()=>{if(await confirmD('ลบรูปนี้? ไฟล์ใน Drive จะยังอยู่','ลบรูป')){try{await call('sm_api_remove_photo',{p_id:r.dataset.rm});await reloadT()}catch(e){toast(e.message,1)}}});
-$$('[data-up]',b).forEach(i=>i.onchange=async()=>{const files=[...i.files];if(!files.length)return;try{await uploadPhotos(t,i.dataset.up,files);await reloadT()}catch(e){toast(e.message,1)}})}
-async function uploadPhotos(t,k,files){if(!CFG.gas)throw new Error('ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป');await call('sm_api_check_upload',{p_ticket:t.id,p_kind:k});let n=0;for(const f of files){toast(`กำลังอัปโหลด ${++n}/${files.length}`);const data=await shrink(f);const r=await fetch(CFG.gas,{method:'POST',body:JSON.stringify({action:'upload',token:S.token,ticket:t.id,ticketNo:t.no,kind:k,name:f.name.replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',data})}).then(r=>r.json());if(!r.ok)throw new Error('อัปโหลดไม่สำเร็จ: '+(r.error||''));await call('sm_api_add_photo',{p_ticket:t.id,p_kind:k,p_drive_id:r.id,p_name:f.name})}toast('อัปโหลดแล้ว')}
-function shrink(file){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};i.onerror=()=>no(new Error('อ่านรูปไม่ได้'));i.src=u})}
+$$('[data-up]',b).forEach(i=>i.onchange=async()=>{const files=[...i.files];i.value='';if(!files.length)return;const left=12-ph.filter(p=>p.kind===i.dataset.up).length;
+ if(files.length>left)toast(`แนบได้อีก ${left} รูป ระบบจะอัปโหลด ${left} รูปแรก`,1);
+ try{upReport(await uploadPhotos(t,i.dataset.up,files.slice(0,left)));await reloadT()}catch(e){toast(e.message,1)}})}
+/* อัปโหลดรูปไป Google Drive ผ่าน Google Apps Script (gas/Code.gs) แล้วบันทึกรหัสไฟล์ลงฐานข้อมูล
+   ส่งแบบ text/plain เพื่อไม่ให้เบราว์เซอร์ทำ CORS preflight (Apps Script ไม่รองรับ OPTIONS) */
+async function gasUpload(t,k,f,data){
+ let r;try{r=await fetch(CFG.gas,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action:'upload',token:S.token,ticket:t.id,kind:k,name:String(f.name||'photo').replace(/\.\w+$/,'')+'.jpg',mime:'image/jpeg',data})})}catch{throw new Error('ติดต่อ Google Drive ไม่ได้ ตรวจอินเทอร์เน็ต')}
+ const j=await r.json().catch(()=>null);
+ if(!j)throw new Error('Google Apps Script ตอบกลับไม่ถูกต้อง (ตรวจ Deploy: Execute as Me, Who has access: Anyone)');
+ if(!j.ok)throw new Error(j.error||'อัปโหลดไม่สำเร็จ');return j.id}
+async function uploadPhotos(t,k,files){
+ if(!upOK())throw new Error('ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป');
+ files=[...files].filter(f=>f&&(!f.type||f.type.startsWith('image/')));const res={ok:0,fail:[]};if(!files.length)return res;
+ await call('sm_api_check_upload',{p_ticket:t.id,p_kind:k});
+ let n=0;for(const f of files){toast(`กำลังอัปโหลดรูป ${++n}/${files.length}`);
+  try{const data=await shrink(f);let id;
+   if(S.demo){id='demo-'+uid();DEMO_IMG[id]='data:image/jpeg;base64,'+data}else id=await gasUpload(t,k,f,data);
+   await call('sm_api_add_photo',{p_ticket:t.id,p_kind:k,p_drive_id:id,p_name:f.name||'photo'});res.ok++}
+  catch(e){res.fail.push((f.name||'รูป')+': '+e.message)}}
+ return res}
+const upReport=r=>{if(r.ok)toast(`อัปโหลดรูปแล้ว ${r.ok} รูป`);if(r.fail.length)toast(`อัปโหลดไม่สำเร็จ ${r.fail.length} รูป — ${r.fail[0]}`,1)};
+/* ช่องแนบรูป: ถ่ายจากกล้อง / เลือกจากเครื่อง / ลากมาวาง พร้อมตัวอย่างก่อนส่ง (ไม่บังคับ) */
+function photoField(host,{max=12}={}){
+ if(!upOK()){host.innerHTML=`<div class="dz off">${ic('image',24)}<span>ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป</span><small>ผู้ดูแลระบบตั้งค่า CFG.gas ใน index.html เพื่อเปิดใช้งาน</small></div>`;return{files:()=>[],destroy(){}}}
+ let fs=[];const urls=new Map();
+ host.innerHTML=`<div class="pf"><div class="pfb"><button type="button" class="btn s" data-c>${ic('cam',16)}ถ่ายรูป</button><button type="button" class="btn s" data-p>${ic('image',16)}เลือกจากเครื่อง</button><span class="sm mut" data-s>ไม่บังคับ</span><input type="file" accept="image/*" capture="environment" hidden data-ic><input type="file" accept="image/*" multiple hidden data-ip></div><div class="pfg" data-g></div></div>`;
+ const box=$('.pf',host),g=$('[data-g]',host),st=$('[data-s]',host);
+ const draw=()=>{g.innerHTML=fs.map((f,i)=>`<div class="pft"><img alt="" src="${urls.get(f)}"><button type="button" data-r="${i}" aria-label="เอารูปออก">${ic('x',14)}</button></div>`).join('');st.textContent=fs.length?`เลือกแล้ว ${fs.length}/${max} รูป`:'ไม่บังคับ';
+  $$('[data-r]',g).forEach(b=>b.onclick=()=>{const f=fs.splice(+b.dataset.r,1)[0];URL.revokeObjectURL(urls.get(f));urls.delete(f);draw()})};
+ const add=l=>{let skip=0;[...l].filter(f=>f.type.startsWith('image/')).forEach(f=>{if(fs.length<max){fs.push(f);urls.set(f,URL.createObjectURL(f))}else skip++});if(skip)toast(`แนบได้สูงสุด ${max} รูป`,1);draw()};
+ $('[data-c]',host).onclick=()=>$('[data-ic]',host).click();$('[data-p]',host).onclick=()=>$('[data-ip]',host).click();
+ $('[data-ic]',host).onchange=e=>{add(e.target.files);e.target.value=''};$('[data-ip]',host).onchange=e=>{add(e.target.files);e.target.value=''};
+ box.ondragover=e=>{e.preventDefault();box.classList.add('hv')};box.ondragleave=()=>box.classList.remove('hv');box.ondrop=e=>{e.preventDefault();box.classList.remove('hv');add(e.dataTransfer.files)};
+ return{files:()=>fs.slice(),destroy(){urls.forEach(u=>URL.revokeObjectURL(u));urls.clear();fs=[]}}}
+function shrink(file){return new Promise((ok,no)=>{const i=new Image,u=URL.createObjectURL(file);i.onload=()=>{const k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',.82).split(',')[1])};i.onerror=()=>{URL.revokeObjectURL(u);no(new Error('อ่านรูปไม่ได้ (รองรับ JPEG/PNG/WebP)'))};i.src=u})}
 function tWk(b,t,w,ev,ph,x){
  if(!w){b.innerHTML=`<section class="sec"><h4>ผลการตรวจสอบโดยช่าง</h4>${diagCard(x)||'<span class="mut">ยังไม่มีการบันทึก</span>'}</section><section class="sec"><h4>เช็กลิสต์</h4>${(x.checklist||[]).length?x.checklist.map(c=>`<div class="ck ${c.d?'dn':''}">${ic(c.d?'check':'clock',16)}<span>${esc(c.t)}</span></div>`).join(''):'<p class="mut sm">ไม่มีรายการ</p>'}</section>`;return}
  let list=(x.checklist||[]).map(c=>({...c}));
- b.innerHTML=`<section class="sec"><h4>ข้อมูลงาน</h4><div class="g2"><div class="f"><label class="l">กำหนดเสร็จ</label><input id="wd" type="date" value="${t.due_date||''}"></div><div class="f"><label class="l">ค่าใช้จ่าย (บาท)</label><input id="wc" type="number" min="0" step="any" value="${t.cost??''}"></div></div><div class="f"><label class="l">อะไหล่/รายการจัดซื้อ</label><input id="wp" value="${esc(t.parts_note||'')}" maxlength="500"></div><div class="f"><label class="l">ส่งซ่อมภายนอกที่</label><input id="wv" value="${esc(t.vendor||'')}" maxlength="200"></div><div class="f"><label class="l">สรุปผลการซ่อม</label><textarea id="wr" maxlength="2000">${esc(t.resolution||'')}</textarea></div><button class="btn p s" id="ws">บันทึกข้อมูลงาน</button></section>
+ b.innerHTML=`<section class="sec"><h4>ข้อมูลงาน</h4><div class="g2"><div class="f"><label class="l">กำหนดเสร็จ</label><input id="wd" type="date" value="${t.due_date||''}"></div>${isCo()?`<div class="f"><label class="l">ค่าใช้จ่าย (บาท)</label><input id="wc" type="number" min="0" step="any" value="${t.cost??''}"></div>`:''}</div><div class="f"><label class="l">อะไหล่/รายการจัดซื้อ</label><input id="wp" value="${esc(t.parts_note||'')}" maxlength="500"></div><div class="f"><label class="l">ส่งซ่อมภายนอกที่</label><input id="wv" value="${esc(t.vendor||'')}" maxlength="200"></div><div class="f"><label class="l">สรุปผลการซ่อม</label><textarea id="wr" maxlength="2000">${esc(t.resolution||'')}</textarea></div><button class="btn p s" id="ws">บันทึกข้อมูลงาน</button></section>
   <section class="sec"><h4>ผลการตรวจสอบโดยช่าง</h4>${diagCard(x)||'<p class="mut sm">ยังไม่มีผลตรวจสอบ</p>'}<button class="btn p s" id="dgb" style="margin-top:10px">${ic('edit',16)}${x.diagnosis?'แก้ผลตรวจสอบ':'บันทึกผลตรวจสอบ'}</button></section>
   <section class="sec"><h4>เช็กลิสต์</h4><div id="cl"></div><div class="row" style="margin-top:6px"><input id="ci" placeholder="เพิ่มรายการตรวจ" style="flex:1;min-width:140px"><button class="btn s" id="ca">${ic('plus',16)}เพิ่ม</button></div><button class="btn p s" id="cs" style="margin-top:12px">บันทึกเช็กลิสต์</button></section>
  <section class="sec"><h4>บันทึกเวลาทำงาน (รวม ${(x.worklog||[]).reduce((a,w)=>a+Number(w.hours),0)} ชม.)</h4>${(x.worklog||[]).map(l=>`<div class="wl"><div class="row"><b>${Number(l.hours)} ชม.</b><span class="mut sm">${esc(l.by_name||'')} · ${fdt(l.created_at)}</span><span class="sp"></span>${(S.me.role==='admin'||l.user_id===S.me.id)?`<button class="ib" data-dw="${l.id}" aria-label="ลบบันทึกเวลา" style="width:28px;height:28px">${ic('trash',15)}</button>`:''}</div>${l.note?`<div class="sm">${esc(l.note)}</div>`:''}</div>`).join('')}<div class="g2" style="grid-template-columns:100px 1fr"><input id="wh" type="number" min="0" step="0.25" placeholder="ชั่วโมง" aria-label="ชั่วโมงที่ทำงาน"><input id="wn" placeholder="รายละเอียดงานที่ทำ" aria-label="รายละเอียดงานที่ทำ"></div><button class="btn s" id="wa" style="margin-top:8px">เพิ่มบันทึก</button></section>`;
  const dc=()=>{$('#cl',b).innerHTML=list.map((c,i)=>`<div class="ck"><input type="checkbox" ${c.d?'checked':''} data-i="${i}" aria-label="เสร็จแล้ว"><input type="text" value="${esc(c.t)}" data-t="${i}" maxlength="200" aria-label="รายการตรวจ ${i+1}"><button class="ib" data-r="${i}" aria-label="ลบรายการ" style="width:30px;height:30px">${ic('x',15)}</button></div>`).join('');
   $$('[data-i]',b).forEach(e=>e.onchange=()=>list[+e.dataset.i].d=e.checked);$$('[data-t]',b).forEach(e=>e.oninput=()=>list[+e.dataset.t].t=e.value);$$('[data-r]',b).forEach(e=>e.onclick=()=>{list.splice(+e.dataset.r,1);dc()})};dc();
  const add=()=>{const v=$('#ci',b).value.trim();if(v){list.push({t:v,d:false});$('#ci',b).value='';dc()}};$('#ca',b).onclick=add;$('#ci',b).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add()}};
- $('#ws',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_update_ticket',{p_id:t.id,p:{due_date:$('#wd',b).value,cost:$('#wc',b).value,parts_note:$('#wp',b).value,vendor:$('#wv',b).value,resolution:$('#wr',b).value}});toast('บันทึกแล้ว');await load();await reloadT()});
+ $('#ws',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_update_ticket',{p_id:t.id,p:{due_date:$('#wd',b).value,...($('#wc',b)?{cost:$('#wc',b).value}:{}),parts_note:$('#wp',b).value,vendor:$('#wv',b).value,resolution:$('#wr',b).value}});toast('บันทึกแล้ว');await load();await reloadT()});
  $('#cs',b).onclick=e=>act(e.currentTarget,async()=>{add();await call('sm_api_save_extra',{p_id:t.id,p_diag:x.diagnosis||'',p_list:list});toast('บันทึกแล้ว');await reloadT()});
  $('#dgb',b).onclick=()=>diagDlg(t,x);;
  $('#wa',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_add_worklog',{p_id:t.id,p_hours:Number($('#wh',b).value||0),p_note:$('#wn',b).value});toast('เพิ่มบันทึกแล้ว');await reloadT()});
  $$('[data-dw]',b).forEach(e=>e.onclick=async()=>{try{await call('sm_api_del_worklog',{p_id:e.dataset.dw});await reloadT()}catch(x){toast(x.message,1)}})}
 function tAc(b,t,w,ev){
- const L={created:'แจ้งซ่อม',status:null,assign:'มอบหมายงาน',comment:'ความคิดเห็น',photo:'รูปภาพ',edit:'แก้ไขข้อมูล'};
+ const L={created:'แจ้งซ่อม',status:null,assign:'มอบหมายงาน',transfer:'โอนงาน',comment:'ความคิดเห็น',photo:'รูปภาพ',edit:'แก้ไขข้อมูล'};
  b.innerHTML=`<ol class="tl">${ev.slice().reverse().map(e=>`<li class="${e.kind==='comment'?'cm':''}"><b>${e.kind==='status'?esc(stName(e.to_status)):L[e.kind]||esc(e.kind)}</b> <span class="sm mut">· ${esc(e.actor||'ระบบ')} · ${fdt(e.created_at)}</span>${e.message?`<div class="sm" style="white-space:pre-wrap;overflow-wrap:anywhere">${esc(e.message)}</div>`:''}</li>`).join('')}</ol>
  <div class="f" style="margin-top:16px"><label class="l" for="cm">เพิ่มความคิดเห็น</label><textarea id="cm" maxlength="2000" placeholder="พิมพ์ข้อความถึงผู้แจ้งหรือช่าง"></textarea></div><button class="btn p s" id="cs">${ic('send',16)}ส่งข้อความ</button>`;
  $('#cs',b).onclick=e=>act(e.currentTarget,async()=>{await call('sm_api_add_comment',{p_id:t.id,p_msg:$('#cm',b).value});await reloadT()})}
@@ -760,8 +817,9 @@ const STEPS=[['new','แจ้งซ่อม'],['accepted','รับเรื�
 const stepIdx=t=>({new:0,accepted:1,inspecting:2,waiting_parts:3,in_progress:4,outsourced:4,ready_return:4,closed:5,unrepairable:5})[t.status]??0;
 const PR={urgent:0,high:1,normal:2,low:3};
 /* ช่างเปลี่ยนสถานะได้เฉพาะตามนี้ (ปิดงานเป็นของผู้ดูแลระบบ) */
-const TECH_TO={new:['accepted'],accepted:['inspecting','waiting_parts','in_progress','outsourced','unrepairable'],inspecting:['waiting_parts','in_progress','outsourced','unrepairable'],waiting_parts:['inspecting','in_progress','outsourced','unrepairable'],in_progress:['inspecting','waiting_parts','outsourced','unrepairable'],outsourced:['in_progress','waiting_parts','unrepairable']};
-const canClose=()=>S.me.role==='admin';   /* ปิดงานได้: ผู้ดูแลระบบ (เมื่อมีบทบาท "เจ้าหน้าที่รับเรื่อง" ให้เพิ่มเงื่อนไขที่นี่) */
+/* ช่างย้ายได้เฉพาะไปข้างหน้า (ตรงกับ sm_h_rank ในฐานข้อมูล) ปิดงานไม่ได้ ถ้าต้องย้อน/เปลี่ยนช่างให้แจ้งผู้ประสานงานหรือขอโอนงาน */
+const TECH_TO={new:['accepted'],accepted:['inspecting','waiting_parts','in_progress','outsourced','unrepairable'],inspecting:['waiting_parts','in_progress','outsourced','unrepairable'],waiting_parts:['in_progress','outsourced','unrepairable'],in_progress:['waiting_parts','outsourced','unrepairable'],outsourced:['in_progress','waiting_parts','unrepairable']};
+const canClose=()=>isCo();   /* ปิดงานได้: ผู้ดูแลระบบ (เมื่อมีบทบาท "เจ้าหน้าที่รับเรื่อง" ให้เพิ่มเงื่อนไขที่นี่) */
 const allowedTo=t=>canClose()?S.statuses.map(s=>s.key):[t.status,...(TECH_TO[t.status]||[])];
 /* สถานะที่แสดง: ตัด "ซ่อมเสร็จ รอส่งคืน" ออก (แสดงเฉพาะเมื่อยังมีใบงานเก่าค้างอยู่) เพิ่ม "กำลังตรวจสอบ" และใช้ชื่อตามขั้นตอนใหม่ */
 function buildStatuses(db,tk){
@@ -805,6 +863,7 @@ function actionsFor(t){
   if(st==='outsourced')A.push({k:'bk',label:'รับคืนแล้ว เริ่มซ่อม',icon:'play',run:()=>quickMove(t,'in_progress','รับคืนจากร้านแล้ว')});
   if(st==='in_progress')A.push({k:'done',label:t.resolution?'แก้ผลการซ่อม':'แจ้งซ่อมเสร็จ',icon:'checks',run:()=>doneDlg(t)});
   if(['accepted','inspecting','waiting_parts','in_progress'].includes(st))A.push({k:'dg',label:st==='inspecting'?'บันทึกผลตรวจสอบ':'ผลตรวจสอบ',icon:'edit',run:()=>openDiag(t)});
+  if(S.me.role==='technician'&&!['closed','unrepairable'].includes(st))A.push({k:'xf',label:'ขอโอนงาน / เปลี่ยนผู้ซ่อม',icon:'route',run:()=>transferDlg(t)});
  }
  if(canClose()&&['in_progress','outsourced','ready_return'].includes(st)){const c={k:'close',label:'ปิดงาน',icon:'checks',run:()=>statusDlg(t,'closed')};if(t.resolution||st==='ready_return')A.unshift(c);else A.push(c)}
  return A}
@@ -819,15 +878,12 @@ function diagDlg(t,x){
   <div class="g2"><div class="f"><label class="l" for="dm">ประเมินค่าใช้จ่าย (บาท)</label><input id="dm" type="number" min="0" step="any" value="${esc(o.cost)}"></div><div class="f"><label class="l" for="dd">ประเมินเวลาซ่อม (วัน)</label><input id="dd" type="number" min="0" step="0.5" value="${esc(o.days)}"></div></div>
   <div class="f"><label class="l" for="dn">สถานะถัดไป</label><select id="dn"><option value="">คงสถานะเดิม (${esc(stName(t.status))})</option>${nexts.map(([k,n])=>`<option value="${k}">${n}</option>`).join('')}</select><div class="sm mut" style="margin-top:4px">ต้องรออะไหล่ → เลือก “รออะไหล่” · มีอะไหล่พร้อมแล้ว → เลือก “กำลังซ่อม”</div></div>
   <div id="dx2"></div>
-  <div class="f"><label class="l">รูปภาพ</label>${CFG.gas?`<label class="dz" id="dz">${ic('image',28)}<span>ลากรูปมาวางที่นี่ หรือคลิกเพื่อเลือกไฟล์</span><small>ระบบย่อรูปอัตโนมัติไม่เกิน 1600px</small><input id="dfi" type="file" accept="image/*" multiple hidden></label><div class="sm mut" id="dfl"></div>`:`<div class="dz off">${ic('image',28)}<span>ยังไม่ได้เชื่อมต่อ Google Drive สำหรับอัปโหลดรูป</span><small>ตั้งค่า CFG.gas ใน index.html เพื่อเปิดใช้งาน</small></div>`}</div>`,
+  <div class="f"><label class="l">รูปก่อนซ่อม <span class="mut sm">(ไม่บังคับ)</span></label><div id="pfh"></div></div>`,
   `<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">${ic('check',16)}บันทึก</button>`);
  d.style.width='min(720px,calc(100vw - 24px))';
  const ex=()=>{const s=d.q('#dn').value;d.q('#dx2').innerHTML=s==='waiting_parts'?`<div class="f"><label class="l" for="dp">รายการอะไหล่ที่ต้องรอ${req}</label><input id="dp" maxlength="500" value="${esc(t.parts_note||'')}" placeholder="เช่น คอมเพรสเซอร์ 1 ตัว"></div>`:s==='outsourced'?`<div class="f"><label class="l" for="dv">ส่งซ่อมที่</label><input id="dv" maxlength="200" value="${esc(t.vendor||'')}"></div>`:''};
  d.q('#dn').onchange=ex;
- let files=[];const showF=()=>{const e=d.q('#dfl');if(e)e.textContent=files.length?`เลือกแล้ว ${files.length} รูป`:''};
- if(CFG.gas){const dz=d.q('#dz'),add=l=>{files=[...files,...[...l].filter(f=>f.type.startsWith('image/'))].slice(0,12);showF()};
-  d.q('#dfi').onchange=e=>{add(e.target.files);e.target.value=''};
-  dz.ondragover=e=>{e.preventDefault();dz.classList.add('hv')};dz.ondragleave=()=>dz.classList.remove('hv');dz.ondrop=e=>{e.preventDefault();dz.classList.remove('hv');add(e.dataTransfer.files)}}
+ const pf=photoField(d.q('#pfh'),{max:12});d.addEventListener('close',()=>pf.destroy());
  d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{
   const found=d.q('#df').value.trim();if(!found)throw new Error('กรุณากรอกสิ่งที่ตรวจพบ');
   const ns=d.q('#dn').value,parts=ns==='waiting_parts'?d.q('#dp').value.trim():'';if(ns==='waiting_parts'&&!parts)throw new Error('ระบุรายการอะไหล่ที่ต้องรอ');
@@ -836,17 +892,69 @@ function diagDlg(t,x){
   if(o2.days&&!t.due_date){const due=new Date(Date.now()+Math.ceil(Number(o2.days))*864e5).toLocaleDateString('sv-SE');await call('sm_api_update_ticket',{p_id:t.id,p:{due_date:due}})}
   if(ns){const p={};if(ns==='waiting_parts')p.parts_note=parts;if(ns==='outsourced')p.vendor=d.q('#dv').value;
    await call('sm_api_move_ticket',{p_id:t.id,p_status:ns,p_note:'ผลตรวจสอบ: '+found.slice(0,120),p})}
-  if(files.length)await uploadPhotos(t,'before',files);
-  d.close();toast(ns?`${t.no} → ${stName(ns)}`:'บันทึกผลตรวจสอบแล้ว');await refreshAll(t)})}
+  const fl=pf.files(),up=fl.length?await uploadPhotos(t,'before',fl):null;
+  d.close();toast(ns?`${t.no} → ${stName(ns)}`:'บันทึกผลตรวจสอบแล้ว');if(up)upReport(up);await refreshAll(t)})}
 /* ช่างแจ้งซ่อมเสร็จ -> ระบบแจ้งผู้ดูแลระบบให้ปิดงาน (ช่างปิดงานเองไม่ได้) */
 function doneDlg(t){
- const d=dlg(`แจ้งซ่อมเสร็จ · ${esc(t.no)}`,`<p class="sm mut" style="margin-bottom:12px">บันทึกผลแล้วผู้ดูแลระบบจะได้รับแจ้งให้ตรวจรับและปิดงาน</p><div class="f"><label class="l" for="rs">สรุปผลการซ่อม <span style="color:var(--err)">*</span></label><textarea id="rs" maxlength="2000">${esc(t.resolution||'')}</textarea></div><div class="g2"><div class="f"><label class="l" for="rc">ค่าใช้จ่ายจริง (บาท)</label><input id="rc" type="number" min="0" step="any" value="${t.cost??''}"></div><div class="f"><label class="l" for="rh">เพิ่มบันทึกชั่วโมงทำงาน</label><input id="rh" type="number" min="0" step="0.25" placeholder="เช่น 1.5"></div></div>`,`<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">${ic('check',16)}บันทึกและแจ้งผู้ดูแลระบบ</button>`);
+ const d=dlg(`แจ้งซ่อมเสร็จ · ${esc(t.no)}`,`<p class="sm mut" style="margin-bottom:12px">บันทึกผลแล้ว ผู้ประสานงานหรือผู้ดูแลระบบจะได้รับแจ้งให้ตรวจรับและปิดงาน</p>
+  <div class="f"><label class="l" for="rs">สรุปผลการซ่อม <span style="color:var(--err)">*</span></label><textarea id="rs" maxlength="2000">${esc(t.resolution||'')}</textarea></div>
+  <div class="f"><label class="l" for="rh">บันทึกชั่วโมงทำงาน <span class="mut sm">(ไม่บังคับ)</span></label><input id="rh" type="number" min="0" max="999" step="0.25" inputmode="decimal" placeholder="เช่น 1.5"></div>
+  <div class="f"><label class="l">ถ่ายรูปประกอบการปิดงาน <span class="mut sm">(ไม่บังคับ)</span></label><div id="pfh"></div></div>`,
+  `<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">${ic('check',16)}บันทึกและแจ้งผู้ประสานงาน</button>`);
+ const pf=photoField(d.q('#pfh'),{max:12});d.addEventListener('close',()=>pf.destroy());
  d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{
-  const rs=d.q('#rs').value.trim();if(!rs)throw new Error('กรุณากรอกสรุปผลการซ่อม');const h=Number(d.q('#rh').value||0);
-  await call('sm_api_update_ticket',{p_id:t.id,p:{resolution:rs,cost:d.q('#rc').value}});
+  const rs=d.q('#rs').value.trim();if(!rs)throw new Error('กรุณากรอกสรุปผลการซ่อม');
+  const h=Number(d.q('#rh').value||0);if(!(h>=0&&h<=999))throw new Error('ชั่วโมงทำงานไม่ถูกต้อง');
+  await call('sm_api_update_ticket',{p_id:t.id,p:{resolution:rs}});
   if(h>0)await call('sm_api_add_worklog',{p_id:t.id,p_hours:h,p_note:'ซ่อมเสร็จ'});
-  await call('sm_api_add_comment',{p_id:t.id,p_msg:'ช่างแจ้งซ่อมเสร็จแล้ว รอผู้ดูแลระบบตรวจรับและปิดงาน'});
-  d.close();toast('แจ้งผู้ดูแลระบบแล้ว');await refreshAll(t)})}
+  const fl=pf.files(),up=fl.length?await uploadPhotos(t,'after',fl):null;
+  await call('sm_api_add_comment',{p_id:t.id,p_msg:'ช่างแจ้งซ่อมเสร็จแล้ว รอผู้ประสานงานตรวจรับและปิดงาน'+(h>0?` · ทำงาน ${h} ชม.`:'')+(up&&up.ok?` · แนบรูป ${up.ok} รูป`:'')});
+  d.close();if(up)upReport(up);toast('แจ้งผู้ประสานงานแล้ว');await refreshAll(t)})}
+
+/* ---------- มอบหมายช่าง (แสดงงานค้างของช่างแต่ละคน) ---------- */
+const techsSorted=ex=>S.techs.filter(x=>x.id!==ex).slice().sort((a,b)=>a.open-b.open||a.overdue-b.overdue||String(a.display_name).localeCompare(b.display_name,'th'));
+const wfi=k=>{const i=WF.indexOf(k);return i<0?99:i};
+const byStatus=x=>Object.entries(x.by_status||{}).sort((a,b)=>wfi(a[0])-wfi(b[0])).map(([k,n])=>`${esc(stName(k))} ${n}`).join(' · ');
+const loadLv=(n,mx)=>n>=Math.max(8,mx*.85)?'hi':n>=Math.max(5,mx*.6)?'md':'';
+function techPick(name,list,cur){
+ if(!list.length)return '<p class="mut">ยังไม่มีช่างที่ใช้งานอยู่ในระบบ (เพิ่มผู้ใช้บทบาท “ช่าง” ที่เมนูผู้ใช้งาน)</p>';
+ const mx=Math.max(1,...list.map(x=>x.open));
+ return `<div class="tpk" role="radiogroup" aria-label="เลือกช่าง">${list.map(x=>`<label class="tp"><input type="radio" name="${name}" value="${x.id}" ${cur===x.id?'checked':''}><span style="flex:1;min-width:0"><span class="tn">${esc(x.display_name)}${cur===x.id?'<span class="chip" style="--c:#175cd3">คนปัจจุบัน</span>':''}</span><span class="tm">${x.department?esc(x.department)+' · ':''}${byStatus(x)||'ไม่มีงานค้าง'}${x.overdue?` · <span style="color:var(--err)">เกินกำหนด ${x.overdue}</span>`:''}</span><span class="wbar ${loadLv(x.open,mx)}"><i style="width:${x.open/mx*100}%"></i></span></span><span class="tpc"><b>${x.open}</b><span>งานค้าง</span></span></label>`).join('')}</div>`}
+function assignDlg(t){
+ if(!t)return;
+ const d=dlg(`มอบหมายช่าง · ${esc(t.no)}`,`<p style="margin-bottom:10px"><b>${esc(t.title)}</b> <span class="mut sm">· ${esc(catName(t.category))}${t.location?' · '+esc(t.location):''}</span></p>${xfOf(t)?'<p class="sm" style="color:#b54708;margin-bottom:8px">มีคำขอโอนงานค้างอยู่ การมอบหมายใหม่จะยกเลิกคำขอนั้น</p>':''}<div class="sm mut" style="margin-bottom:8px">เลือกช่าง (เรียงจากงานค้างน้อยไปมาก)</div>${techPick('tk',techsSorted(null),t.assigned_to)}`,
+  `${t.assigned_to?'<button class="btn" id="un" style="margin-right:auto">ยกเลิกการมอบหมาย</button>':''}<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">มอบหมาย</button>`);
+ d.style.width='min(640px,calc(100vw - 24px))';
+ const go=async tech=>{await call('sm_api_assign_ticket',{p_id:t.id,p_tech:tech});d.close();toast(tech?'มอบหมายแล้ว':'ยกเลิกการมอบหมายแล้ว');
+  if(tech&&LINE.on&&LINE.map[tech]){const nm=S.techs.find(u=>u.id===tech)?.display_name||'';if(await askLine(nm,t)){try{const r=await lineCall('notify_assign',{tech_id:tech,ticket:t});toast(r.sent?'ส่ง LINE แจ้งช่างแล้ว':'ส่ง LINE ไม่สำเร็จ: '+(r.error||''),!r.sent)}catch(x){toast(x.message,1)}}}
+  await refreshAll(t)};
+ d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{const r=d.q('input[name=tk]:checked');if(!r)throw new Error('กรุณาเลือกช่าง');if(r.value===t.assigned_to){d.close();return}await go(r.value)});
+ if(d.q('#un'))d.q('#un').onclick=e=>act(e.currentTarget,()=>go(null))}
+
+/* ---------- โอนงานระหว่างช่าง (ช่างปลายทางต้องกดยอมรับก่อน) ---------- */
+function transferDlg(t){
+ const d=dlg(`ขอโอนงาน / เปลี่ยนผู้ซ่อม · ${esc(t.no)}`,`<p class="sm mut" style="margin-bottom:10px">ช่างเปลี่ยนผู้ซ่อมหรือย้อนสถานะเองไม่ได้ เลือกวิธีใดวิธีหนึ่ง</p><div class="seg" role="tablist"><button type="button" role="tab" data-m="tech">โอนให้ช่างคนอื่น</button><button type="button" role="tab" data-m="co">แจ้งผู้ประสานงาน</button></div><div id="xm"></div><div class="f" style="margin-top:12px"><label class="l" for="xn">เหตุผล / หมายเหตุ</label><textarea id="xn" maxlength="500" placeholder="เช่น ติดงานเร่งด่วน ลา หรือต้องใช้ช่างเฉพาะทาง"></textarea></div>`,
+  `<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">ส่งคำขอ</button>`);
+ d.style.width='min(640px,calc(100vw - 24px))';let mode='tech';
+ const draw=()=>{$$('[data-m]',d).forEach(b=>{b.classList.toggle('on',b.dataset.m===mode);b.setAttribute('aria-selected',String(b.dataset.m===mode))});
+  d.q('#xm').innerHTML=mode==='tech'?`<p class="sm mut" style="margin:12px 0 8px">ช่างปลายทางต้องกดยอมรับก่อน งานจึงย้ายไปให้ ระหว่างนี้คุณยังเป็นผู้รับผิดชอบ</p>${techPick('xt',techsSorted(S.me.id),null)}`:`<p class="sm" style="margin:12px 0 0">ระบบจะส่งข้อความถึงผู้ประสานงานและผู้ดูแลระบบ เพื่อเปลี่ยนช่างหรือแก้ไขสถานะให้</p>`};
+ draw();$$('[data-m]',d).forEach(b=>b.onclick=()=>{mode=b.dataset.m;draw()});
+ d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{const note=d.q('#xn').value.trim();
+  if(mode==='tech'){const r=d.q('input[name=xt]:checked');if(!r)throw new Error('กรุณาเลือกช่างปลายทาง');await call('sm_api_transfer_request',{p_id:t.id,p_to:r.value,p_note:note});d.close();toast('ส่งคำขอโอนงานแล้ว รอช่างปลายทางกดยอมรับ')}
+  else{if(!note)throw new Error('กรุณาระบุเหตุผล เช่น ต้องการเปลี่ยนผู้ซ่อม หรือต้องย้อนสถานะ');await call('sm_api_add_comment',{p_id:t.id,p_msg:'ขอให้ผู้ประสานงานเปลี่ยนผู้ซ่อม/แก้ไขสถานะ: '+note});d.close();toast('แจ้งผู้ประสานงานแล้ว')}
+  await refreshAll(t)})}
+function xfRow(x,me){const inc=x.to_user===me,out=x.from_user===me;
+ return `<div class="xf"><b>${inc?`${esc(x.from_name)} ขอโอนงานให้คุณ`:out?`รอ ${esc(x.to_name)} ยอมรับงานที่คุณโอน`:`${esc(x.from_name)} → ${esc(x.to_name)} (รอยอมรับ)`}</b><div class="sm">${esc(x.no||'')} · ${esc(x.title||'')}${x.location?' · '+esc(x.location):''} · ${ago(x.created_at)}</div>${x.note?`<div class="sm mut">เหตุผล: ${esc(x.note)}</div>`:''}
+ <div class="row">${inc?`<button class="btn p s" data-xa="${x.id}">${ic('check',16)}ยอมรับงาน</button><button class="btn s" data-xd="${x.id}">ปฏิเสธ</button>`:''}${!inc&&isCo()?`<button class="btn s" data-xo="${x.ticket_id}">เปิดใบงาน</button><button class="btn s p" data-xr="${x.ticket_id}">มอบหมายใหม่</button>`:''}${out||isCo()?`<button class="btn s" data-xc="${x.id}">ยกเลิกคำขอ</button>`:''}</div></div>`}
+function xfPanel(){const me=S.me.id,L=S.transfers.filter(x=>x.to_user===me||x.from_user===me);return L.map(x=>xfRow(x,me)).join('')}
+function xfBanner(t){const x=xfOf(t);return x?xfRow(x,S.me.id):''}
+function wireXf(root,after){const done=async m=>{toast(m);if(after)after();await load().catch(()=>{});if(S.open)await reloadT().catch(()=>{});paintView()};
+ $$('[data-xa]',root).forEach(b=>b.onclick=()=>act(b,async()=>{await call('sm_api_transfer_respond',{p_transfer:b.dataset.xa,p_accept:true});await done('ยอมรับงานแล้ว งานนี้อยู่ในรายการของคุณ')}));
+ $$('[data-xd]',root).forEach(b=>b.onclick=()=>act(b,async()=>{if(!await confirmD('ปฏิเสธการรับโอนงานนี้? ระบบจะแจ้งช่างผู้ขอและผู้ประสานงาน','ปฏิเสธ'))return;await call('sm_api_transfer_respond',{p_transfer:b.dataset.xd,p_accept:false});await done('ปฏิเสธการรับโอนแล้ว')}));
+ $$('[data-xc]',root).forEach(b=>b.onclick=()=>act(b,async()=>{await call('sm_api_transfer_cancel',{p_transfer:b.dataset.xc});await done('ยกเลิกคำขอโอนงานแล้ว')}));
+ $$('[data-xo]',root).forEach(b=>b.onclick=()=>{if(after)after();openT(b.dataset.xo)});
+ $$('[data-xr]',root).forEach(b=>b.onclick=()=>{if(after)after();assignDlg(S.tickets.find(t=>t.id===b.dataset.xr))})}
+function transfersDlg(){const d=dlg('คำขอโอนงานที่รอยอมรับ',S.transfers.length?S.transfers.map(x=>xfRow(x,S.me.id)).join(''):'<p class="mut">ไม่มีคำขอที่รออยู่</p>',`<button class="btn" data-x>ปิด</button>`);d.style.width='min(640px,calc(100vw - 24px))';wireXf(d,()=>d.close())}
 
 /* ---------- งานของช่าง: เห็นเฉพาะงานของตัวเอง กดอัปเดตได้ทันที ---------- */
 const JG=[['open','ที่ต้องทำ',['new','accepted','inspecting','waiting_parts','in_progress','outsourced','ready_return']],['todo','รอตรวจสอบ',['new','accepted']],['insp','กำลังตรวจสอบ',['inspecting']],['wait','รออะไหล่',['waiting_parts']],['fix','กำลังซ่อม',['in_progress','outsourced','ready_return']],['done','ปิดแล้ว',['closed','unrepairable']]];
@@ -860,19 +968,19 @@ function vJobs(v){
   <div class="row" style="gap:6px"><span class="sm mut">${esc(t.no)}</span>${chip(t.status)}${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${overdue(t)?'<span class="chip" style="--c:#b42318">เกินกำหนด</span>':''}</div>
   <h3 class="jt">${esc(t.title)}</h3>
   <div class="jl">${ic('pin',14)}<span>${esc(t.location||'ไม่ระบุสถานที่')}${t.asset?' · '+esc(t.asset):''}</span></div>
-  ${t.status==='waiting_parts'&&t.parts_note?`<div class="jn">รอ: ${esc(t.parts_note)}</div>`:''}${t.status==='in_progress'&&t.resolution?'<div class="jn dn">แจ้งซ่อมเสร็จแล้ว รอผู้ดูแลระบบปิดงาน</div>':''}
+  ${t.status==='waiting_parts'&&t.parts_note?`<div class="jn">รอ: ${esc(t.parts_note)}</div>`:''}${t.status==='in_progress'&&t.resolution?'<div class="jn dn">แจ้งซ่อมเสร็จแล้ว รอผู้ประสานงานปิดงาน</div>':''}
   <div class="jp" aria-hidden="true">${STEPS.map((s,i)=>`<i class="${i<=ci?'on':''}"></i>`).join('')}</div>
   <div class="jf">${t.due_date?`<span class="dd ${overdue(t)?'od':''}">${ic('clock',14)}กำหนด ${fd(t.due_date)}</span>`:`<span class="dd">${ic('clock',14)}${ago(t.created_at)}</span>`}<span class="sp"></span>${a?`<button class="btn p s" data-ja="${t.id}">${ic(a.icon,16)}${a.label}</button>`:''}</div></article>`};
  v.innerHTML=`<div class="vh"><h1>งานของฉัน</h1><span class="mut sm">${esc(S.me.display_name)}</span><div class="sp"></div><button class="btn s" id="jr">${ic('refresh',16)}รีเฟรช</button></div>
- <div class="jtabs" role="tablist" aria-label="กรองงานตามสถานะ">${JG.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-jt="${g[0]}">${g[1]} <span class="n">${cnt(g)}</span></button>`).join('')}</div>
- ${list.length?`<div class="jg">${list.map(jcard).join('')}</div>`:`<div class="empty">${ic('inbox')}<p>${mine.length?'ไม่มีงานในกลุ่มนี้':'ยังไม่มีงานที่ผู้ดูแลระบบมอบหมายให้คุณ'}</p></div>`}`;
+ ${xfPanel()}<div class="jtabs" role="tablist" aria-label="กรองงานตามสถานะ">${JG.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-jt="${g[0]}">${g[1]} <span class="n">${cnt(g)}</span></button>`).join('')}</div>
+ ${list.length?`<div class="jg">${list.map(jcard).join('')}</div>`:`<div class="empty">${ic('inbox')}<p>${mine.length?'ไม่มีงานในกลุ่มนี้':'ยังไม่มีงานที่ผู้ประสานงานมอบหมายให้คุณ'}</p></div>`}`;
  $$('[data-jt]',v).forEach(b=>b.onclick=()=>{jtab=b.dataset.jt;paintView()});
- $('#jr').onclick=e=>act(e.currentTarget,async()=>{await load();paintView()});
+ $('#jr').onclick=e=>act(e.currentTarget,async()=>{await load();paintView()});wireXf(v);
  $$('.jc',v).forEach(c=>{c.onclick=e=>{if(e.target.closest('[data-ja]'))return;openT(c.dataset.id)};c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openT(c.dataset.id)}}});
  $$('[data-ja]',v).forEach(b=>b.onclick=e=>{e.stopPropagation();const t=S.tickets.find(x=>x.id===b.dataset.ja),a=t&&actionsFor(t)[0];if(a)act(b,async()=>a.run())})}
 
 /* ---------- notifications ---------- */
-const NK={created:['plus','แจ้งซ่อมใหม่'],status:['checks','เปลี่ยนสถานะ'],assign:['user','มอบหมายงาน'],comment:['send','ความคิดเห็นใหม่'],photo:['image','รูปภาพ'],edit:['edit','แก้ไขข้อมูล']};
+const NK={created:['plus','แจ้งซ่อมใหม่'],status:['checks','เปลี่ยนสถานะ'],assign:['user','มอบหมายงาน'],comment:['send','ความคิดเห็นใหม่'],photo:['image','รูปภาพ'],edit:['edit','แก้ไขข้อมูล'],transfer:['route','โอนงาน']};
 async function loadNotifs(first){try{const r=await call('sm_api_notifs');applyN(r,first)}catch{}}
 function applyN(r,first){const max=Math.max(0,...r.items.map(i=>i.id));
  if(!first&&S.maxN!==null)r.items.filter(i=>i.id>S.maxN&&!i.read).slice(0,3).forEach(i=>{toast(`${i.no||''} ${i.message||NK[i.kind]?.[1]||''}`.trim());if('Notification'in window&&Notification.permission==='granted'&&document.hidden)try{new Notification(NK[i.kind]?.[1]||'งานซ่อม',{body:`${i.no||''} ${i.title||''}\n${i.message||''}`.trim(),icon:CFG.logo,tag:'sm'+i.id})}catch{}});
@@ -886,7 +994,7 @@ function paintN(){const p=$('#np');if(!p)return;const all=S.notifs.items,items=S
  $('#nx').onclick=closeNotif;$$('[data-nt]',p).forEach(b=>b.onclick=()=>{S.ntab=b.dataset.nt;paintN()});
  $('#nr').onclick=async()=>{try{applyN(await call('sm_api_notifs_read',{p_id:null}),true)}catch(e){toast(e.message,1)}};
  if($('#np2'))$('#np2').onclick=async()=>{try{await Notification.requestPermission()}catch{}paintN()};
- $$('.ni2',p).forEach(b=>b.onclick=async()=>{const id=+b.dataset.n,t=b.dataset.t;closeNotif();if(t)openT(t);try{applyN(await call('sm_api_notifs_read',{p_id:id}),true)}catch{}})}
+ $$('.ni2',p).forEach(b=>b.onclick=async()=>{const id=+b.dataset.n,t=b.dataset.t;closeNotif();if(t){if(!S.tickets.some(x=>x.id===t))await load().catch(()=>{});if(S.tickets.some(x=>x.id===t))openT(t);else if(navFor(S.me.role).includes('jobs')){setNav('jobs');toast('ดูคำขอโอนงานได้ที่หน้างานของฉัน')}else toast('ไม่พบใบงานนี้ในรายการของคุณ',1)}try{applyN(await call('sm_api_notifs_read',{p_id:id}),true)}catch{}})}
 
 /* ---------- password / about ---------- */
 function pwDialog(force){const d=dlg(force?'ตั้งรหัสผ่านใหม่ก่อนเริ่มใช้งาน':'เปลี่ยนรหัสผ่าน',`<div class="f"><label class="l">รหัสผ่านเดิม</label><input id="po" type="password" autocomplete="current-password"></div><div class="f"><label class="l">รหัสผ่านใหม่ (อย่างน้อย 8 ตัว)</label><input id="pn" type="password" autocomplete="new-password"></div>`,`${force?'':'<button class="btn" data-x>ยกเลิก</button>'}<button class="btn p" id="ok">บันทึกรหัสผ่าน</button>`);
@@ -944,7 +1052,7 @@ function demoBar(){
  let b=$('#dbar');if(!b){b=document.createElement('div');b.id='dbar';document.body.prepend(b)}
  const r=DEMO.role;
  b.innerHTML=`<span class="dbg">${ic('flask',16)}โหมดจำลอง</span><span class="dhide">ข้อมูลตัวอย่าง ไม่ส่งไปฐานข้อมูลจริง</span>
- <label class="dsel">มุมมอง<select id="drl" aria-label="เลือกบทบาทที่ต้องการทดลอง"><option value="admin" ${r==='admin'?'selected':''}>ผู้ดูแลระบบ</option><option value="technician" ${r==='technician'?'selected':''}>ช่าง</option><option value="reporter" ${r==='reporter'?'selected':''}>ผู้แจ้งซ่อม</option></select></label>
+ <label class="dsel">มุมมอง<select id="drl" aria-label="เลือกบทบาทที่ต้องการทดลอง"><option value="admin" ${r==='admin'?'selected':''}>ผู้ดูแลระบบ</option><option value="coordinator" ${r==='coordinator'?'selected':''}>ผู้ประสานงาน</option><option value="technician" ${r==='technician'?'selected':''}>ช่าง (สมชาย)</option><option value="technician2" ${r==='technician2'?'selected':''}>ช่าง (วิชัย)</option><option value="reporter" ${r==='reporter'?'selected':''}>ผู้แจ้งซ่อม</option></select></label>
  <button class="btn" id="dsm">${ic('plus',14)}จำลองเหตุการณ์</button><button class="btn${DEMO.running?' on':''}" id="dau">${ic(DEMO.running?'pause':'play',14)}${DEMO.running?'หยุดอัตโนมัติ':'เล่นอัตโนมัติ'}</button>
  <button class="btn" id="drs">${ic('refresh',14)}รีเซ็ตข้อมูล</button><div class="sp"></div><button class="btn" id="dex">ออกจากโหมดจำลอง</button>`;
  $('#drl').onchange=async e=>{DEMO.role=e.target.value;closeT(true);S.pub=false;await enter()};
@@ -953,14 +1061,16 @@ function demoBar(){
  $('#drs').onclick=async()=>{DEMO.reset();closeT(true);await enter();toast('รีเซ็ตข้อมูลตัวอย่างแล้ว')};
  $('#dex').onclick=exitDemo}
 async function startDemo(role){
- clearInterval(S.poll);clearInterval(pubTimer);clearInterval(trackTimer);
- S.demo=true;S.token='demo';DEMO.start(role||'admin');document.body.classList.add('demo');
+ if(S.demo)return;
+ if(!S.me||S.me.role!=='admin')throw new Error('โหมดจำลองใช้ได้เฉพาะผู้ดูแลระบบ (admin) เท่านั้น');
+ clearInterval(S.poll);clearInterval(pubTimer);clearInterval(trackTimer);closeT(true);closeNotif();
+ S.realToken=S.token;S.demo=true;S.token='demo';DEMO.start(role||'admin');document.body.classList.add('demo');
  DEMO.onChange=async m=>{toast(m);if(!S.me||$('dialog[open]')||S.busyDrag)return;try{await load();if(S.pub)return;if(curNav()!=='new'&&!S.open)paintView();else paintNav();loadNotifs(false)}catch{}};
  demoBar();location.hash='';await enter();toast('เข้าสู่โหมดจำลองแล้ว ข้อมูลทั้งหมดเป็นตัวอย่าง')}
 function exitDemo(){
- DEMO.stop();DEMO.onChange=null;S.demo=false;S.token=null;S.me=null;S.pub=false;PUB.rows=null;
+ DEMO.stop();DEMO.onChange=null;S.demo=false;S.token=S.realToken;S.realToken=null;S.me=null;S.pub=false;PUB.rows=null;
  clearInterval(S.poll);closeT(true);closeNotif();closePop();$('#dbar')?.remove();document.body.classList.remove('demo');
- location.hash='';pubRoute()}
+ location.hash='';if(S.token)enter();else pubRoute()}
 
 boot();
 </script>

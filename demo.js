@@ -15,6 +15,7 @@ const DEMO = (() => {
   const CATS0 = [['el', 'ไฟฟ้า/แสงสว่าง', 'd-t1'], ['ac', 'เครื่องปรับอากาศ/ระบายอากาศ', 'd-t2'], ['pl', 'ประปา/สุขาภิบาล', 'd-t4'], ['bm', 'เครื่องมือแพทย์', 'd-t3'], ['it', 'คอมพิวเตอร์/เครือข่าย', 'd-t3'], ['bd', 'อาคาร/โครงสร้าง', 'd-t1'], ['fn', 'เฟอร์นิเจอร์/ครุภัณฑ์สำนักงาน', 'd-t4']];
   const USERS0 = [
     ['d-admin', 'admin.demo', 'ผู้ดูแลระบบ (ตัวอย่าง)', 'งานซ่อมบำรุง', 'admin'],
+    ['d-co', 'somying', 'ผู้ประสานงานสมหญิง (ตัวอย่าง)', 'งานซ่อมบำรุง', 'coordinator'],
     ['d-t1', 'somchai', 'ช่างสมชาย ใจดี', 'งานซ่อมบำรุง', 'technician'],
     ['d-t2', 'wichai', 'ช่างวิชัย แสงทอง', 'งานซ่อมบำรุง', 'technician'],
     ['d-t3', 'prasert', 'ช่างประเสริฐ ดีเลิศ', 'งานซ่อมบำรุง', 'technician'],
@@ -80,11 +81,13 @@ const DEMO = (() => {
     ['พัดลมติดผนังเสียงดัง', 'พัดลมติดผนัง', 'โถงรอรับบริการ', 'el', 'normal'], ['เตียงตรวจพับเก็บไม่ได้', 'เตียงตรวจ', 'ห้องตรวจสูติกรรม', 'bm', 'normal']
   ];
 
-  let st = null, role = 'admin', timer = null;
+  let st = null, role = 'admin', persona = 'admin', timer = null;
+  const setR = r => { persona = r || 'admin'; role = persona === 'technician2' ? 'technician' : persona };
+  const RK = { new: 0, accepted: 1, inspecting: 2, waiting_parts: 4, outsourced: 4, in_progress: 4, ready_return: 5, closed: 6, unrepairable: 6 }; // ต้องตรงกับ sm_h_rank ในฐานข้อมูล
 
   const user = id => st.users.find(u => u.id === id);
   const cat = k => st.cats.find(c => c.key === k);
-  const meUser = () => user(role === 'admin' ? 'd-admin' : role === 'technician' ? 'd-t1' : 'd-r1');
+  const meUser = () => user(role === 'admin' ? 'd-admin' : role === 'coordinator' ? 'd-co' : role === 'technician' ? (persona === 'technician2' ? 'd-t2' : 'd-t1') : 'd-r1');
   const pad = (n, l = 4) => String(n).padStart(l, '0');
   const nextNo = () => { const d = new Date(); return 'SM' + pad((d.getFullYear() + 543) % 100, 2) + pad(d.getMonth() + 1, 2) + '-' + pad(++st.seq); };
   const pathTo = s => ({ new: ['new'], accepted: ['new', 'accepted'], inspecting: ['new', 'accepted', 'inspecting'],
@@ -92,12 +95,12 @@ const DEMO = (() => {
     ready_return: ['new', 'accepted', 'inspecting', 'in_progress', 'ready_return'], closed: ['new', 'accepted', 'inspecting', 'in_progress', 'closed'], unrepairable: ['new', 'accepted', 'inspecting', 'unrepairable'] })[s];
 
   function addEv(t, kind, extra) { st.events.push({ id: ++st.eid, ticket_id: t.id, kind, created_at: iso(Date.now()), actor: meUser().display_name, ...extra }) }
-  function notify(t, kind, message) { st.notifs.unshift({ id: ++st.nid, kind, ticket_id: t.id, no: t.no, title: t.title, message, read: false, created_at: iso(Date.now()) }) }
+  function notify(t, kind, message, to) { st.notifs.unshift({ id: ++st.nid, kind, ticket_id: t.id, no: t.no, title: t.title, message, to: to || null, read: false, created_at: iso(Date.now()) }) }
 
   function seed() {
     const now = Date.now();
     st = { users: USERS0.map(([id, username, display_name, department, r], i) => ({ id, username, display_name, department, phone: '053-92' + pad(1100 + i, 4), role: r, status: 'active', last_login: iso(now - (i + 1) * 3 * H) })),
-      cats: CATS0.map(([key, name, technician_id]) => ({ key, name, technician_id })), tickets: [], events: [], extras: {}, notifs: [], seq: 0, tid: 1000, eid: 0, nid: 0, wid: 0,
+      cats: CATS0.map(([key, name, technician_id]) => ({ key, name, technician_id })), tickets: [], events: [], extras: {}, notifs: [], transfers: [], photos: [], seq: 0, tid: 1000, xid: 0, pid: 0, eid: 0, nid: 0, wid: 0,
       line: { map: { 'd-t1': 'U1a2b3c4d5e6f70011223344556677889', 'd-t2': 'U9f8e7d6c5b4a30011223344556677889' }, log: [], inbox: [{ line_user_id: 'Ud3m0n3w4dd0f1r1e5', display_name: 'ช่างประเสริฐ (LINE)', last_text: 'เข้าระบบ', last_seen: iso(now - 25 * 6e4) }, { line_user_id: 'Ud3m0n3w4dd0f1r1e6', display_name: 'อนันต์ M.', last_text: 'สวัสดีครับ', last_seen: iso(now - 3 * H) }] } };
     st.users.push({ id: 'd-pending', username: 'newstaff', display_name: 'คุณปรียา (รออนุมัติ)', department: 'งานโภชนาการ', phone: '053-921300', role: 'reporter', status: 'pending', last_login: null });
     SEED.slice().reverse().forEach((s, i) => {
@@ -112,11 +115,21 @@ const DEMO = (() => {
       st.extras[t.id] = { diagnosis: ['new', 'accepted', 'inspecting'].includes(status) ? '' : '[ตรวจพบ]\nพบอาการตามที่แจ้ง' + (x.resolution ? ' — ' + x.resolution : ' กำลังดำเนินการแก้ไข') + '\n[สาเหตุ]\nชิ้นส่วนเสื่อมสภาพตามอายุการใช้งาน\n[ข้อเสนอแนะ]\nตรวจเช็กตามรอบทุก 6 เดือน\n[ความรุนแรง]\n' + ['ต่ำ', 'ปานกลาง', 'สูง'][i % 3] + '\n[ประเมิน]\nชม.=' + [1, 2, 3][i % 3] + ';บาท=' + [500, 1200, 2500][i % 3] + ';วัน=' + [1, 2, 3][i % 3], checklist: ['in_progress', 'waiting_parts', 'outsourced'].includes(status) ? [{ t: 'ตรวจสอบอาการ/หาสาเหตุ', d: true }, { t: 'เตรียมอะไหล่/อุปกรณ์', d: status !== 'in_progress' }, { t: 'ทดสอบหลังซ่อม', d: !!x.resolution }] : [], worklog: tech && status !== 'new' && status !== 'accepted' ? [{ id: ++st.wid, user_id: tech.id, by_name: tech.display_name, hours: [0.5, 1, 1.5, 2, 3][i % 5], note: 'ตรวจเช็กและแก้ไขเบื้องต้น', created_at: iso(updated) }] : [], rating: x.stars ? { stars: x.stars, note: x.stars >= 5 ? 'ซ่อมไว บริการดีมาก' : 'ใช้งานได้ปกติแล้ว' } : null };
     });
     st.tickets.reverse(); st.tickets.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach(t => t.no = nextNo()); // เลขที่เรียงตามเวลาแจ้ง
+    const xt = st.tickets.find(t => t.assigned_to === 'd-t1' && t.status === 'accepted');
+    if (xt) st.transfers.push({ id: 'dx-0', ticket_id: xt.id, from_user: 'd-t1', to_user: 'd-t2', note: 'ติดงานเร่งด่วนที่ ICU', status: 'pending', created_at: iso(now - 2 * H) });
     st.notifs = st.tickets.filter(t => OPEN(t.status)).slice(0, 6).map(t => ({ id: ++st.nid, kind: t.status === 'new' ? 'created' : 'status', ticket_id: t.id, no: t.no, title: t.title, message: t.status === 'new' ? 'มีใบแจ้งซ่อมใหม่' : 'เปลี่ยนสถานะเป็น ' + SN[t.status], read: false, created_at: t.updated_at }));
   }
 
-  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : st.tickets };
-  const find = id => { const t = st.tickets.find(x => x.id === id); if (!t) throw new Error('ไม่พบใบงาน'); return t };
+  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : role === 'technician' ? st.tickets.filter(t => t.assigned_to === m.id) : st.tickets };
+  const CO = () => role === 'admin' || role === 'coordinator';
+  const canSee = t => CO() || t.reporter_id === meUser().id || (role === 'technician' && t.assigned_to === meUser().id);
+  const canWork = t => CO() || (role === 'technician' && t.assigned_to === meUser().id);
+  const techs = () => st.users.filter(u => u.role === 'technician' && u.status === 'active').map(u => { const mine = st.tickets.filter(t => t.assigned_to === u.id && OPEN(t.status)), by = {}; mine.forEach(t => { by[t.status] = (by[t.status] || 0) + 1 });
+    return { id: u.id, display_name: u.display_name, department: u.department, open: mine.length, overdue: mine.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < Date.now()).length, by_status: by } });
+  const transfersFor = () => { const m = meUser(); return st.transfers.filter(x => x.status === 'pending' && (CO() || x.from_user === m.id || x.to_user === m.id)).map(x => { const t = st.tickets.find(y => y.id === x.ticket_id) || {}; return { id: x.id, ticket_id: x.ticket_id, no: t.no, title: t.title, location: t.location, from_user: x.from_user, from_name: user(x.from_user).display_name, to_user: x.to_user, to_name: user(x.to_user).display_name, note: x.note, created_at: x.created_at } }) };
+  const cancelXf = t => st.transfers.forEach(x => { if (x.ticket_id === t.id && x.status === 'pending') x.status = 'cancelled' });
+  const find = id => { const t = st.tickets.find(x => x.id === id); if (!t || !canSee(t)) throw new Error('ไม่พบงานซ่อมนี้'); return t };
+  const findW = id => { const t = find(id); if (!canWork(t)) throw new Error('คุณไม่มีสิทธิ์ดำเนินการกับงานนี้'); return t };
   const stepsOf = t => st.events.filter(e => e.ticket_id === t.id && e.kind === 'status').map(e => ({ name: SN[e.to_status] || e.to_status, at: e.created_at }));
 
   function dash() {
@@ -137,7 +150,11 @@ const DEMO = (() => {
     const me = meUser();
     if (role === 'reporter') throw new Error('ผู้แจ้งซ่อมไม่มีสิทธิ์เปลี่ยนสถานะ');
     if (role === 'technician' && t.assigned_to !== me.id) throw new Error('ย้ายได้เฉพาะงานที่ได้รับมอบหมายให้คุณ');
-    if (status === 'closed' && role !== 'admin') throw new Error('ช่างปิดงานเองไม่ได้ ต้องให้ผู้ดูแลระบบตรวจรับและปิดงาน');
+    if (role === 'technician' && status !== t.status) {
+      if (status === 'closed' || status === 'ready_return') throw new Error('ช่างปิดงานเองไม่ได้ ให้ผู้ประสานงานหรือผู้ดูแลระบบตรวจรับและปิดงาน');
+      if ((RK[status] ?? 0) < (RK[t.status] ?? 0)) throw new Error('ช่างย้อนสถานะกลับไม่ได้ หากต้องแก้ไขให้แจ้งผู้ประสานงาน');
+    }
+    if (status === 'closed' || status === 'unrepairable') cancelXf(t);
     if (status !== t.status) {
       t.status = status; const now = iso(Date.now());
       if (status === 'accepted' && !t.accepted_at) t.accepted_at = now; if (status === 'ready_return') t.finished_at = now; if (status === 'closed') { t.closed_at = now; t.finished_at = t.finished_at || now }
@@ -157,14 +174,14 @@ const DEMO = (() => {
 
   function run(fn, a) {
     switch (fn) {
-      case 'sm_api_bootstrap': return { me: meUser(), statuses: STAT.map(([key, name]) => ({ key, name })), categories: st.cats, tickets: visible(), users: role === 'admin' ? st.users : [] };
+      case 'sm_api_bootstrap': return { me: meUser(), statuses: STAT.map(([key, name]) => ({ key, name })), categories: st.cats, tickets: visible(), techs: techs(), transfers: transfersFor(), users: role === 'admin' ? st.users : [] };
       case 'sm_api_dashboard': return dash();
-      case 'sm_api_notifs': { const m = meUser(), ids = new Set(visible().map(t => t.id)), items = st.notifs.filter(n => role === 'admin' || ids.has(n.ticket_id)).slice(0, 40); return { unread: items.filter(n => !n.read).length, items } }
+      case 'sm_api_notifs': { const m = meUser(), ids = new Set(visible().map(t => t.id)), items = st.notifs.filter(n => n.to ? n.to === m.id : (CO() || ids.has(n.ticket_id))).slice(0, 40); return { unread: items.filter(n => !n.read).length, items } }
       case 'sm_api_notifs_read': st.notifs.forEach(n => { if (a.p_id == null || n.id === a.p_id) n.read = true }); return run('sm_api_notifs', {});
-      case 'sm_api_ticket_detail': { const t = find(a.p_id); return { ticket: t, events: st.events.filter(e => e.ticket_id === t.id), photos: [] } }
+      case 'sm_api_ticket_detail': { const t = find(a.p_id); return { ticket: t, events: st.events.filter(e => e.ticket_id === t.id), photos: st.photos.filter(p => p.ticket_id === t.id) } }
       case 'sm_api_extras': { const t = find(a.p_id); return JSON.parse(JSON.stringify(st.extras[t.id] || { diagnosis: '', checklist: [], worklog: [], rating: null })) }
-      case 'sm_api_move_ticket': { const t = move(find(a.p_id), a.p_status, a.p_note, a.p); if (a.p_sort != null) t.sort_key = a.p_sort; return t }
-      case 'sm_api_assign_ticket': { const t = find(a.p_id), u = a.p_tech ? user(a.p_tech) : null; t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
+      case 'sm_api_move_ticket': { const t = move(findW(a.p_id), a.p_status, a.p_note, a.p); if (a.p_sort != null) t.sort_key = a.p_sort; return t }
+      case 'sm_api_assign_ticket': { if (!CO()) throw new Error('เฉพาะผู้ดูแลระบบหรือผู้ประสานงาน'); const t = find(a.p_id), u = a.p_tech ? user(a.p_tech) : null, old = t.assigned_to; if (old && old !== (u && u.id)) notify(t, 'assign', 'งาน ' + t.no + ' ถูกเปลี่ยนช่างโดย ' + meUser().display_name, old); cancelXf(t); t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
         addEv(t, 'assign', { message: u ? 'มอบหมายให้ ' + u.display_name : 'ยกเลิกการมอบหมาย' }); if (u) notify(t, 'assign', 'มอบหมายงานให้ ' + u.display_name); return t }
       case 'sm_api_create_ticket': return createTicket(a.p || {}, meUser());
       case 'sm_api_update_ticket': { const t = find(a.p_id); Object.assign(t, a.p || {}); if (t.cost === '') t.cost = null; t.updated_at = iso(Date.now()); addEv(t, 'edit', { message: '' }); return t }
@@ -174,6 +191,28 @@ const DEMO = (() => {
       case 'sm_api_del_worklog': Object.values(st.extras).forEach(x => x.worklog = x.worklog.filter(w => w.id !== Number(a.p_id))); return { ok: true };
       case 'sm_api_add_comment': { const t = find(a.p_id); if (!String(a.p_msg || '').trim()) throw new Error('กรุณาพิมพ์ข้อความ'); addEv(t, 'comment', { message: a.p_msg }); notify(t, 'comment', 'ความคิดเห็นใหม่'); return { ok: true } }
       case 'sm_api_rate': { const t = find(a.p_id); st.extras[t.id].rating = { stars: a.p_stars, note: a.p_note || '' }; return { ok: true } }
+      case 'sm_api_transfer_request': { const t = find(a.p_id), me = meUser(), to = user(a.p_to);
+        if (role !== 'technician' || t.assigned_to !== me.id) throw new Error('เฉพาะช่างผู้รับผิดชอบงานนี้เท่านั้นที่ขอโอนงานได้');
+        if (!OPEN(t.status)) throw new Error('งานที่ปิดแล้วโอนไม่ได้'); if (!to || to.role !== 'technician') throw new Error('ไม่พบช่างที่เลือก'); if (to.id === me.id) throw new Error('ไม่สามารถโอนงานให้ตัวเองได้');
+        cancelXf(t); const x = { id: 'dx-' + (++st.xid), ticket_id: t.id, from_user: me.id, to_user: to.id, note: a.p_note || '', status: 'pending', created_at: iso(Date.now()) }; st.transfers.push(x);
+        addEv(t, 'transfer', { message: 'ขอโอนงานให้ ' + to.display_name + ' (รอยอมรับ)' + (x.note ? ' — ' + x.note : '') }); notify(t, 'transfer', me.display_name + ' ขอโอนงาน ' + t.no + ' ให้คุณ กรุณายอมรับหรือปฏิเสธ', to.id); return { id: x.id } }
+      case 'sm_api_transfer_respond': { const x = st.transfers.find(y => y.id === a.p_transfer), me = meUser(); if (!x || x.status !== 'pending') throw new Error('คำขอโอนงานนี้ดำเนินการไปแล้วหรือไม่มีอยู่');
+        if (x.to_user !== me.id) throw new Error('เฉพาะช่างปลายทางเท่านั้นที่ตอบรับได้'); const t = st.tickets.find(y => y.id === x.ticket_id), fn = user(x.from_user).display_name;
+        if (a.p_accept) { if (t.assigned_to !== x.from_user || !OPEN(t.status)) throw new Error('งานนี้ถูกเปลี่ยนแปลงแล้ว ไม่สามารถโอนได้');
+          t.assigned_to = me.id; t.assignee_name = me.display_name; t.updated_at = iso(Date.now()); x.status = 'accepted'; addEv(t, 'assign', { message: 'โอนงานจาก ' + fn + ' ให้ ' + me.display_name + ' (ยอมรับแล้ว)' }); notify(t, 'transfer', me.display_name + ' ยอมรับงาน ' + t.no + ' ที่คุณโอนให้แล้ว', x.from_user) }
+        else { x.status = 'declined'; addEv(t, 'transfer', { message: me.display_name + ' ปฏิเสธการรับโอนงาน' }); ['d-admin', 'd-co', x.from_user].forEach(u => notify(t, 'transfer', me.display_name + ' ปฏิเสธรับโอนงาน ' + t.no + ' กรุณาแจ้งผู้ประสานงานเพื่อเปลี่ยนช่าง', u)) }
+        return { ok: true, accepted: !!a.p_accept } }
+      case 'sm_api_transfer_cancel': { const x = st.transfers.find(y => y.id === a.p_transfer), me = meUser(); if (!x || x.status !== 'pending') throw new Error('คำขอโอนงานนี้ดำเนินการไปแล้วหรือไม่มีอยู่');
+        if (!(x.from_user === me.id || CO())) throw new Error('ไม่มีสิทธิ์ยกเลิกคำขอนี้'); x.status = 'cancelled'; addEv(st.tickets.find(y => y.id === x.ticket_id), 'transfer', { message: 'ยกเลิกคำขอโอนงาน' }); return { ok: true } }
+      case 'sm_api_check_upload': { const t = find(a.p_ticket);
+        if (a.p_kind === 'after' && !canWork(t)) throw new Error('เฉพาะช่างผู้รับผิดชอบเท่านั้นที่แนบรูปหลังซ่อมได้');
+        if (a.p_kind === 'before' && !(canWork(t) || t.reporter_id === meUser().id)) throw new Error('ไม่มีสิทธิ์แนบรูปในงานนี้');
+        if (st.photos.filter(p => p.ticket_id === t.id && p.kind === a.p_kind).length >= 12) throw new Error('แนบรูปได้สูงสุด 12 รูปต่อประเภท'); return t.no }
+      case 'sm_api_add_photo': { run('sm_api_check_upload', a); const t = find(a.p_ticket), me = meUser();
+        const p = { id: 'dp-' + (++st.pid), ticket_id: t.id, kind: a.p_kind, drive_id: a.p_drive_id, name: a.p_name || '', uploaded_by: me.id, by_name: me.display_name, created_at: iso(Date.now()) }; st.photos.push(p);
+        addEv(t, 'photo', { message: a.p_kind === 'before' ? 'แนบรูปก่อนซ่อม' : 'แนบรูปหลังซ่อม' }); return p }
+      case 'sm_api_remove_photo': { const p = st.photos.find(x => x.id === a.p_id); if (!p) throw new Error('ไม่พบรูปนี้'); if (!(CO() || p.uploaded_by === meUser().id)) throw new Error('ลบได้เฉพาะรูปที่ตัวเองแนบ');
+        st.photos = st.photos.filter(x => x !== p); return { ok: true } }
       case 'sm_api_set_category_tech': { const c = cat(a.p_key); if (c) c.technician_id = a.p_tech || null; return { ok: true } }
       case 'sm_api_save_user': { const p = a.p || {}; let u = p.id && user(p.id); if (!u) { u = { id: 'd-u' + (++st.wid), username: p.username, last_login: null }; st.users.push(u) }
         Object.assign(u, { display_name: p.display_name, department: p.department, phone: p.phone, role: p.role, status: p.status }); return u }
@@ -203,7 +242,7 @@ const DEMO = (() => {
 
   /* ----- จำลองเหตุการณ์ ----- */
   function simulate() {
-    const keep = role; role = 'admin'; let msg = '';
+    const keep = persona; role = 'admin'; let msg = '';
     try {
       const open = st.tickets.filter(t => OPEN(t.status));
       if (Math.random() < 0.4 || !open.length) {
@@ -216,15 +255,15 @@ const DEMO = (() => {
         move(t, nx, '', nx === 'waiting_parts' ? { parts_note: 'รออะไหล่จากผู้จำหน่าย' } : nx === 'outsourced' ? { vendor: 'ศูนย์บริการภายนอก' } : nx === 'closed' ? { resolution: 'ตรวจรับเรียบร้อย' } : null);
         msg = t.no + ' → ' + SN[nx];
       }
-    } finally { role = keep }
+    } finally { setR(keep) }
     if (X.onChange) X.onChange(msg);
     return msg;
   }
 
   const X = {
     onChange: null,
-    get role() { return role }, set role(r) { role = r }, get on() { return !!st }, get running() { return !!timer },
-    start(r) { seed(); role = r || 'admin' }, reset() { seed() }, stop() { X.auto(false); st = null },
+    get role() { return persona }, set role(r) { setR(r) }, get on() { return !!st }, get running() { return !!timer },
+    start(r) { seed(); setR(r) }, reset() { seed() }, stop() { X.auto(false); st = null },
     api: (fn, a) => new Promise((ok, no) => setTimeout(() => { try { ok(JSON.parse(JSON.stringify(run(fn, a || {})))) } catch (e) { no(e) } }, 90 + Math.random() * 140)),
     line, simulate,
     auto(on) { clearInterval(timer); timer = null; if (on) timer = setInterval(simulate, 7000); return !!timer }
