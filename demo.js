@@ -217,6 +217,7 @@ const DEMO = (() => {
       case 'sm_api_save_user': { const p = a.p || {}; let u = p.id && user(p.id); if (!u) { u = { id: 'd-u' + (++st.wid), username: p.username, last_login: null }; st.users.push(u) }
         Object.assign(u, { display_name: p.display_name, department: p.department, phone: p.phone, role: p.role, status: p.status }); return u }
       case 'sm_api_change_password': return { ok: true };
+      case 'sm_api_set_avatar': { const m = meUser(); m.avatar = a.p_avatar || null; return { ok: true, avatar: m.avatar }; }
       case 'sm_api_logout': return { ok: true };
       case 'sm_api_track': { const t = st.tickets.find(x => x.no === String(a.p_no || '').trim().toUpperCase()); if (!t) return { found: false };
         return { found: true, no: t.no, status: t.status, status_name: SN[t.status], category: cat(t.category)?.name || '', created_at: t.created_at, updated_at: t.updated_at, due_date: t.due_date, steps: stepsOf(t) } }
