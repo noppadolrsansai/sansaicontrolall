@@ -1,5 +1,5 @@
 /**
- * Sansai Maintenance System · ตัวรับรูปก่อนซ่อม/หลังซ่อม ลง Google Drive
+ * Sansai Maintenance System · ตัวรับรูปใบแจ้งซ่อม/ก่อนซ่อม/หลังซ่อม ลง Google Drive
  *
  * วิธีติดตั้ง (ทำครั้งเดียว ด้วยบัญชี Google ที่เป็นเจ้าของ/แก้ไขโฟลเดอร์ Drive ได้)
  *  1) script.google.com > New project > ลบโค้ดเดิม แล้ววางไฟล์นี้ทั้งหมด > Save
@@ -10,10 +10,11 @@
  *       Execute as: Me   ·   Who has access: Anyone
  *  5) คัดลอก Web app URL (ลงท้าย /exec) ไปใส่ CFG.gas ใน index.html แล้วนำเว็บขึ้นใหม่
  *  6) ถ้าแก้โค้ดภายหลัง: Deploy > Manage deployments > ✏️ > Version: New version > Deploy (URL เดิม)
+ *     (การเพิ่มรูปใบแจ้งซ่อม kind=form ต้องทำขั้นตอนนี้ 1 ครั้ง รูปใบแจ้งซ่อมจึงจะอัปโหลดได้)
  *
  * ความปลอดภัย
  *  - ทุกคำขอต้องแนบ token ของผู้ใช้ที่ล็อกอินในระบบงานซ่อม สคริปต์เรียก sm_api_check_upload ของฐานข้อมูล
- *    เพื่อตรวจว่าผู้ใช้เห็นใบงานนั้น มีสิทธิ์แนบรูปก่อน/หลังซ่อม และยังไม่เกิน 12 รูป
+ *    เพื่อตรวจว่าผู้ใช้เห็นใบงานนั้น มีสิทธิ์แนบรูปตามประเภท และยังไม่เกิน 12 รูปต่อประเภท
  *  - เลขที่ใบงาน (ชื่อโฟลเดอร์) มาจากฐานข้อมูล ไม่เชื่อค่าที่หน้าเว็บส่งมา
  *  - ไฟล์ถูกตั้งเป็น "ทุกคนที่มีลิงก์ดูได้" เพื่อให้หน้าเว็บแสดงรูปย่อได้ (ถ้าองค์กรปิดการแชร์ภายนอก รูปจะไม่แสดง)
  */
@@ -21,12 +22,13 @@ var SUPABASE_URL = 'https://xfqhyuxljqvgemrjpain.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_ZGfRgY1CDgPzB0gysbj8Zg_Dt2WclES';
 var ROOT_FOLDER_ID = '1xviW-EYijkZTemLTnl1MgPNWiNumuZ8o';
 var MAX_BYTES = 8 * 1024 * 1024;
+var KIND_FOLDER = { before: 'ก่อนซ่อม', after: 'หลังซ่อม', form: 'ใบแจ้งซ่อม' };
 
 function doPost(e) {
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
     if (req.action !== 'upload') return out_({ ok: false, error: 'bad action' });
-    if (['before', 'after'].indexOf(req.kind) < 0) return out_({ ok: false, error: 'ประเภทรูปไม่ถูกต้อง' });
+    if (!KIND_FOLDER.hasOwnProperty(req.kind)) return out_({ ok: false, error: 'ประเภทรูปไม่ถูกต้อง' });
     if (!/^[0-9a-f-]{36}$/i.test(String(req.ticket || ''))) return out_({ ok: false, error: 'เลขใบงานไม่ถูกต้อง' });
     if (!/^image\/(jpeg|png|webp)$/.test(String(req.mime || ''))) return out_({ ok: false, error: 'รับเฉพาะไฟล์รูป' });
     if (!req.data) return out_({ ok: false, error: 'ไม่มีข้อมูลรูป' });
@@ -38,7 +40,7 @@ function doPost(e) {
 
     var lock = LockService.getScriptLock(); lock.waitLock(20000);   // กันสร้างโฟลเดอร์ซ้ำเมื่ออัปโหลดพร้อมกัน
     var folder;
-    try { folder = sub_(sub_(DriveApp.getFolderById(ROOT_FOLDER_ID), ticketNo), req.kind === 'before' ? 'ก่อนซ่อม' : 'หลังซ่อม'); }
+    try { folder = sub_(sub_(DriveApp.getFolderById(ROOT_FOLDER_ID), ticketNo), KIND_FOLDER[req.kind]); }
     finally { lock.releaseLock(); }
 
     var ext = req.mime === 'image/png' ? '.png' : req.mime === 'image/webp' ? '.webp' : '.jpg';
