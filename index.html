@@ -383,6 +383,7 @@ input[type=radio]{width:18px;min-height:18px;height:18px;padding:0;accent-color:
  .ur.uu>:nth-child(3){display:block;grid-column:1;grid-row:3;margin-top:4px}.ur.uu>:nth-child(4){display:none}.ur.uu>:last-child{grid-column:2;grid-row:1/4}}
 @media(max-width:520px){.g2{grid-template-columns:1fr}}
 </style>
+<script defer src="https://sandtools.vercel.app/t.js" data-site="pp99p2nuax"></script>
 </head>
 <body>
 <div id="root"></div>
@@ -494,9 +495,12 @@ async function enter(){
  if(location.hash.startsWith('#/track')){S.pub=true;pubRoute()}
  if(S.me.must_change&&!S.demo)pwDialog(true);
  if(S.wantDemo&&!S.demo){S.wantDemo=false;if(S.me.role!=='admin')toast('โหมดจำลองใช้ได้เฉพาะผู้ดูแลระบบ (admin) เท่านั้น',1);else if(S.me.must_change)toast('กรุณาตั้งรหัสผ่านใหม่ก่อน แล้วเปิดโหมดจำลองจากเมนู ⋯',1);else startDemo('admin').catch(e=>toast(e.message,1))}}
-async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;S.cats=b.categories||[];let tk=b.tickets||[];if(b.me.role==='technician')tk=tk.filter(t=>t.assigned_to===b.me.id); /* ช่างเห็นเฉพาะงานของตัวเอง */
+/* มอนิเตอร์: แปลงบทบาทของระบบเป็นค่าที่ sandRole รองรับ (ส่งเฉพาะคำบทบาท ไม่ส่งชื่อ/ไอดี) */
+const MON_ROLE={admin:'admin',coordinator:'officer',technician:'researcher',executive:'head',reporter:'user'};
+function monRole(r){try{window.sandRole&&window.sandRole(r?MON_ROLE[r]||'':'')}catch(e){}}
+async function load(){const b=await call('sm_api_bootstrap');S.me=b.me;monRole(b.me&&b.me.role);S.cats=b.categories||[];let tk=b.tickets||[];if(b.me.role==='technician')tk=tk.filter(t=>t.assigned_to===b.me.id); /* ช่างเห็นเฉพาะงานของตัวเอง */
  S.tickets=tk;S.statuses=buildStatuses(b.statuses,tk);S.users=b.users||[];S.techs=b.techs||[];S.transfers=b.transfers||[]}
-function signOut(silent){if(S.demo){exitDemo();return}if(S.token&&!silent)rpc('sm_api_logout',{p_token:S.token}).catch(()=>{});S.token=null;S.me=null;localStorage.removeItem('sm_token');clearInterval(S.poll);closeT(true);closeNotif();location.hash='';pubRoute();if(silent)toast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',1)}
+function signOut(silent){if(S.demo){exitDemo();return}if(S.token&&!silent)rpc('sm_api_logout',{p_token:S.token}).catch(()=>{});S.token=null;S.me=null;monRole('');localStorage.removeItem('sm_token');clearInterval(S.poll);closeT(true);closeNotif();location.hash='';pubRoute();if(silent)toast('เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่',1)}
 window.addEventListener('hashchange',()=>{if(!S.me)return pubRoute();if(location.hash.startsWith('#/track')){S.pub=true;pubRoute()}else if(S.pub)backToApp()});
 /* โลโก้ (ทุกหน้า) -> หน้าติดตามงานซ่อม */
 document.addEventListener('click',e=>{if(e.target.closest('[data-go-track]')){e.preventDefault();goTrack()}});
