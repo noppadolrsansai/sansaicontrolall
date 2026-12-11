@@ -1,0 +1,8 @@
+-- sm_11_form_no_and_form_photo.sql  (ใช้กับโปรเจกต์ xfqhyuxljqvgemrjpain แล้ว ผ่าน migration sm_11_form_no_and_form_photo)
+-- เพิ่ม "เลขที่ใบแจ้งซ่อม (เอกสาร)" และ "รูปถ่ายใบแจ้งซ่อม" (ทั้งสองอย่างไม่บังคับ)
+--   sm_tickets.form_no  text  (ว่างได้, ไม่เกิน 60 ตัวอักษร) ค้นหา/ติดตามได้เหมือนเลขที่ใบงาน
+--   sm_photos.kind      เพิ่มค่า 'form' (เดิมมี before / after)
+--   ฟังก์ชันที่ปรับ: sm_h_tj, sm_api_create_ticket, sm_api_update_ticket, sm_api_check_upload,
+--                    sm_api_add_photo, sm_api_remove_photo, sm_api_track, sm_api_public_repairs
+-- ไม่ต้องรันซ้ำ: ดูรายละเอียดโค้ดได้ใน Supabase > Database > Migrations
+-- หมายเหตุ: บัญชีทดลองใช้ (controlsansai, control01-05) สร้างโดยตรงในฐานข้อมูล ไม่ได้เก็บรหัสผ่านไว้ในไฟล์นี้
