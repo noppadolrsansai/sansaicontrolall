@@ -1137,12 +1137,13 @@ function wireXf(root,after){const done=async m=>{toast(m);if(after)after();await
 function transfersDlg(){const d=dlg('คำขอโอนงานที่รอยอมรับ',S.transfers.length?S.transfers.map(x=>xfRow(x,S.me.id)).join(''):'<p class="mut">ไม่มีคำขอที่รออยู่</p>',`<button class="btn" data-x>ปิด</button>`);d.style.width='min(640px,calc(100vw - 24px))';wireXf(d,()=>d.close())}
 
 /* ---------- งานของช่าง: เห็นเฉพาะงานของตัวเอง กดอัปเดตได้ทันที ---------- */
-const JG=[['todo','รับเรื่องแล้ว',['new','accepted']],['insp','กำลังตรวจสอบ',['inspecting']],['fix','กำลังซ่อม',['waiting_parts','in_progress','outsourced','ready_return']],['done','ปิดงาน',['closed','unrepairable']]];
-let jtab='todo';
+const JG=[['all','ทั้งหมด',null],['todo','รับเรื่องแล้ว',['new','accepted']],['insp','กำลังตรวจสอบ',['inspecting']],['fix','กำลังซ่อม',['waiting_parts','in_progress','outsourced','ready_return']],['done','ปิดงาน',['closed','unrepairable']]];
+let jtab='todo';const inG=(g,t)=>!g[2]||g[2].includes(t.status);
 function vJobs(v){
- const mine=S.tickets.filter(t=>t.assigned_to===S.me.id),cnt=g=>mine.filter(t=>g[2].includes(t.status)).length,cur=JG.find(g=>g[0]===jtab)||JG[0];
+ const mine=S.tickets.filter(t=>t.assigned_to===S.me.id),cnt=g=>mine.filter(t=>inG(g,t)).length,cur=JG.find(g=>g[0]===jtab)||JG[0];
  const rk=t=>(overdue(t)?-10:0)+(PR[t.priority]??2);
- const list=mine.filter(t=>cur[2].includes(t.status)).sort(cur[0]==='done'?(a,b)=>new Date(b.updated_at)-new Date(a.updated_at):(a,b)=>rk(a)-rk(b)||new Date(a.created_at)-new Date(b.created_at)).slice(0,60);
+ const isDone=t=>ENDST.includes(t.status),byRk=(a,b)=>rk(a)-rk(b)||new Date(a.created_at)-new Date(b.created_at);
+ const list=mine.filter(t=>inG(cur,t)).sort(cur[0]==='done'?(a,b)=>new Date(b.updated_at)-new Date(a.updated_at):cur[0]==='all'?(a,b)=>isDone(a)-isDone(b)||(isDone(a)?new Date(b.updated_at)-new Date(a.updated_at):byRk(a,b)):byRk).slice(0,60);
  const jcard=t=>{const a=actionsFor(t)[0],ci=stepIdx(t);
   return `<article class="jc" style="--c:${SC[t.status]||'#475467'}" data-id="${t.id}" tabindex="0" role="button" aria-label="เปิดใบงาน ${esc(t.no)}">
   <div class="row" style="gap:6px"><span class="sm mut">${esc(t.no)}</span>${chip(t.status)}${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${overdue(t)?'<span class="chip" style="--c:#b42318">เกินกำหนด</span>':''}</div>
