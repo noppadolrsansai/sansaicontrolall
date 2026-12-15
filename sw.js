@@ -1,30 +1,20 @@
-/* Service worker: ทำให้เปิดแอปเร็วและติดตั้งลงหน้าจอหลักได้
-   - ไม่แตะคำขอไปยัง Supabase / Google Apps Script / LINE / Drive (คนละโดเมน) ข้อมูลจริงมาจากเครือข่ายเสมอ
-   - หน้าเว็บ: ลองโหลดจากเครือข่ายก่อน (ได้เวอร์ชันใหม่เสมอ) ถ้าออฟไลน์ใช้ฉบับที่แคชไว้
-   - ไฟล์นิ่ง (ไอคอน โลโก้ รูป): ใช้แคชก่อน แล้วอัปเดตเบื้องหลัง
-   เปลี่ยนเลข VERSION เมื่อต้องการให้เครื่องผู้ใช้ล้างแคชเก่า */
-const VERSION = 'sm-v1';
-const SHELL = ['./', 'index.html', 'demo.js', 'logo.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
-
+// Service worker: เปิดแอปได้เร็วขึ้นและติดตั้งลงหน้าจอหลักได้
+// ไม่แคชการเรียกข้อมูล (Supabase / Apps Script) เพื่อให้ข้อมูลสถานะงานสดใหม่เสมอ
+const V = 'sm-shell-v1';
+const SHELL = ['./', './index.html', './logo.png', './icon-192.png', './manifest.webmanifest'];
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(VERSION).then(c => Promise.all(SHELL.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL).catch(() => {})).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k)))).then(() => self.clients.claim()));
 });
-self.addEventListener('message', e => { if (e.data === 'skipWaiting') self.skipWaiting(); });
-
 self.addEventListener('fetch', e => {
-  const req = e.request, url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin) return;
-  if (url.pathname.endsWith('/sw.js')) return;
-  if (req.mode === 'navigate') {
-    e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put('index.html', cp)); } return r; })
-      .catch(() => caches.match('index.html').then(r => r || caches.match('./'))));
-    return;
-  }
-  e.respondWith(caches.match(req).then(hit => {
-    const net = fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(VERSION).then(c => c.put(req, cp)); } return r; }).catch(() => hit);
-    return hit || net;
-  }));
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || u.origin !== location.origin) return;
+  e.respondWith(
+    fetch(r).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
+      return res;
+    }).catch(() => caches.match(r).then(m => m || (r.mode === 'navigate' ? caches.match('./index.html') : undefined)))
+  );
 });

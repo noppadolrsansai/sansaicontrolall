@@ -12,7 +12,7 @@ const DEMO = (() => {
   const iso = ms => new Date(ms).toISOString();
   const pick = a => a[Math.floor(Math.random() * a.length)];
 
-  const CATS0 = [['el', 'ไฟฟ้า/แสงสว่าง', 'd-t1'], ['ac', 'เครื่องปรับอากาศ/ระบายอากาศ', 'd-t2'], ['pl', 'ประปา/สุขาภิบาล', 'd-t4'], ['bm', 'เครื่องมือแพทย์', 'd-t3'], ['it', 'คอมพิวเตอร์/เครือข่าย', 'd-t3'], ['bd', 'อาคาร/โครงสร้าง', 'd-t1'], ['fn', 'เฟอร์นิเจอร์/ครุภัณฑ์สำนักงาน', 'd-t4']];
+  const CATS0 = [['el', 'ไฟฟ้า/แสงสว่าง', 'd-t1'], ['ac', 'เครื่องปรับอากาศ/ระบายอากาศ', 'd-t2'], ['pl', 'ประปา/สุขาภิบาล', 'd-t4'], ['bm', 'เครื่องมือแพทย์', 'd-t3'], ['it', 'คอมพิวเตอร์/เครือข่าย', 'd-t3'], ['bd', 'อาคาร/โครงสร้าง', 'd-t1'], ['fn', 'เฟอร์นิเจอร์/ครุภัณฑ์สำนักงาน', 'd-t4'], ['other', 'อื่น ๆ', null]];
   const USERS0 = [
     ['d-admin', 'admin.demo', 'ผู้ดูแลระบบ (ตัวอย่าง)', 'งานซ่อมบำรุง', 'admin'],
     ['d-co', 'somying', 'ผู้ประสานงานสมหญิง (ตัวอย่าง)', 'งานซ่อมบำรุง', 'coordinator'],
@@ -165,9 +165,11 @@ const DEMO = (() => {
   }
 
   function createTicket(p, me) {
+    if (!String(p.form_no || '').trim()) throw new Error('กรุณากรอกเลขที่ใบแจ้งซ่อม');
     if (!p.title || !p.category) throw new Error('กรุณากรอกอาการและเลือกประเภทงาน');
+    if (p.category === 'other' && String(p.category_other || '').trim().length < 2) throw new Error('กรุณาระบุประเภทงานซ่อม (อื่น ๆ)');
     const c = cat(p.category), tech = c && c.technician_id ? user(c.technician_id) : null;
-    const t = { id: 'dt-' + (++st.tid), no: nextNo(), title: p.title, description: p.description || '', category: p.category, location: p.location || '', asset: p.asset || '', priority: p.priority || 'normal', status: 'new', reporter_id: me.id, reporter_name: me.display_name, reporter_dept: me.department, contact_phone: p.contact_phone || '', assigned_to: tech ? tech.id : null, assignee_name: tech ? tech.display_name : null, created_at: iso(Date.now()), updated_at: iso(Date.now()), accepted_at: null, finished_at: null, closed_at: null, due_date: null, sort_key: -Date.now(), vendor: '', parts_note: '', resolution: '', cost: null };
+    const t = { id: 'dt-' + (++st.tid), no: nextNo(), title: p.title, description: p.description || '', category: p.category, category_other: p.category === 'other' ? String(p.category_other).trim() : null, form_no: String(p.form_no).trim(), location: p.location || '', asset: p.asset || '', priority: p.priority || 'normal', status: 'new', reporter_id: me.id, reporter_name: me.display_name, reporter_dept: me.department, contact_phone: p.contact_phone || '', assigned_to: tech ? tech.id : null, assignee_name: tech ? tech.display_name : null, created_at: iso(Date.now()), updated_at: iso(Date.now()), accepted_at: null, finished_at: null, closed_at: null, due_date: null, sort_key: -Date.now(), vendor: '', parts_note: '', resolution: '', cost: null };
     st.tickets.unshift(t); st.extras[t.id] = { diagnosis: '', checklist: [], worklog: [], rating: null };
     st.events.push({ id: ++st.eid, ticket_id: t.id, kind: 'created', created_at: t.created_at, actor: me.display_name, message: '' }); notify(t, 'created', 'มีใบแจ้งซ่อมใหม่'); return t;
   }
@@ -217,6 +219,15 @@ const DEMO = (() => {
       case 'sm_api_save_user': { const p = a.p || {}; let u = p.id && user(p.id); if (!u) { u = { id: 'd-u' + (++st.wid), username: p.username, last_login: null }; st.users.push(u) }
         Object.assign(u, { display_name: p.display_name, department: p.department, phone: p.phone, role: p.role, status: p.status }); return u }
       case 'sm_api_change_password': return { ok: true };
+      case 'sm_api_activity': {
+        const days = Math.min(Math.max(+a.p_days || 7, 1), 90), since = Date.now() - days * 864e5, out = [];
+        visible().forEach(t => {
+          const es = st.events.filter(e => e.ticket_id === t.id && new Date(e.created_at).getTime() >= since); if (!es.length) return;
+          const last = es.reduce((m, e) => (e.id > m.id ? e : m), es[0]);
+          out.push({ id: t.id, no: t.no, form_no: t.form_no || '', title: t.title, status: t.status, priority: t.priority, category: t.category, category_other: t.category_other || null, assignee_name: t.assignee_name || null, n: es.length, kinds: [...new Set(es.map(e => e.kind))], last: { kind: last.kind, to_status: last.to_status || null, message: String(last.message || '').slice(0, 160), actor: last.actor || 'ระบบ', at: last.created_at } })
+        });
+        out.sort((x, y) => new Date(y.last.at) - new Date(x.last.at)); return out.slice(0, Math.min(+a.p_limit || 100, 200))
+      }
       case 'sm_api_set_avatar': { const m = meUser(); m.avatar = a.p_avatar || null; return { ok: true, avatar: m.avatar }; }
       case 'sm_api_logout': return { ok: true };
       case 'sm_api_track': { const t = st.tickets.find(x => x.no === String(a.p_no || '').trim().toUpperCase()); if (!t) return { found: false };
