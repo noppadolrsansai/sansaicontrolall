@@ -33,15 +33,20 @@ Deno.serve(async (req) => {
         const { data: usr } = await sb.from('sm_users').select('role,status').eq('id', m.user_id).maybeSingle()
         if (!usr || usr.status !== 'active') { await reply(e.replyToken, 'บัญชีของท่านถูกปิดใช้งาน กรุณาแจ้งผู้ดูแลระบบ'); continue }
         if (usr.role !== 'technician') {
-          // admin / ผู้ประสานงาน / ผู้บริหาร: สรุปภาพรวมงานค้าง
-          const { data: all } = await sb.from('sm_tickets').select('no,title,status,assigned_to,due_date,created_at').not('status', 'in', '(closed,unrepairable)').order('created_at', { ascending: true }).limit(500)
+          // admin / ผู้ประสานงาน / ผู้บริหาร: สรุปภาพรวมงานค้าง (งานที่แจกให้ทีมแล้วไม่นับเป็น "ยังไม่มอบหมาย")
+          const { data: all } = await sb.from('sm_tickets').select('no,title,status,assigned_to,team_id,due_date,created_at').not('status', 'in', '(closed,unrepairable)').order('created_at', { ascending: true }).limit(500)
           const today = new Date(Date.now() + 7 * 36e5).toISOString().slice(0, 10)
-          const o = all || [], un = o.filter((t) => !t.assigned_to).length, od = o.filter((t) => t.due_date && t.due_date < today && t.status !== 'ready_return').length
+          const o = all || [], un = o.filter((t) => !t.assigned_to && !t.team_id).length, od = o.filter((t) => t.due_date && t.due_date < today && t.status !== 'ready_return').length
           await reply(e.replyToken, o.length ? `📊 ภาพรวมงานซ่อม\nงานค้างทั้งหมด ${o.length} · ยังไม่มอบหมาย ${un} · เกินกำหนด ${od}\n\nงานค้างนานที่สุด\n` + o.slice(0, 5).map((t) => `🔧 ${t.no} ${t.title}\n   ${ST[t.status] || t.status} · ค้าง ${ago(t.created_at)}`).join('\n\n') + '\n\nพิมพ์ "เข้าระบบ" เพื่อเปิดแดชบอร์ด' : 'ตอนนี้ไม่มีงานค้าง')
           continue
         }
-        const { data: tk } = await sb.from('sm_tickets').select('no,title,location,status,priority,created_at,updated_at').eq('assigned_to', m.user_id).not('status', 'in', '(closed,unrepairable)').order('updated_at', { ascending: false }).limit(8)
-        await reply(e.replyToken, tk?.length ? `📋 งานของฉัน (${tk.length} รายการล่าสุด)\n\n` + tk.map((t) => `${t.priority === 'urgent' ? '🔴' : '🔧'} ${t.no} ${t.title}\n   ${t.location || '-'} · ${ST[t.status] || t.status} · ค้าง ${ago(t.created_at)}`).join('\n\n') + '\n\nพิมพ์ "เข้าระบบ" เพื่อเปิดระบบรายงานงาน' : 'ตอนนี้ไม่มีงานที่ได้รับมอบหมาย')
+        // ช่าง: งานที่มอบหมายให้ตัวเอง + งานของทีมที่สังกัด
+        const { data: tm } = await sb.from('sm_team_members').select('team_id').eq('user_id', m.user_id)
+        const tids = (tm || []).map((x) => x.team_id)
+        let q = sb.from('sm_tickets').select('no,title,location,status,priority,team_id,created_at,updated_at').not('status', 'in', '(closed,unrepairable)').order('updated_at', { ascending: false }).limit(8)
+        q = tids.length ? q.or(`assigned_to.eq.${m.user_id},team_id.in.(${tids.join(',')})`) : q.eq('assigned_to', m.user_id)
+        const { data: tk } = await q
+        await reply(e.replyToken, tk?.length ? `📋 งานของฉัน (${tk.length} รายการล่าสุด)\n\n` + tk.map((t) => `${t.priority === 'urgent' ? '🔴' : '🔧'} ${t.no} ${t.title}\n   ${t.location || '-'} · ${ST[t.status] || t.status}${t.team_id ? ' · งานทีม' : ''} · ค้าง ${ago(t.created_at)}`).join('\n\n') + '\n\nพิมพ์ "เข้าระบบ" เพื่อเปิดระบบรายงานงาน' : 'ตอนนี้ไม่มีงานที่ได้รับมอบหมาย')
       }
     } else if (!ex && e.replyToken) await reply(e.replyToken, 'ลงทะเบียนรับแจ้งเตือนงานซ่อมแล้ว กรุณาแจ้งผู้ดูแลระบบเพื่อกำหนดบทบาทของท่าน')
   }

@@ -1,0 +1,12 @@
+-- sm_14_teams.sql  (ใช้กับโปรเจกต์ xfqhyuxljqvgemrjpain แล้ว ผ่าน migration sm_14_teams และ sm_14b_fix_null_permission)
+-- ระบบทีม: แจกงานให้ทีม สมาชิกทีมเห็นและทำงานนั้นร่วมกัน หัวหน้าทีมเป็นผู้คุม
+--   ตารางใหม่  sm_teams (ชื่อ, หัวหน้า, เปิด/ปิดใช้งาน), sm_team_members (สมาชิก)  · sm_tickets.team_id
+--   สิทธิ์     สมาชิกทีม (บทบาทช่าง) เห็นและเลื่อนสถานะ/แนบรูป/แสดงความเห็นในใบงานของทีมได้
+--              หัวหน้าทีม: กำหนดผู้รับผิดชอบหลัก จัดการสมาชิกของทีมตัวเอง และย้อนสถานะในใบงานของทีมได้ (ยังปิดงานเองไม่ได้)
+--              สมาชิกกด "รับงาน" เองได้เมื่อใบงานทีมยังไม่มีผู้รับผิดชอบหลัก
+--   ฟังก์ชันใหม่  sm_api_save_team, sm_api_assign_team, sm_api_team_assign, sm_h_in_team, sm_h_team_lead, sm_h_teamj
+--   ฟังก์ชันที่ปรับ  sm_h_see, sm_h_work, sm_api_move_ticket, sm_api_assign_ticket, sm_h_notify (แจ้งเตือนสมาชิกทีม),
+--                  sm_api_dashboard (งานที่แจกให้ทีมแล้วไม่นับเป็น "ยังไม่มอบหมาย", เพิ่ม by_team), sm_api_bootstrap (เพิ่ม teams)
+--   แก้ช่องโหว่  sm_h_see/sm_h_work เดิมคืนค่า NULL เมื่อใบงานยังไม่มีผู้รับผิดชอบ ทำให้ช่างคนอื่นผ่านการตรวจสิทธิ์ได้ ตอนนี้คืน false
+-- ไม่ต้องรันซ้ำ: ดูรายละเอียดโค้ดได้ใน Supabase > Database > Migrations
+-- ฟังก์ชัน Edge line-webhook (supabase/functions/line-webhook/index.ts) ปรับให้ "ตารางงานของฉัน" ของช่างรวมงานของทีม
