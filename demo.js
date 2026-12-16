@@ -20,6 +20,7 @@ const DEMO = (() => {
     ['d-t2', 'wichai', 'ช่างวิชัย แสงทอง', 'งานซ่อมบำรุง', 'technician'],
     ['d-t3', 'prasert', 'ช่างประเสริฐ ดีเลิศ', 'งานซ่อมบำรุง', 'technician'],
     ['d-t4', 'anan', 'ช่างอนันต์ มั่นคง', 'งานซ่อมบำรุง', 'technician'],
+    ['d-p1', 'somsri', 'เจ้าหน้าที่พัสดุสมศรี (ตัวอย่าง)', 'งานพัสดุ', 'procurement'],
     ['d-r1', 'kamala', 'พว.กมลา สุขใจ', 'งานผู้ป่วยนอก (OPD)', 'reporter'],
     ['d-r2', 'suree', 'คุณสุรีย์ ปัญญา', 'ตึกผู้ป่วยใน', 'reporter'],
     ['d-r3', 'thana', 'คุณธนา ใจเย็น', 'ห้องฉุกเฉิน', 'reporter'],
@@ -87,7 +88,7 @@ const DEMO = (() => {
 
   const user = id => st.users.find(u => u.id === id);
   const cat = k => st.cats.find(c => c.key === k);
-  const meUser = () => user(role === 'admin' ? 'd-admin' : role === 'coordinator' ? 'd-co' : role === 'technician' ? (persona === 'technician2' ? 'd-t2' : 'd-t1') : 'd-r1');
+  const meUser = () => user(role === 'admin' ? 'd-admin' : role === 'coordinator' ? 'd-co' : role === 'technician' ? (persona === 'technician2' ? 'd-t2' : 'd-t1') : role === 'procurement' ? 'd-p1' : 'd-r1');
   const pad = (n, l = 4) => String(n).padStart(l, '0');
   const nextNo = () => { const d = new Date(); return 'SM' + pad((d.getFullYear() + 543) % 100, 2) + pad(d.getMonth() + 1, 2) + '-' + pad(++st.seq); };
   const pathTo = s => ({ new: ['new'], accepted: ['new', 'accepted'], inspecting: ['new', 'accepted', 'inspecting'],
@@ -100,7 +101,7 @@ const DEMO = (() => {
   function seed() {
     const now = Date.now();
     st = { users: USERS0.map(([id, username, display_name, department, r], i) => ({ id, username, display_name, department, phone: '053-92' + pad(1100 + i, 4), role: r, status: 'active', last_login: iso(now - (i + 1) * 3 * H) })),
-      cats: CATS0.map(([key, name, technician_id]) => ({ key, name, technician_id })), tickets: [], events: [], extras: {}, notifs: [], transfers: [], photos: [], seq: 0, tid: 1000, xid: 0, pid: 0, eid: 0, nid: 0, wid: 0,
+      cats: CATS0.map(([key, name, technician_id]) => ({ key, name, technician_id })), tickets: [], events: [], extras: {}, notifs: [], transfers: [], photos: [], seq: 0, tid: 1000, xid: 0, pid: 0, eid: 0, nid: 0, wid: 0, procure: {},
       line: { map: { 'd-t1': 'U1a2b3c4d5e6f70011223344556677889', 'd-t2': 'U9f8e7d6c5b4a30011223344556677889' }, log: [], inbox: [{ line_user_id: 'Ud3m0n3w4dd0f1r1e5', display_name: 'ช่างประเสริฐ (LINE)', last_text: 'เข้าระบบ', last_seen: iso(now - 25 * 6e4) }, { line_user_id: 'Ud3m0n3w4dd0f1r1e6', display_name: 'อนันต์ M.', last_text: 'สวัสดีครับ', last_seen: iso(now - 3 * H) }] } };
     st.users.push({ id: 'd-pending', username: 'newstaff', display_name: 'คุณปรียา (รออนุมัติ)', department: 'งานโภชนาการ', phone: '053-921300', role: 'reporter', status: 'pending', last_login: null });
     SEED.slice().reverse().forEach((s, i) => {
@@ -115,25 +116,52 @@ const DEMO = (() => {
       st.extras[t.id] = { diagnosis: ['new', 'accepted', 'inspecting'].includes(status) ? '' : '[ตรวจพบ]\nพบอาการตามที่แจ้ง' + (x.resolution ? ' — ' + x.resolution : ' กำลังดำเนินการแก้ไข') + '\n[สาเหตุ]\nชิ้นส่วนเสื่อมสภาพตามอายุการใช้งาน\n[ข้อเสนอแนะ]\nตรวจเช็กตามรอบทุก 6 เดือน\n[ความรุนแรง]\n' + ['ต่ำ', 'ปานกลาง', 'สูง'][i % 3] + '\n[ประเมิน]\nชม.=' + [1, 2, 3][i % 3] + ';บาท=' + [500, 1200, 2500][i % 3] + ';วัน=' + [1, 2, 3][i % 3], checklist: ['in_progress', 'waiting_parts', 'outsourced'].includes(status) ? [{ t: 'ตรวจสอบอาการ/หาสาเหตุ', d: true }, { t: 'เตรียมอะไหล่/อุปกรณ์', d: status !== 'in_progress' }, { t: 'ทดสอบหลังซ่อม', d: !!x.resolution }] : [], worklog: tech && status !== 'new' && status !== 'accepted' ? [{ id: ++st.wid, user_id: tech.id, by_name: tech.display_name, hours: [0.5, 1, 1.5, 2, 3][i % 5], note: 'ตรวจเช็กและแก้ไขเบื้องต้น', created_at: iso(updated) }] : [], rating: x.stars ? { stars: x.stars, note: x.stars >= 5 ? 'ซ่อมไว บริการดีมาก' : 'ใช้งานได้ปกติแล้ว' } : null };
     });
     st.tickets.reverse(); st.tickets.slice().sort((a, b) => new Date(a.created_at) - new Date(b.created_at)).forEach(t => t.no = nextNo()); // เลขที่เรียงตามเวลาแจ้ง
-    st.teams = [{ id: 'd-tm1', name: 'ทีมแอร์และระบบไฟ', lead_id: 'd-t1', active: true, members: ['d-t1', 'd-t2'] }, { id: 'd-tm2', name: 'ทีมน้ำและอาคาร', lead_id: 'd-t4', active: true, members: ['d-t3', 'd-t4'] }];
-    st.tickets.filter(t => OPEN(t.status) && ['d-t1', 'd-t2'].includes(t.assigned_to)).slice(0, 2).forEach(t => { t.team_id = 'd-tm1' });
-    const nw = st.tickets.find(t => t.status === 'new' && !t.assigned_to); if (nw) { nw.team_id = 'd-tm1' }
-    const xt = st.tickets.find(t => t.assigned_to === 'd-t1' && t.status === 'accepted' && !t.team_id);
+    const xt = st.tickets.find(t => t.assigned_to === 'd-t1' && t.status === 'accepted');
     if (xt) st.transfers.push({ id: 'dx-0', ticket_id: xt.id, from_user: 'd-t1', to_user: 'd-t2', note: 'ติดงานเร่งด่วนที่ ICU', status: 'pending', created_at: iso(now - 2 * H) });
     st.notifs = st.tickets.filter(t => OPEN(t.status)).slice(0, 6).map(t => ({ id: ++st.nid, kind: t.status === 'new' ? 'created' : 'status', ticket_id: t.id, no: t.no, title: t.title, message: t.status === 'new' ? 'มีใบแจ้งซ่อมใหม่' : 'เปลี่ยนสถานะเป็น ' + SN[t.status], read: false, created_at: t.updated_at }));
+
+    st.tickets.filter(t => t.status === 'waiting_parts' || t.status === 'outsourced').forEach((t, i) => {
+      ensureProc(t); const p = st.procure[t.id], d0 = new Date(now + (i % 2 ? 3 : -1) * DAY).toISOString().slice(0, 10);
+      if (i % 3 === 0) Object.assign(p, p.kind === 'parts' ? { step: 'ordered', pr_no: 'PR-69/0' + (10 + i), po_no: 'PO-69/0' + (50 + i), vendor: 'ร้านเอบีซี เซอร์วิส', expected_date: d0 } : { step: 'sent', vendor: 'บริษัท เมดิคอล เทค จำกัด', expected_date: d0 });
+      else if (i % 3 === 1 && p.kind === 'parts') Object.assign(p, { step: 'requested', pr_no: 'PR-69/0' + (10 + i) });
+    });
   }
 
-  const inTeam = (uid, tid) => !!tid && st.teams.some(x => x.id === tid && x.active && x.members.includes(uid));
-  const isLead = (uid, tid) => !!tid && st.teams.some(x => x.id === tid && x.active && x.lead_id === uid);
-  const mineT = (m, t) => t.assigned_to === m.id || inTeam(m.id, t.team_id);
-  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : role === 'technician' ? st.tickets.filter(t => mineT(m, t)) : st.tickets };
+/* ---- พัสดุ: งานที่รออะไหล่/ส่งซ่อมภายนอก ---- */
+  const PFLOW = { parts: ['pending', 'requested', 'ordered', 'received'], outsource: ['pending', 'sent', 'returned'] };
+  const PSTEP = { pending: 'รอดำเนินการ', requested: 'ขอซื้อแล้ว (PR)', ordered: 'สั่งซื้อแล้ว (PO)', received: 'ได้รับอะไหล่แล้ว พร้อมซ่อมต่อ', sent: 'ส่งซ่อมภายนอกแล้ว', returned: 'รับของคืนจากร้านแล้ว' };
+  const inProc = t => t.status === 'waiting_parts' || t.status === 'outsourced' || !!(st.procure && st.procure[t.id]);
+  const withProc = t => { const p = st.procure && st.procure[t.id]; return { ...t, proc_step: p ? p.step : null, proc_eta: p ? p.expected_date : null } };
+  function ensureProc(t) {
+    if (t.status !== 'waiting_parts' && t.status !== 'outsourced') return;
+    const kind = t.status === 'waiting_parts' ? 'parts' : 'outsource', cur = st.procure[t.id], now = iso(Date.now());
+    if (!cur) st.procure[t.id] = { ticket_id: t.id, kind, step: 'pending', pr_no: '', po_no: '', vendor: t.vendor || '', items: t.parts_note || '', est_cost: null, cost: null, expected_date: null, note: '', received_at: null, created_at: now, updated_at: now, updated_by: null, updated_by_name: null };
+    else if (cur.kind !== kind || cur.step === 'received' || cur.step === 'returned') Object.assign(st.procure[t.id], { kind, step: 'pending', pr_no: '', po_no: '', items: '', est_cost: null, cost: null, expected_date: null, note: '', received_at: null, created_at: now, updated_at: now });
+  }
+  const procList = () => Object.values(st.procure).filter(p => { const t = st.tickets.find(x => x.id === p.ticket_id); return t && (role !== 'procurement' || inProc(t)) });
+  function procSave(t, b) {
+    if (!['procurement', 'admin', 'coordinator'].includes(role)) throw new Error('เฉพาะเจ้าหน้าที่พัสดุ ผู้ประสานงาน หรือผู้ดูแลระบบ');
+    const o = st.procure[t.id]; if (!o) throw new Error('งานนี้ไม่อยู่ในขั้นรออะไหล่หรือส่งซ่อมภายนอก');
+    if (t.status === 'closed' || t.status === 'unrepairable') throw new Error('งานนี้ปิดแล้ว แก้ไขข้อมูลพัสดุไม่ได้');
+    const stp = b.step || o.step; if (!PFLOW[o.kind].includes(stp)) throw new Error('ขั้นตอนไม่ถูกต้องสำหรับงานประเภทนี้');
+    const r = { ...o, step: stp }, s = k => String(b[k] == null ? o[k] : b[k]).trim(), num = k => { if (!(k in b)) return o[k]; const v = String(b[k]).trim(); if (v === '') return null; const n = Number(v); if (isNaN(n)) throw new Error('ตัวเลขหรือวันที่ไม่ถูกต้อง'); if (n < 0) throw new Error('จำนวนเงินต้องไม่ติดลบ'); return n };
+    r.pr_no = s('pr_no').slice(0, 60); r.po_no = s('po_no').slice(0, 60); r.vendor = s('vendor').slice(0, 200); r.items = s('items').slice(0, 500); r.note = s('note').slice(0, 500);
+    r.est_cost = num('est_cost'); r.cost = num('cost'); if ('expected_date' in b) r.expected_date = String(b.expected_date || '').trim() || null;
+    if ((r.step === 'ordered' || r.step === 'sent') && !r.vendor) throw new Error('กรุณาระบุร้านค้า/ผู้ให้บริการ');
+    const now = iso(Date.now()); r.received_at = (r.step === 'received' || r.step === 'returned') ? (o.received_at || now) : null; r.updated_at = now; r.updated_by = meUser().id; r.updated_by_name = meUser().display_name;
+    st.procure[t.id] = r; if (r.vendor) t.vendor = r.vendor; if (r.items) t.parts_note = r.items; t.updated_at = now;
+    if (r.step !== o.step || r.expected_date !== o.expected_date || r.po_no !== o.po_no || r.pr_no !== o.pr_no || r.vendor !== o.vendor) {
+      const msg = 'พัสดุ: ' + PSTEP[r.step] + (r.pr_no ? ' · PR ' + r.pr_no : '') + (r.po_no ? ' · PO ' + r.po_no : '') + (r.vendor ? ' · ' + r.vendor : '');
+      addEv(t, 'procure', { message: msg }); notify(t, 'procure', msg);
+    }
+    return r;
+  }
+  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : role === 'technician' ? st.tickets.filter(t => t.assigned_to === m.id) : role === 'procurement' ? st.tickets.filter(inProc) : st.tickets };
   const CO = () => role === 'admin' || role === 'coordinator';
-  const canSee = t => CO() || t.reporter_id === meUser().id || (role === 'technician' && mineT(meUser(), t));
-  const canWork = t => CO() || (role === 'technician' && mineT(meUser(), t));
+  const canSee = t => CO() || t.reporter_id === meUser().id || (role === 'technician' && t.assigned_to === meUser().id) || (role === 'procurement' && inProc(t));
+  const canWork = t => CO() || (role === 'technician' && t.assigned_to === meUser().id);
   const techs = () => st.users.filter(u => u.role === 'technician' && u.status === 'active').map(u => { const mine = st.tickets.filter(t => t.assigned_to === u.id && OPEN(t.status)), by = {}; mine.forEach(t => { by[t.status] = (by[t.status] || 0) + 1 });
     return { id: u.id, display_name: u.display_name, department: u.department, open: mine.length, overdue: mine.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < Date.now()).length, by_status: by } });
-  const teamJ = x => { const op = st.tickets.filter(t => t.team_id === x.id && OPEN(t.status)), m = meUser(); return { id: x.id, name: x.name, lead_id: x.lead_id, lead_name: x.lead_id ? user(x.lead_id).display_name : null, active: x.active, members: x.members.map(id => ({ id, display_name: user(id).display_name })).sort((a, b) => (b.id === x.lead_id) - (a.id === x.lead_id)), open: op.length, overdue: op.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < Date.now()).length, mine: x.members.includes(m.id) } };
-  const teamsFor = () => st.teams.filter(x => role === 'admin' || (x.active && (role === 'coordinator' || role === 'executive' || x.members.includes(meUser().id)))).map(teamJ);
   const transfersFor = () => { const m = meUser(); return st.transfers.filter(x => x.status === 'pending' && (CO() || x.from_user === m.id || x.to_user === m.id)).map(x => { const t = st.tickets.find(y => y.id === x.ticket_id) || {}; return { id: x.id, ticket_id: x.ticket_id, no: t.no, title: t.title, location: t.location, from_user: x.from_user, from_name: user(x.from_user).display_name, to_user: x.to_user, to_name: user(x.to_user).display_name, note: x.note, created_at: x.created_at } }) };
   const cancelXf = t => st.transfers.forEach(x => { if (x.ticket_id === t.id && x.status === 'pending') x.status = 'cancelled' });
   const find = id => { const t = st.tickets.find(x => x.id === id); if (!t || !canSee(t)) throw new Error('ไม่พบงานซ่อมนี้'); return t };
@@ -147,7 +175,7 @@ const DEMO = (() => {
     const by_month = []; for (let i = 5; i >= 0; i--) { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - i); const y = d.getFullYear(), m = d.getMonth();
       by_month.push({ m: d.toLocaleDateString('th-TH', { month: 'short', year: '2-digit' }), n: T.filter(t => { const c = new Date(t.created_at); return c.getFullYear() === y && c.getMonth() === m }).length }) }
     const hrs = closed.map(t => (new Date(t.closed_at) - new Date(t.created_at)) / H);
-    return { open: open.length, overdue: open.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < now).length, unassigned: open.filter(t => !t.assigned_to && !t.team_id).length,
+    return { open: open.length, overdue: open.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < now).length, unassigned: open.filter(t => !t.assigned_to).length,
       last30: T.filter(t => now - new Date(t.created_at) < 30 * DAY).length, avg_close_hours: hrs.length ? Math.round(hrs.reduce((a, b) => a + b, 0) / hrs.length * 10) / 10 : null,
       avg_stars: rated.length ? Math.round(rated.reduce((a, r) => a + r.stars, 0) / rated.length * 10) / 10 : null, ratings: rated.length, by_status, by_category, by_month,
       by_tech: st.users.filter(u => u.role === 'technician').map(u => ({ name: u.display_name, open: open.filter(t => t.assigned_to === u.id).length, done: T.filter(t => t.assigned_to === u.id && ['closed', 'ready_return'].includes(t.status)).length })),
@@ -157,16 +185,17 @@ const DEMO = (() => {
   function move(t, status, note, p) {
     const me = meUser();
     if (role === 'reporter') throw new Error('ผู้แจ้งซ่อมไม่มีสิทธิ์เปลี่ยนสถานะ');
-    if (role === 'technician' && !mineT(me, t)) throw new Error('ย้ายได้เฉพาะงานที่ได้รับมอบหมายให้คุณหรือทีมของคุณ');
+    if (role === 'procurement') throw new Error('คุณไม่มีสิทธิ์ดำเนินการกับงานนี้');
+    if (role === 'technician' && t.assigned_to !== me.id) throw new Error('ย้ายได้เฉพาะงานที่ได้รับมอบหมายให้คุณ');
     if (role === 'technician' && status !== t.status) {
       if (status === 'closed' || status === 'ready_return') throw new Error('ช่างปิดงานเองไม่ได้ ให้ผู้ประสานงานหรือผู้ดูแลระบบตรวจรับและปิดงาน');
-      if ((RK[status] ?? 0) < (RK[t.status] ?? 0) && !isLead(me.id, t.team_id)) throw new Error('ช่างย้อนสถานะกลับไม่ได้ หากต้องแก้ไขให้แจ้งผู้ประสานงานหรือหัวหน้าทีม');
+      if ((RK[status] ?? 0) < (RK[t.status] ?? 0)) throw new Error('ช่างย้อนสถานะกลับไม่ได้ หากต้องแก้ไขให้แจ้งผู้ประสานงาน');
     }
     if (status === 'closed' || status === 'unrepairable') cancelXf(t);
     if (status !== t.status) {
       t.status = status; const now = iso(Date.now());
       if (status === 'accepted' && !t.accepted_at) t.accepted_at = now; if (status === 'ready_return') t.finished_at = now; if (status === 'closed') { t.closed_at = now; t.finished_at = t.finished_at || now }
-      addEv(t, 'status', { to_status: status, message: note || '' }); notify(t, 'status', 'เปลี่ยนสถานะเป็น ' + SN[status]);
+      addEv(t, 'status', { to_status: status, message: note || '' }); notify(t, 'status', 'เปลี่ยนสถานะเป็น ' + SN[status]); ensureProc(t);
     }
     if (p) ['parts_note', 'vendor', 'resolution', 'cost'].forEach(k => { if (p[k] !== undefined) t[k] = k === 'cost' ? (p[k] === '' ? null : Number(p[k])) : p[k] });
     t.updated_at = iso(Date.now()); return t;
@@ -184,33 +213,16 @@ const DEMO = (() => {
 
   function run(fn, a) {
     switch (fn) {
-      case 'sm_api_bootstrap': return { me: meUser(), statuses: STAT.map(([key, name]) => ({ key, name })), categories: st.cats, tickets: visible(), techs: techs(), teams: teamsFor(), transfers: transfersFor(), users: role === 'admin' ? st.users : [] };
+      case 'sm_api_bootstrap': return { me: meUser(), statuses: STAT.map(([key, name]) => ({ key, name })), categories: st.cats, tickets: visible().map(withProc), procure: ['admin', 'coordinator', 'procurement'].includes(role) ? procList() : [], techs: techs(), transfers: transfersFor(), users: role === 'admin' ? st.users : [] };
+      case 'sm_api_procure_save': return procSave(find(a.p_id), a.p || {});
       case 'sm_api_dashboard': return dash();
       case 'sm_api_notifs': { const m = meUser(), ids = new Set(visible().map(t => t.id)), items = st.notifs.filter(n => n.to ? n.to === m.id : (CO() || ids.has(n.ticket_id))).slice(0, 40); return { unread: items.filter(n => !n.read).length, items } }
       case 'sm_api_notifs_read': st.notifs.forEach(n => { if (a.p_id == null || n.id === a.p_id) n.read = true }); return run('sm_api_notifs', {});
-      case 'sm_api_ticket_detail': { const t = find(a.p_id); return { ticket: t, events: st.events.filter(e => e.ticket_id === t.id), photos: st.photos.filter(p => p.ticket_id === t.id) } }
+      case 'sm_api_ticket_detail': { const t = find(a.p_id); return { ticket: withProc(t), procure: st.procure[t.id] || null, events: st.events.filter(e => e.ticket_id === t.id), photos: st.photos.filter(p => p.ticket_id === t.id) } }
       case 'sm_api_extras': { const t = find(a.p_id); return JSON.parse(JSON.stringify(st.extras[t.id] || { diagnosis: '', checklist: [], worklog: [], rating: null })) }
       case 'sm_api_move_ticket': { const t = move(findW(a.p_id), a.p_status, a.p_note, a.p); if (a.p_sort != null) t.sort_key = a.p_sort; return t }
-      case 'sm_api_assign_ticket': { if (!CO()) throw new Error('เฉพาะผู้ดูแลระบบหรือผู้ประสานงาน'); const t = find(a.p_id), u = a.p_tech ? user(a.p_tech) : null, old = t.assigned_to; if (old && old !== (u && u.id)) notify(t, 'assign', 'งาน ' + t.no + ' ถูกเปลี่ยนช่างโดย ' + meUser().display_name, old); cancelXf(t); const dropT = !!(t.team_id && u && !inTeam(u.id, t.team_id)); if (dropT) t.team_id = null; t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
-        addEv(t, 'assign', { message: u ? 'มอบหมายให้ ' + u.display_name + (dropT ? ' (ถอดงานออกจากทีม)' : '') : 'ยกเลิกการมอบหมาย' }); if (u) notify(t, 'assign', 'มอบหมายงานให้ ' + u.display_name); return t }
-      case 'sm_api_save_team': { const p = a.p || {}; let x = p.id && st.teams.find(y => y.id === p.id); const isAdm = role === 'admin';
-        if (!(isAdm || (x && role === 'technician' && x.lead_id === meUser().id))) throw new Error('เฉพาะผู้ดูแลระบบ หรือหัวหน้าทีม (เฉพาะการจัดการสมาชิก)');
-        const mem = Array.from(new Set(p.members || []));
-        if (isAdm) { const nm = String(p.name || '').trim(); if (nm.length < 2) throw new Error('กรุณาตั้งชื่อทีมอย่างน้อย 2 ตัวอักษร'); if (st.teams.some(y => y !== x && y.name.trim().toLowerCase() === nm.toLowerCase())) throw new Error('มีทีมชื่อนี้อยู่แล้ว');
-          if (!x) { x = { id: 'd-tm' + (100 + (++st.wid)), members: [] }; st.teams.push(x) } x.name = nm; x.lead_id = p.lead_id || null; x.active = p.active !== false }
-        if (x.lead_id && !mem.includes(x.lead_id)) mem.push(x.lead_id);
-        if (!x.active && st.tickets.some(t => t.team_id === x.id && OPEN(t.status))) throw new Error('ทีมนี้ยังมีงานค้าง กรุณาย้ายงานไปทีมอื่นก่อนปิดทีม');
-        x.members = mem; st.tickets.forEach(t => { if (t.team_id === x.id && t.assigned_to && !mem.includes(t.assigned_to) && OPEN(t.status)) { t.assigned_to = null; t.assignee_name = null } }); return teamJ(x) }
-      case 'sm_api_assign_team': { if (!CO()) throw new Error('เฉพาะผู้ดูแลระบบหรือผู้ประสานงาน'); const t = findW(a.p_id); if (!OPEN(t.status)) throw new Error('งานที่ปิดแล้วมอบหมายไม่ได้'); cancelXf(t);
-        if (!a.p_team) { t.team_id = null; t.updated_at = iso(Date.now()); addEv(t, 'assign', { message: 'ยกเลิกการมอบหมายให้ทีม' }); return t }
-        const x = st.teams.find(y => y.id === a.p_team && y.active); if (!x) throw new Error('ไม่พบทีมที่เลือก'); if (!x.members.length) throw new Error('ทีมนี้ยังไม่มีสมาชิก');
-        if (t.assigned_to && !x.members.includes(t.assigned_to)) { t.assigned_to = null; t.assignee_name = null } t.team_id = x.id; t.updated_at = iso(Date.now());
-        addEv(t, 'assign', { message: 'มอบหมายให้ทีม ' + x.name + (x.lead_id ? ' (หัวหน้า ' + user(x.lead_id).display_name + ')' : '') }); notify(t, 'assign', 'มอบหมายให้ทีม ' + x.name); return t }
-      case 'sm_api_team_assign': { const t = find(a.p_id), me = meUser(); if (!t.team_id) throw new Error('งานนี้ไม่ได้มอบหมายให้ทีม'); if (!OPEN(t.status)) throw new Error('งานที่ปิดแล้วเปลี่ยนผู้รับผิดชอบไม่ได้');
-        if (!(CO() || isLead(me.id, t.team_id) || (role === 'technician' && a.p_member === me.id && !t.assigned_to && inTeam(me.id, t.team_id)))) throw new Error('เฉพาะหัวหน้าทีม ผู้ประสานงาน หรือผู้ดูแลระบบเท่านั้นที่กำหนดผู้รับผิดชอบได้');
-        const u = a.p_member ? user(a.p_member) : null; if (u && !inTeam(u.id, t.team_id)) throw new Error('ผู้รับผิดชอบต้องเป็นสมาชิกของทีมนี้');
-        cancelXf(t); t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
-        addEv(t, 'assign', { message: !u ? 'ให้ทั้งทีมรับผิดชอบร่วมกัน' : u.id === me.id ? me.display_name + ' รับงานนี้' : 'กำหนดให้ ' + u.display_name + ' เป็นผู้รับผิดชอบหลัก' }); return t }
+      case 'sm_api_assign_ticket': { if (!CO()) throw new Error('เฉพาะผู้ดูแลระบบหรือผู้ประสานงาน'); const t = find(a.p_id), u = a.p_tech ? user(a.p_tech) : null, old = t.assigned_to; if (old && old !== (u && u.id)) notify(t, 'assign', 'งาน ' + t.no + ' ถูกเปลี่ยนช่างโดย ' + meUser().display_name, old); cancelXf(t); t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
+        addEv(t, 'assign', { message: u ? 'มอบหมายให้ ' + u.display_name : 'ยกเลิกการมอบหมาย' }); if (u) notify(t, 'assign', 'มอบหมายงานให้ ' + u.display_name); return t }
       case 'sm_api_create_ticket': return createTicket(a.p || {}, meUser());
       case 'sm_api_update_ticket': { const t = find(a.p_id); Object.assign(t, a.p || {}); if (t.cost === '') t.cost = null; t.updated_at = iso(Date.now()); addEv(t, 'edit', { message: '' }); return t }
       case 'sm_api_delete_ticket': { const t = find(a.p_id); st.tickets = st.tickets.filter(x => x !== t); return { ok: true } }
