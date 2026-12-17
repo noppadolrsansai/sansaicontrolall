@@ -10,7 +10,7 @@
  *       Execute as: Me   ·   Who has access: Anyone
  *  5) คัดลอก Web app URL (ลงท้าย /exec) ไปใส่ CFG.gas ใน index.html แล้วนำเว็บขึ้นใหม่
  *  6) ถ้าแก้โค้ดภายหลัง: Deploy > Manage deployments > ✏️ > Version: New version > Deploy (URL เดิม)
- *     (การเพิ่มรูปใบแจ้งซ่อม kind=form ต้องทำขั้นตอนนี้ 1 ครั้ง รูปใบแจ้งซ่อมจึงจะอัปโหลดได้)
+ *     (การเพิ่ม kind=form และ kind=procure (รูป/PDF ของพัสดุ) ต้องทำขั้นตอนนี้ 1 ครั้งจึงจะอัปโหลดได้)
  *
  * ความปลอดภัย
  *  - ทุกคำขอต้องแนบ token ของผู้ใช้ที่ล็อกอินในระบบงานซ่อม สคริปต์เรียก sm_api_check_upload ของฐานข้อมูล
@@ -22,7 +22,7 @@ var SUPABASE_URL = 'https://xfqhyuxljqvgemrjpain.supabase.co';
 var SUPABASE_KEY = 'sb_publishable_ZGfRgY1CDgPzB0gysbj8Zg_Dt2WclES';
 var ROOT_FOLDER_ID = '1xviW-EYijkZTemLTnl1MgPNWiNumuZ8o';
 var MAX_BYTES = 8 * 1024 * 1024;
-var KIND_FOLDER = { before: 'ก่อนซ่อม', after: 'หลังซ่อม', form: 'ใบแจ้งซ่อม' };
+var KIND_FOLDER = { before: 'ก่อนซ่อม', after: 'หลังซ่อม', form: 'ใบแจ้งซ่อม', procure: 'พัสดุ' };
 
 function doPost(e) {
   try {
@@ -30,7 +30,9 @@ function doPost(e) {
     if (req.action !== 'upload') return out_({ ok: false, error: 'bad action' });
     if (!KIND_FOLDER.hasOwnProperty(req.kind)) return out_({ ok: false, error: 'ประเภทรูปไม่ถูกต้อง' });
     if (!/^[0-9a-f-]{36}$/i.test(String(req.ticket || ''))) return out_({ ok: false, error: 'เลขใบงานไม่ถูกต้อง' });
-    if (!/^image\/(jpeg|png|webp)$/.test(String(req.mime || ''))) return out_({ ok: false, error: 'รับเฉพาะไฟล์รูป' });
+    // รูป (jpeg/png/webp) ใช้ได้ทุกประเภท · PDF ใช้ได้เฉพาะไฟล์พัสดุ (kind=procure)
+    var okMime = /^image\/(jpeg|png|webp)$/.test(String(req.mime || '')) || (req.kind === 'procure' && req.mime === 'application/pdf');
+    if (!okMime) return out_({ ok: false, error: req.kind === 'procure' ? 'รับเฉพาะรูปหรือไฟล์ PDF' : 'รับเฉพาะไฟล์รูป' });
     if (!req.data) return out_({ ok: false, error: 'ไม่มีข้อมูลรูป' });
 
     var ticketNo = checkUpload_(req.token, req.ticket, req.kind);   // โยน error ถ้าไม่มีสิทธิ์
@@ -43,7 +45,7 @@ function doPost(e) {
     try { folder = sub_(sub_(DriveApp.getFolderById(ROOT_FOLDER_ID), ticketNo), KIND_FOLDER[req.kind]); }
     finally { lock.releaseLock(); }
 
-    var ext = req.mime === 'image/png' ? '.png' : req.mime === 'image/webp' ? '.webp' : '.jpg';
+    var ext = req.mime === 'application/pdf' ? '.pdf' : req.mime === 'image/png' ? '.png' : req.mime === 'image/webp' ? '.webp' : '.jpg';
     var base = String(req.name || 'photo').replace(/\.\w+$/, '').replace(/[^\w.\-ก-๙]/g, '_').slice(0, 60) || 'photo';
     var name = Utilities.formatDate(new Date(), 'Asia/Bangkok', 'yyyyMMdd_HHmmss') + '_' + base + ext;
     var file = folder.createFile(Utilities.newBlob(bytes, req.mime, name));
