@@ -1233,23 +1233,24 @@ const PSTEP={pending:'อยู่ระหว่างดำเนินกา�
 const PKIND={parts:'รออะไหล่/จัดซื้อ',outsource:'ส่งซ่อมภายนอก'};
 const PFLOW={parts:['pending','requested','ordered','awaiting','received'],outsource:['pending','sent','returned']};
 const pDone=p=>p.step==='received'||p.step==='returned';
+const pLive=p=>{const t=(S.tickets||[]).find(x=>x.id===p.ticket_id);return !!t&&['waiting_parts','outsourced'].includes(t.status)}; /* ใบงานยังอยู่ขั้นรออะไหล่/ส่งซ่อมภายนอก (ช่างเริ่มซ่อมต่อแล้วถือว่าพัสดุเสร็จหน้าที่) */
 const pFind=id=>(S.procure||[]).find(p=>p.ticket_id===id);
 const canProc=()=>!!S.me&&['procurement','admin','coordinator'].includes(S.me.role);
 const pCost=()=>!!S.me&&['procurement','admin','coordinator','executive'].includes(S.me.role);
 const bkkToday=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Bangkok'});
-const pOverdue=p=>!!p.expected_date&&!pDone(p)&&String(p.expected_date).slice(0,10)<bkkToday();
-const procOpen=()=>(S.procure||[]).filter(p=>!pDone(p)&&S.tickets.some(t=>t.id===p.ticket_id&&!ENDST.includes(t.status))).length;
+const pOverdue=p=>!!p.expected_date&&!pDone(p)&&pLive(p)&&String(p.expected_date).slice(0,10)<bkkToday();
+const procOpen=()=>(S.procure||[]).filter(p=>!pDone(p)&&pLive(p)).length;
 const baht=n=>Number(n).toLocaleString('th-TH')+' บาท';
 const pHint=t=>{if(!t.proc_step||!['waiting_parts','outsourced'].includes(t.status))return'';const ok=t.proc_step==='received'||t.proc_step==='returned';return`<div class="jn ${ok?'dn':''}">${ok?(t.status==='waiting_parts'?'อะไหล่ถึงแล้ว กดเริ่มซ่อมได้':'ร้านส่งคืนแล้ว กดรับคืนเพื่อเริ่มซ่อมได้'):'พัสดุ: '+(PSTEP[t.proc_step]||'')+(t.proc_eta?' · ครบกำหนด '+fd(t.proc_eta):'')}</div>`};
 function pSec(t){const p=S.D&&S.D.t.id===t.id?S.D.pr:null;if(!p)return'';const par=p.kind==='parts',ci=PFLOW[p.kind].indexOf(p.step),kv=(k,v)=>v?`<dt>${k}</dt><dd>${v}</dd>`:'';
- return`<section class="sec"><h4>พัสดุ · ${PKIND[p.kind]}</h4><div class="jp" style="--c:${par?'#c4320a':'#475467'};margin:2px 0 12px" aria-hidden="true">${PFLOW[p.kind].map((s,i)=>`<i class="${i<=ci?'on':''}"></i>`).join('')}</div><dl class="kv"><dt>ความคืบหน้า</dt><dd><b>${PSTEP[p.step]}</b></dd>${kv('เลขที่ PO',esc(p.po_no))}${kv(par?'ร้านค้า':'ส่งซ่อมที่',esc(p.vendor))}${kv('รายการ',esc(p.items))}${p.expected_date&&!pDone(p)?`<dt>วันที่ครบกำหนด</dt><dd style="${pOverdue(p)?'color:var(--err);font-weight:500':''}">${fd(p.expected_date)}${pOverdue(p)?' (เกินกำหนด)':''}</dd>`:''}${pDone(p)?kv('รับของเมื่อ',fdt(p.received_at)):''}${pCost()?kv('ราคาประเมิน',p.est_cost!=null?baht(p.est_cost):'')+kv('ค่าใช้จ่ายจริง',p.cost!=null?baht(p.cost):''):''}${kv('หมายเหตุ',esc(p.note))}${kv('อัปเดตล่าสุด',p.updated_by_name?esc(p.updated_by_name)+' · '+fdt(p.updated_at):'')}</dl></section>`}
+ return`<section class="sec"><h4>พัสดุ · ${PKIND[p.kind]}</h4><div class="jp" style="--c:${par?'#c4320a':'#475467'};margin:2px 0 12px" aria-hidden="true">${PFLOW[p.kind].map((s,i)=>`<i class="${i<=ci?'on':''}"></i>`).join('')}</div><dl class="kv"><dt>ความคืบหน้า</dt><dd><b>${PSTEP[p.step]}</b></dd>${kv('เลขที่ PR',esc(p.pr_no))}${kv('เลขที่ PO',esc(p.po_no))}${kv(par?'ร้านค้า':'ส่งซ่อมที่',esc(p.vendor))}${kv('รายการ',esc(p.items))}${p.expected_date&&!pDone(p)?`<dt>วันที่ครบกำหนด</dt><dd style="${pOverdue(p)?'color:var(--err);font-weight:500':''}">${fd(p.expected_date)}${pOverdue(p)?' (เกินกำหนด)':''}</dd>`:''}${pDone(p)?kv('รับของเมื่อ',fdt(p.received_at)):''}${pCost()?kv('ราคาประเมิน',p.est_cost!=null?baht(p.est_cost):'')+kv('ค่าใช้จ่ายจริง',p.cost!=null?baht(p.cost):''):''}${kv('หมายเหตุ',esc(p.note))}${kv('อัปเดตล่าสุด',p.updated_by_name?esc(p.updated_by_name)+' · '+fdt(p.updated_at):'')}</dl></section>`}
 function procDlg(t){
  const p=pFind(t.id);if(!p){toast('งานนี้ไม่อยู่ในขั้นรออะไหล่หรือส่งซ่อมภายนอก',1);return}
  const par=p.kind==='parts',req='<span style="color:var(--err)"> *</span>',nv=x=>x==null?'':x;
  const d=dlg(`ข้อมูลพัสดุ · ${esc(t.no)}`,
   `<p class="sm mut" style="margin:0 0 10px">${esc(t.title)} · ${PKIND[p.kind]}</p>
   <div class="f"><label class="l" for="ps">ความคืบหน้า</label><select id="ps">${PFLOW[p.kind].map(s=>`<option value="${s}" ${p.step===s?'selected':''}>${PSTEP[s]}</option>`).join('')}</select><div class="sm mut" id="psh" style="margin-top:4px"></div></div>
-  ${par?`<div class="f"><label class="l" for="ppo">เลขที่ PO (ใบสั่งซื้อ)</label><input id="ppo" maxlength="60" value="${esc(p.po_no)}"></div>`:''}
+  ${par?`<div class="g2"><div class="f"><label class="l" for="ppr">เลขที่ PR (ใบขอซื้อ)</label><input id="ppr" maxlength="60" value="${esc(p.pr_no)}"></div><div class="f"><label class="l" for="ppo">เลขที่ PO (ใบสั่งซื้อ)</label><input id="ppo" maxlength="60" value="${esc(p.po_no)}"></div></div>`:''}
   <div class="f"><label class="l" for="pv">${par?'ร้านค้า/ผู้ขาย':'ส่งซ่อมที่ (ร้าน/บริษัท)'}<span id="pvr"></span></label><input id="pv" maxlength="200" value="${esc(p.vendor)}"></div>
   <div class="f"><label class="l" for="pi">${par?'รายการอะไหล่/วัสดุ':'รายการที่ส่งซ่อม/อาการ'}</label><textarea id="pi" maxlength="500" style="min-height:64px">${esc(p.items)}</textarea></div>
   <div class="f"><label class="l">วันที่ครบกำหนด</label>${dateField('pe',p.expected_date,'เลือกวันที่ครบกำหนด')}</div>
@@ -1261,7 +1262,7 @@ function procDlg(t){
  d.q('#ps').onchange=hint;hint();
  d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{
   const b={step:d.q('#ps').value,vendor:d.q('#pv').value,items:d.q('#pi').value,expected_date:d.q('#pe').value,est_cost:d.q('#pc1').value,cost:d.q('#pc2').value,note:d.q('#pn').value};
-  if(par){b.po_no=d.q('#ppo').value}
+  if(par){b.pr_no=d.q('#ppr').value;b.po_no=d.q('#ppo').value}
   await call('sm_api_procure_save',{p_id:t.id,p:b});d.close();toast('บันทึกข้อมูลพัสดุแล้ว');await load();if(S.open&&S.D&&S.D.t.id===t.id)await reloadT();if(curNav()!=='new')paintView()})}
 const PELIG=['accepted','inspecting','in_progress','waiting_parts','outsourced'];
 let psq='';
@@ -1292,19 +1293,19 @@ function procSearchPaint(v){
 let ptab='todo';
 function vProc(v){
  const rows=(S.procure||[]).map(p=>({p,t:S.tickets.find(t=>t.id===p.ticket_id)})).filter(x=>x.t);
- const G=[['todo','รอดำเนินการ',x=>x.p.step==='pending'&&!ENDST.includes(x.t.status)],['doing','กำลังดำเนินการ',x=>x.p.step!=='pending'&&!pDone(x.p)&&!ENDST.includes(x.t.status)],['done','ได้รับแล้ว',x=>pDone(x.p)],['all','ทั้งหมด',()=>true]];
- const cur=G.find(g=>g[0]===ptab)||G[0],od=rows.filter(x=>pOverdue(x.p)&&!ENDST.includes(x.t.status)).length;
+ const G=[['todo','รอดำเนินการ',x=>x.p.step==='pending'&&pLive(x.p)],['doing','กำลังดำเนินการ',x=>x.p.step!=='pending'&&!pDone(x.p)&&pLive(x.p)],['done','เสร็จสิ้น',x=>pDone(x.p)||!pLive(x.p)],['all','ทั้งหมด',()=>true]];
+ const cur=G.find(g=>g[0]===ptab)||G[0],od=rows.filter(x=>pOverdue(x.p)).length;
  const eta=x=>x.p.expected_date?String(x.p.expected_date).slice(0,10):'9999';
  const list=rows.filter(cur[2]).sort(cur[0]==='done'?(a,b)=>new Date(b.p.updated_at)-new Date(a.p.updated_at):(a,b)=>(pOverdue(b.p)-pOverdue(a.p))||eta(a).localeCompare(eta(b))||new Date(a.p.created_at)-new Date(b.p.created_at)).slice(0,80);
- const card=({p,t})=>{const ci=PFLOW[p.kind].indexOf(p.step),c=p.kind==='parts'?'#c4320a':'#475467',ref=p.po_no?'PO '+p.po_no:'';
+ const card=({p,t})=>{const ci=PFLOW[p.kind].indexOf(p.step),c=p.kind==='parts'?'#c4320a':'#475467',ref=p.po_no?'PO '+p.po_no:p.pr_no?'PR '+p.pr_no:'';
   return`<article class="jc" style="--c:${c}" data-id="${t.id}" tabindex="0" role="button" aria-label="เปิดใบงาน ${esc(t.no)}">
-  <div class="row" style="gap:6px"><span class="sm mut">${esc(t.no)}</span><span class="chip" style="--c:${c}">${PKIND[p.kind]}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${pOverdue(p)?'<span class="chip" style="--c:#b42318">เกินกำหนดรับของ</span>':''}</div>
+  <div class="row" style="gap:6px"><span class="sm mut">${esc(t.no)}</span><span class="chip" style="--c:${c}">${PKIND[p.kind]}</span>${t.priority==='urgent'||t.priority==='high'?`<span class="chip" style="--c:${t.priority==='urgent'?'#b42318':'#b54708'}">${PRI[t.priority]}</span>`:''}${pOverdue(p)?'<span class="chip" style="--c:#b42318">เกินกำหนด</span>':''}</div>
   <h3 class="jt">${esc(t.title)}</h3>
   <div class="jl">${ic('pin',14)}<span>${esc(t.location||'ไม่ระบุสถานที่')}${t.asset?' · '+esc(t.asset):''}</span></div>
   ${p.items?`<div class="jn" style="color:var(--ink2)">รายการ: ${esc(p.items)}</div>`:`<div class="jn">ช่างยังไม่ระบุรายการ${t.parts_note?': '+esc(t.parts_note):''}</div>`}
   <div class="jp" aria-hidden="true">${PFLOW[p.kind].map((s,i)=>`<i class="${i<=ci?'on':''}${i===ci&&!pDone(p)?' live':''}"></i>`).join('')}</div>
   <div class="sm"><b>${PSTEP[p.step]}</b>${p.vendor?' · '+esc(p.vendor):''}${ref?' · '+esc(ref):''}</div>
-  <div class="jf"><span class="dd ${pOverdue(p)?'od':''}">${ic('clock',14)}${pDone(p)?'รับแล้ว '+fdt(p.received_at):p.expected_date?'ครบกำหนด '+fd(p.expected_date):'เข้าคิว '+ago(p.created_at)}</span><span class="sp"></span>${canProc()&&!ENDST.includes(t.status)?`<button class="btn p s" data-pa="${t.id}">${ic('edit',16)}บันทึก/อัปเดต</button>`:''}</div></article>`};
+  <div class="jf"><span class="dd ${pOverdue(p)?'od':''}">${ic('clock',14)}${pDone(p)?'รับแล้ว '+fdt(p.received_at):p.expected_date?'ครบกำหนด '+fd(p.expected_date):'เข้าคิว '+ago(p.created_at)}</span><span class="sp"></span>${canProc()&&pLive(p)?`<button class="btn p s" data-pa="${t.id}">${ic('edit',16)}บันทึก/อัปเดต</button>`:''}</div></article>`};
  v.innerHTML=`<div class="vh"><h1>งานพัสดุ</h1><span class="mut sm">รออะไหล่/จัดซื้อ และส่งซ่อมภายนอก${od?` · <b style="color:var(--err)">เกินกำหนด ${od}</b>`:''}</span><div class="sp"></div><button class="btn s" id="pr">${ic('refresh',16)}รีเฟรช</button></div>
  ${canProc()?procSearchHtml():''}<div class="jtabs" role="tablist" aria-label="กรองงานพัสดุ">${G.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-pt="${g[0]}">${g[1]} <span class="n">${rows.filter(g[2]).length}</span></button>`).join('')}</div>
  ${list.length?`<div class="jg">${list.map(card).join('')}</div>`:`<div class="empty">${ic('inbox')}<p>${rows.length?'ไม่มีงานในกลุ่มนี้':'ยังไม่มีงานที่รออะไหล่หรือส่งซ่อมภายนอก'}</p></div>`}`;

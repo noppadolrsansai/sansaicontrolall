@@ -157,7 +157,7 @@ const DEMO = (() => {
     const now = iso(Date.now()); r.received_at = (r.step === 'received' || r.step === 'returned') ? (o.received_at || now) : null; r.updated_at = now; r.updated_by = meUser().id; r.updated_by_name = meUser().display_name;
     st.procure[t.id] = r; if (r.vendor) t.vendor = r.vendor; if (r.items) t.parts_note = r.items; t.updated_at = now;
     if (r.step !== o.step || r.expected_date !== o.expected_date || r.po_no !== o.po_no || r.pr_no !== o.pr_no || r.vendor !== o.vendor) {
-      const msg = 'พัสดุ: ' + PSTEP[r.step] + (r.po_no ? ' · PO ' + r.po_no : '') + (r.vendor ? ' · ' + r.vendor : '');
+      const msg = 'พัสดุ: ' + PSTEP[r.step] + (r.pr_no ? ' · PR ' + r.pr_no : '') + (r.po_no ? ' · PO ' + r.po_no : '') + (r.vendor ? ' · ' + r.vendor : '');
       addEv(t, 'procure', { message: msg }); notify(t, 'procure', msg);
     }
     return r;
