@@ -242,7 +242,7 @@ const DEMO = (() => {
         if (!(isAdm || (x && role === 'technician' && x.lead_id === meUser().id))) throw new Error('เฉพาะผู้ดูแลระบบ ผู้ประสานงาน หรือหัวหน้าทีม (หัวหน้าทีมจัดการได้เฉพาะสมาชิก)');
         const mem = Array.from(new Set(p.members || []));
         if (isAdm) { const nm = String(p.name || '').trim(); if (nm.length < 2) throw new Error('กรุณาตั้งชื่อทีมอย่างน้อย 2 ตัวอักษร'); if (st.teams.some(y => y !== x && y.name.trim().toLowerCase() === nm.toLowerCase())) throw new Error('มีทีมชื่อนี้อยู่แล้ว');
-          if (!x) { x = { id: 'd-tm' + (100 + (++st.wid)), members: [] }; st.teams.push(x) } if (!p.lead_id) throw new Error('ทีมต้องมีหัวหน้า 1 คน กรุณาเลือกหัวหน้าทีม'); x.name = nm; x.lead_id = p.lead_id; x.active = p.active !== false }
+          if (!x) { x = { id: 'd-tm' + (100 + (++st.wid)), members: [] }; st.teams.push(x) } x.name = nm; x.lead_id = p.lead_id || null; x.active = p.active !== false }
         if (x.lead_id && !mem.includes(x.lead_id)) mem.push(x.lead_id);
         if (!x.active && st.tickets.some(t => t.team_id === x.id && OPEN(t.status))) throw new Error('ทีมนี้ยังมีงานค้าง กรุณาย้ายงานไปทีมอื่นก่อนปิดทีม');
         x.members = mem; st.tickets.forEach(t => { if (t.team_id === x.id && t.assigned_to && !mem.includes(t.assigned_to) && OPEN(t.status)) { t.assigned_to = null; t.assignee_name = null } }); return teamJ(x) }

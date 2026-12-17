@@ -1166,7 +1166,7 @@ function teamPersonDlg(t){
 function vTeams(v){
  const ts=S.teams||[],adm=isCo(),op=t=>!['closed','unrepairable'].includes(t.status);
  v.innerHTML=`<div class="vh"><h1>ทีม</h1><span class="mut sm">${ts.length?ts.length+' ทีม':''}</span><div class="sp"></div>${adm?`<button class="btn p" id="tn">${ic('plus')}เพิ่มทีม</button>`:''}</div>
- <p class="sm mut" style="max-width:68ch;margin-bottom:14px">แจกงานให้ทีมแล้ว สมาชิกทุกคนในทีมจะเห็นและทำงานนั้นร่วมกัน สมาชิกคนใดก็กด “รับงาน” หรือโอนงานได้เองทันที ไม่ต้องรอหัวหน้า ทุกทีมมีหัวหน้า 1 คนเป็นผู้คุม (จัดการสมาชิก ย้อนสถานะ และได้รับแจ้งเมื่อมีการโอนงาน)</p>
+ <p class="sm mut" style="max-width:68ch;margin-bottom:14px">แจกงานให้ทีมแล้ว สมาชิกทุกคนในทีมจะเห็นและทำงานนั้นร่วมกัน สมาชิกคนใดก็กด “รับงาน” หรือโอนงานได้เองทันที ไม่ต้องรอหัวหน้า ทีมมีหัวหน้าได้ 1 คนเป็นผู้คุม (จัดการสมาชิก ย้อนสถานะ และได้รับแจ้งเมื่อมีการโอนงาน)</p>
  ${ts.length?`<div class="tg">${ts.map(x=>{const tk=S.tickets.filter(t=>t.team_id===x.id&&op(t)).sort((a,b)=>new Date(b.updated_at)-new Date(a.updated_at)),canEd=adm||x.lead_id===S.me.id;
   return `<article class="tcard"><div class="row" style="gap:8px"><h3>${esc(x.name)}</h3>${x.active?'':'<span class="chip" style="--c:#667085">ปิดใช้งาน</span>'}${x.mine?'<span class="chip" style="--c:#175cd3">ทีมของฉัน</span>':''}<div class="sp"></div>${canEd?`<button class="btn s" data-te="${x.id}">${ic('edit',16)}${adm?'แก้ไขทีม':'จัดการสมาชิก'}</button>`:''}</div>
   <div class="sm"><span class="mut">หัวหน้าทีม</span> <b>${esc(x.lead_name||'ยังไม่กำหนด')}</b></div>
@@ -1179,13 +1179,13 @@ function vTeams(v){
 function teamDlg(x){
  const adm=isCo(),cur=new Set((x?x.members:[]).map(m=>m.id)),techs=(S.techs||[]).slice().sort((a,b)=>a.display_name.localeCompare(b.display_name,'th'));
  const d=dlg(x?(adm?'แก้ไขทีม':'จัดการสมาชิก · '+esc(x.name)):'เพิ่มทีม',
-  `${adm?`<div class="f"><label class="l" for="tnm">ชื่อทีม *</label><input id="tnm" maxlength="60" value="${esc(x?x.name:'')}" placeholder="เช่น ทีมแอร์และระบบไฟ" autocomplete="off"></div><div class="f"><label class="l" for="tld">หัวหน้าทีม (1 คน) *</label><select id="tld"><option value="">— เลือกหัวหน้าทีม —</option>${techs.map(k=>`<option value="${k.id}" ${x&&x.lead_id===k.id?'selected':''}>${esc(k.display_name)}</option>`).join('')}</select></div>`:`<p class="sm mut" style="margin-bottom:8px">การเปลี่ยนชื่อทีมหรือเปลี่ยนหัวหน้าให้ผู้ดูแลระบบหรือผู้ประสานงานทำ คุณจัดการสมาชิกของทีมได้</p>`}
+  `${adm?`<div class="f"><label class="l" for="tnm">ชื่อทีม *</label><input id="tnm" maxlength="60" value="${esc(x?x.name:'')}" placeholder="เช่น ทีมแอร์และระบบไฟ" autocomplete="off"></div><div class="f"><label class="l" for="tld">หัวหน้าทีม (1 คน) <span class="mut sm">ยังไม่กำหนดได้ แล้วกลับมาเลือกภายหลัง</span></label><select id="tld"><option value="">— ยังไม่กำหนดหัวหน้า —</option>${techs.map(k=>`<option value="${k.id}" ${x&&x.lead_id===k.id?'selected':''}>${esc(k.display_name)}</option>`).join('')}</select></div>`:`<p class="sm mut" style="margin-bottom:8px">การเปลี่ยนชื่อทีมหรือเปลี่ยนหัวหน้าให้ผู้ดูแลระบบหรือผู้ประสานงานทำ คุณจัดการสมาชิกของทีมได้</p>`}
   <div class="f"><span class="l">สมาชิกทีม (เลือกจากช่างในระบบ)</span><div class="tpk" id="tmm">${techs.length?techs.map(k=>`<label class="tp"><input type="checkbox" value="${k.id}" ${cur.has(k.id)?'checked':''}><span style="flex:1;min-width:0"><span class="tn">${esc(k.display_name)}</span><span class="tm">${k.department?esc(k.department):'ช่าง'}</span></span></label>`).join(''):'<p class="mut">ยังไม่มีช่างที่ใช้งานอยู่ในระบบ</p>'}</div></div>
   ${adm&&x?`<label class="row" style="gap:8px;margin-top:8px"><input type="checkbox" id="tac" ${x.active?'checked':''}> เปิดใช้งานทีมนี้</label>`:''}`,
   `<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">บันทึก</button>`);
  d.style.width='min(560px,calc(100vw - 24px))';
  d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{const mem=[...d.querySelectorAll('#tmm input:checked')].map(i=>i.value),p={id:x?x.id:null,members:mem};
-  if(adm){p.name=d.q('#tnm').value.trim();p.lead_id=d.q('#tld').value||null;if(!p.lead_id)throw new Error('ทีมต้องมีหัวหน้า 1 คน กรุณาเลือกหัวหน้าทีม');p.active=x?d.q('#tac').checked:true;if(p.name.length<2)throw new Error('กรุณาตั้งชื่อทีมอย่างน้อย 2 ตัวอักษร')}
+  if(adm){p.name=d.q('#tnm').value.trim();p.lead_id=d.q('#tld').value||null;p.active=x?d.q('#tac').checked:true;if(p.name.length<2)throw new Error('กรุณาตั้งชื่อทีมอย่างน้อย 2 ตัวอักษร')}
   await call('sm_api_save_team',{p});d.close();toast('บันทึกทีมแล้ว');await load();paintView()})}
 function assignDlg(t){
  if(!t)return;

@@ -1,0 +1,1 @@
+-- sm_20: ไม่บังคับกำหนดหัวหน้าทีมตอนสร้างทีม (sm_teams.lead_id เป็น NULL ได้) · Applied to xfqhyuxljqvgemrjpain (2026-12-17)
