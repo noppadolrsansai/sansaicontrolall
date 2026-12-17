@@ -1082,6 +1082,7 @@ function actionsFor(t){
   if(S.me.role==='technician'&&!['closed','unrepairable'].includes(st))A.push({k:'xf',label:'โอนงาน',icon:'route',run:()=>transferDlg(t)});
  }
  if(canProc()&&pFind(t.id)&&!ENDST.includes(st))A.push({k:'proc',label:'บันทึกข้อมูลพัสดุ',icon:'edit',run:()=>procDlg(t)});
+ if(canProc()&&PELIG.includes(st)){if(st!=='waiting_parts')A.push({k:'pw',label:'เปลี่ยนเป็นรออะไหล่',icon:'inbox',run:()=>procStartDlg(t,'parts')});if(st!=='outsourced')A.push({k:'po',label:'เปลี่ยนเป็นส่งซ่อมภายนอก',icon:'route',run:()=>procStartDlg(t,'outsource')})}
  if(canClose()&&['in_progress','outsourced','ready_return'].includes(st)){const c={k:'close',label:'ปิดงาน',icon:'checks',run:()=>statusDlg(t,'closed')};if(t.resolution||st==='ready_return')A.unshift(c);else A.push(c)}
  return A}
 /* หน้าต่างบันทึกผลตรวจสอบ (ตามแบบ: สิ่งที่ตรวจพบ/สาเหตุ/ข้อเสนอแนะ/ความรุนแรง/ประเมิน/สถานะถัดไป/รูปภาพ) */
@@ -1260,6 +1261,32 @@ function procDlg(t){
   const b={step:d.q('#ps').value,vendor:d.q('#pv').value,items:d.q('#pi').value,expected_date:d.q('#pe').value,est_cost:d.q('#pc1').value,cost:d.q('#pc2').value,note:d.q('#pn').value};
   if(par){b.pr_no=d.q('#ppr').value;b.po_no=d.q('#ppo').value}
   await call('sm_api_procure_save',{p_id:t.id,p:b});d.close();toast('บันทึกข้อมูลพัสดุแล้ว');await load();if(S.open&&S.D&&S.D.t.id===t.id)await reloadT();if(curNav()!=='new')paintView()})}
+const PELIG=['accepted','inspecting','in_progress','waiting_parts','outsourced'];
+let psq='';
+function procStartDlg(t,kind){
+ const par=kind==='parts';
+ const d=dlg(`${par?'เปลี่ยนเป็นรออะไหล่/จัดซื้อ':'เปลี่ยนเป็นส่งซ่อมภายนอก'} · ${esc(t.no)}`,
+  `<p class="sm mut" style="margin:0 0 10px">${esc(t.title)}${t.location?' · '+esc(t.location):''}<br>สถานะปัจจุบัน: ${esc(stName(t.status))} · ระบบจะแจ้งช่าง/ทีมผู้รับผิดชอบและผู้ประสานงาน</p>
+  <div class="f"><label class="l" for="sti">${par?'รายการอะไหล่/วัสดุ':'รายการที่ส่งซ่อม/อาการ'} <span class="mut sm">(ไม่บังคับ กรอกภายหลังได้)</span></label><textarea id="sti" maxlength="500" style="min-height:64px">${esc(t.parts_note||'')}</textarea></div>
+  ${par?'':`<div class="f"><label class="l" for="stv">ส่งซ่อมที่ (ร้าน/บริษัท) <span class="mut sm">(ไม่บังคับ)</span></label><input id="stv" maxlength="200" value="${esc(t.vendor||'')}"></div>`}
+  <div class="f"><label class="l" for="stn">หมายเหตุ</label><input id="stn" maxlength="200"></div>`,
+  `<button class="btn" data-x>ยกเลิก</button><button class="btn p" id="ok">${ic('check',16)}ยืนยัน</button>`);
+ d.style.width='min(520px,calc(100vw - 24px))';
+ d.q('#ok').onclick=e=>act(e.currentTarget,async()=>{
+  await call('sm_api_procure_start',{p_id:t.id,p_kind:kind,p_items:d.q('#sti').value,p_vendor:d.q('#stv')?d.q('#stv').value:'',p_note:d.q('#stn').value});
+  d.close();toast(par?'เปลี่ยนเป็นรออะไหล่แล้ว':'เปลี่ยนเป็นส่งซ่อมภายนอกแล้ว');await load();if(S.open&&S.D&&S.D.t.id===t.id)await reloadT();if(curNav()!=='new')paintView();
+  const nt=S.tickets.find(x=>x.id===t.id);if(nt&&pFind(nt.id))procDlg(nt)})}
+function procSearchHtml(){return`<section class="sec" style="margin-bottom:16px"><label class="l" for="psq2">ค้นหาใบงานเพื่อส่งเข้าพัสดุ</label><input id="psq2" type="search" placeholder="พิมพ์เลขที่ใบงาน อาการ สถานที่ ครุภัณฑ์ หรือชื่อผู้แจ้ง" autocomplete="off" value="${esc(psq)}" style="width:100%"><div id="psr" aria-live="polite"></div></section>`}
+function procSearchPaint(v){
+ const box=$('#psr',v);if(!box)return;const q=psq.trim().toLowerCase();
+ if(!q){box.innerHTML='<p class="sm mut" style="margin:8px 0 0">ค้นหาใบงานที่ซ่อมอยู่ แล้วกดเปลี่ยนเป็น “รออะไหล่” หรือ “ส่งซ่อมภายนอก” ได้ทันที ไม่ต้องรอช่าง</p>';return}
+ const hit=S.tickets.filter(t=>!ENDST.includes(t.status)&&[t.no,t.title,t.location,t.asset,t.reporter_name,t.assignee_name,t.form_no].some(x=>String(x||'').toLowerCase().includes(q))).slice(0,15);
+ box.innerHTML=hit.length?`<div style="display:grid;gap:8px;margin-top:10px">${hit.map(t=>{const el=PELIG.includes(t.status),inP=!!pFind(t.id);
+  return`<div class="xf" style="display:grid;gap:4px"><div class="row" style="gap:6px"><b>${esc(t.no)}</b>${chip(t.status)}<span class="sm mut">${esc(t.assignee_name||'ยังไม่มอบหมาย')}</span></div><div>${esc(t.title)}</div><div class="sm mut">${esc(t.location||'')}${t.asset?' · '+esc(t.asset):''}</div>
+  <div class="row" style="gap:8px;margin-top:4px">${el?`${t.status!=='waiting_parts'?`<button class="btn s p" data-ps="parts" data-id="${t.id}">รออะไหล่/จัดซื้อ</button>`:''}${t.status!=='outsourced'?`<button class="btn s" data-ps="outsource" data-id="${t.id}">ส่งซ่อมภายนอก</button>`:''}`:`<span class="sm mut">ยังเปลี่ยนเป็นพัสดุไม่ได้ (ต้องรับเรื่องแล้วและยังซ่อมไม่เสร็จ)</span>`}${inP?`<button class="btn s" data-po="${t.id}">${ic('edit',16)}ข้อมูลพัสดุ</button>`:''}<button class="btn s" data-pv="${t.id}">เปิดใบงาน</button></div></div>`}).join('')}</div>`:'<p class="sm mut" style="margin:8px 0 0">ไม่พบใบงานที่ตรงกับคำค้น</p>';
+ $$('[data-ps]',box).forEach(b=>b.onclick=()=>{const t=S.tickets.find(x=>x.id===b.dataset.id);if(t)procStartDlg(t,b.dataset.ps)});
+ $$('[data-po]',box).forEach(b=>b.onclick=()=>{const t=S.tickets.find(x=>x.id===b.dataset.po);if(t)procDlg(t)});
+ $$('[data-pv]',box).forEach(b=>b.onclick=()=>openT(b.dataset.pv))}
 let ptab='todo';
 function vProc(v){
  const rows=(S.procure||[]).map(p=>({p,t:S.tickets.find(t=>t.id===p.ticket_id)})).filter(x=>x.t);
@@ -1277,9 +1304,10 @@ function vProc(v){
   <div class="sm"><b>${PSTEP[p.step]}</b>${p.vendor?' · '+esc(p.vendor):''}${ref?' · '+esc(ref):''}</div>
   <div class="jf"><span class="dd ${pOverdue(p)?'od':''}">${ic('clock',14)}${pDone(p)?'รับแล้ว '+fdt(p.received_at):p.expected_date?'คาดว่าจะได้รับ '+fd(p.expected_date):'เข้าคิว '+ago(p.created_at)}</span><span class="sp"></span>${canProc()&&!ENDST.includes(t.status)?`<button class="btn p s" data-pa="${t.id}">${ic('edit',16)}บันทึก/อัปเดต</button>`:''}</div></article>`};
  v.innerHTML=`<div class="vh"><h1>งานพัสดุ</h1><span class="mut sm">รออะไหล่/จัดซื้อ และส่งซ่อมภายนอก${od?` · <b style="color:var(--err)">เกินกำหนด ${od}</b>`:''}</span><div class="sp"></div><button class="btn s" id="pr">${ic('refresh',16)}รีเฟรช</button></div>
- <div class="jtabs" role="tablist" aria-label="กรองงานพัสดุ">${G.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-pt="${g[0]}">${g[1]} <span class="n">${rows.filter(g[2]).length}</span></button>`).join('')}</div>
+ ${canProc()?procSearchHtml():''}<div class="jtabs" role="tablist" aria-label="กรองงานพัสดุ">${G.map(g=>`<button role="tab" class="${g[0]===cur[0]?'on':''}" aria-selected="${g[0]===cur[0]}" data-pt="${g[0]}">${g[1]} <span class="n">${rows.filter(g[2]).length}</span></button>`).join('')}</div>
  ${list.length?`<div class="jg">${list.map(card).join('')}</div>`:`<div class="empty">${ic('inbox')}<p>${rows.length?'ไม่มีงานในกลุ่มนี้':'ยังไม่มีงานที่รออะไหล่หรือส่งซ่อมภายนอก'}</p></div>`}`;
  $$('[data-pt]',v).forEach(b=>b.onclick=()=>{ptab=b.dataset.pt;paintView()});
+ if($('#psq2',v)){const i=$('#psq2',v);i.oninput=()=>{psq=i.value;procSearchPaint(v)};procSearchPaint(v)}
  $('#pr').onclick=e=>act(e.currentTarget,async()=>{await load();paintView()});
  $$('.jc',v).forEach(c=>{c.onclick=e=>{if(e.target.closest('[data-pa]'))return;openT(c.dataset.id)};c.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===c){e.preventDefault();openT(c.dataset.id)}}});
  $$('[data-pa]',v).forEach(b=>b.onclick=e=>{e.stopPropagation();const t=S.tickets.find(x=>x.id===b.dataset.pa);if(t)procDlg(t)})}

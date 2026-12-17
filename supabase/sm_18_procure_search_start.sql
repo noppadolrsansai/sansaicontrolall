@@ -1,0 +1,7 @@
+-- sm_18: พัสดุค้นหาใบงานเองแล้วเปลี่ยนสถานะเป็น "รออะไหล่" / "ส่งซ่อมภายนอก" (ไม่ต้องรอช่าง)  · Applied to project xfqhyuxljqvgemrjpain (2026-12-17)
+--  - sm_h_see: เจ้าหน้าที่พัสดุเห็นใบงานทุกใบ (อ่านอย่างเดียว) เพื่อค้นหา
+--  - sm_api_procure_start(p_token,p_id,p_kind,p_items,p_vendor,p_note): p_kind = parts | outsource | release
+--      ทำได้เฉพาะ procurement/admin/coordinator · ใบงานต้องเป็นสถานะ accepted/inspecting/in_progress/waiting_parts/outsourced
+--      release = ยกเลิกกลับไปกำลังซ่อม (ได้เฉพาะเมื่อพัสดุยังไม่เริ่มดำเนินการ)
+--      ระบบบันทึกเหตุการณ์ และแจ้งเตือนช่าง/ทีม/ผู้ประสานงาน (trigger sm_trg_procure สร้างแถวพัสดุให้อัตโนมัติ)
+-- (โค้ดฟังก์ชันอยู่ใน Supabase > Database > Migrations: sm_18_procure_search_start และ sm_18b_procure_start_fix)

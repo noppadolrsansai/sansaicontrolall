@@ -162,9 +162,9 @@ const DEMO = (() => {
     }
     return r;
   }
-  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : role === 'technician' ? st.tickets.filter(t => mineT(m, t)) : role === 'procurement' ? st.tickets.filter(inProc) : st.tickets };
+  const visible = () => { const m = meUser(); return role === 'reporter' ? st.tickets.filter(t => t.reporter_id === m.id) : role === 'technician' ? st.tickets.filter(t => mineT(m, t)) : st.tickets };
   const CO = () => role === 'admin' || role === 'coordinator';
-  const canSee = t => CO() || t.reporter_id === meUser().id || (role === 'technician' && mineT(meUser(), t)) || (role === 'procurement' && inProc(t));
+  const canSee = t => CO() || t.reporter_id === meUser().id || (role === 'technician' && mineT(meUser(), t)) || role === 'procurement';
   const canWork = t => CO() || (role === 'technician' && mineT(meUser(), t));
   const techs = () => st.users.filter(u => u.role === 'technician' && u.status === 'active').map(u => { const mine = st.tickets.filter(t => t.assigned_to === u.id && OPEN(t.status)), by = {}; mine.forEach(t => { by[t.status] = (by[t.status] || 0) + 1 });
     return { id: u.id, display_name: u.display_name, department: u.department, open: mine.length, overdue: mine.filter(t => t.due_date && t.status !== 'ready_return' && new Date(t.due_date + 'T23:59:59') < Date.now()).length, by_status: by } });
@@ -222,6 +222,13 @@ const DEMO = (() => {
   function run(fn, a) {
     switch (fn) {
       case 'sm_api_bootstrap': return { me: meUser(), statuses: STAT.map(([key, name]) => ({ key, name })), categories: st.cats, tickets: visible().map(withProc), procure: ['admin', 'coordinator', 'procurement'].includes(role) ? procList() : [], teams: teamsFor(), techs: techs(), transfers: transfersFor(), users: role === 'admin' ? st.users : [] };
+      case 'sm_api_procure_start': { if (!['procurement', 'admin', 'coordinator'].includes(role)) throw new Error('เฉพาะเจ้าหน้าที่พัสดุ ผู้ประสานงาน หรือผู้ดูแลระบบ'); const t = find(a.p_id), me = meUser(), o = t.status;
+        if (!['parts', 'outsource', 'release'].includes(a.p_kind)) throw new Error('ประเภทไม่ถูกต้อง'); let ns, msg;
+        if (a.p_kind === 'release') { if (!['waiting_parts', 'outsourced'].includes(o)) throw new Error('งานนี้ไม่ได้อยู่ในขั้นรออะไหล่หรือส่งซ่อมภายนอก'); ns = 'in_progress'; msg = 'พัสดุ: ยกเลิกการรออะไหล่/ส่งซ่อมภายนอก กลับไปกำลังซ่อม' }
+        else { if (!['accepted', 'inspecting', 'in_progress', 'waiting_parts', 'outsourced'].includes(o)) throw new Error('ใบงานต้องรับเรื่องแล้วและยังซ่อมไม่เสร็จ จึงจะส่งเข้าขั้นพัสดุได้'); ns = a.p_kind === 'parts' ? 'waiting_parts' : 'outsourced'; msg = 'พัสดุ: ' + (a.p_kind === 'parts' ? 'เปลี่ยนเป็นรออะไหล่/จัดซื้อ' : 'เปลี่ยนเป็นส่งซ่อมภายนอก') + (a.p_note ? ' — ' + a.p_note : '') }
+        const it = String(a.p_items || '').trim(), vd = String(a.p_vendor || '').trim(); if (a.p_kind === 'outsource' && vd) t.vendor = vd; if (a.p_kind === 'parts' && it) t.parts_note = it;
+        t.status = ns; t.updated_at = iso(Date.now()); ensureProc(t); const pr = st.procure[t.id]; if (pr && a.p_kind !== 'release') { if (it) pr.items = it; if (vd) pr.vendor = vd }
+        addEv(t, 'status', { from_status: o, to_status: ns, message: msg }); notify(t, 'status', msg); return t }
       case 'sm_api_procure_save': return procSave(find(a.p_id), a.p || {});
       case 'sm_api_dashboard': return dash();
       case 'sm_api_notifs': { const m = meUser(), ids = new Set(visible().map(t => t.id)), items = st.notifs.filter(n => n.to ? n.to === m.id : (CO() || ids.has(n.ticket_id))).slice(0, 40); return { unread: items.filter(n => !n.read).length, items } }
