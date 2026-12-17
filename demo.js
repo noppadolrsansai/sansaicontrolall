@@ -134,8 +134,8 @@ const DEMO = (() => {
   const isLead = (uid, tid) => !!tid && st.teams.some(x => x.id === tid && x.active && x.lead_id === uid);
   const mineT = (m, t) => t.assigned_to === m.id || inTeam(m.id, t.team_id);
 /* ---- พัสดุ: งานที่รออะไหล่/ส่งซ่อมภายนอก ---- */
-  const PFLOW = { parts: ['pending', 'requested', 'ordered', 'received'], outsource: ['pending', 'sent', 'returned'] };
-  const PSTEP = { pending: 'รอดำเนินการ', requested: 'ขอซื้อแล้ว (PR)', ordered: 'สั่งซื้อแล้ว (PO)', received: 'ได้รับอะไหล่แล้ว พร้อมซ่อมต่อ', sent: 'ส่งซ่อมภายนอกแล้ว', returned: 'รับของคืนจากร้านแล้ว' };
+  const PFLOW = { parts: ['pending', 'requested', 'ordered', 'awaiting', 'received'], outsource: ['pending', 'sent', 'returned'] };
+  const PSTEP = { pending: 'อยู่ระหว่างดำเนินการ (ได้รับต้นเรื่องแล้ว)', requested: 'อยู่ระหว่างดำเนินการ (ระหว่างเสนอ)', ordered: 'อยู่ระหว่างดำเนินการ (ได้รับอนุมัติ)', awaiting: 'รออะไหล่', received: 'เสร็จสิ้นกระบวนการ', sent: 'ส่งซ่อมภายนอกแล้ว', returned: 'รับของคืนแล้ว' };
   const inProc = t => t.status === 'waiting_parts' || t.status === 'outsourced' || !!(st.procure && st.procure[t.id]);
   const withProc = t => { const p = st.procure && st.procure[t.id]; return { ...t, proc_step: p ? p.step : null, proc_eta: p ? p.expected_date : null } };
   function ensureProc(t) {
@@ -153,11 +153,11 @@ const DEMO = (() => {
     const r = { ...o, step: stp }, s = k => String(b[k] == null ? o[k] : b[k]).trim(), num = k => { if (!(k in b)) return o[k]; const v = String(b[k]).trim(); if (v === '') return null; const n = Number(v); if (isNaN(n)) throw new Error('ตัวเลขหรือวันที่ไม่ถูกต้อง'); if (n < 0) throw new Error('จำนวนเงินต้องไม่ติดลบ'); return n };
     r.pr_no = s('pr_no').slice(0, 60); r.po_no = s('po_no').slice(0, 60); r.vendor = s('vendor').slice(0, 200); r.items = s('items').slice(0, 500); r.note = s('note').slice(0, 500);
     r.est_cost = num('est_cost'); r.cost = num('cost'); if ('expected_date' in b) r.expected_date = String(b.expected_date || '').trim() || null;
-    if ((r.step === 'ordered' || r.step === 'sent') && !r.vendor) throw new Error('กรุณาระบุร้านค้า/ผู้ให้บริการ');
+    if ((r.step === 'ordered' || r.step === 'awaiting' || r.step === 'sent') && !r.vendor) throw new Error('กรุณาระบุร้านค้า/ผู้ให้บริการ');
     const now = iso(Date.now()); r.received_at = (r.step === 'received' || r.step === 'returned') ? (o.received_at || now) : null; r.updated_at = now; r.updated_by = meUser().id; r.updated_by_name = meUser().display_name;
     st.procure[t.id] = r; if (r.vendor) t.vendor = r.vendor; if (r.items) t.parts_note = r.items; t.updated_at = now;
     if (r.step !== o.step || r.expected_date !== o.expected_date || r.po_no !== o.po_no || r.pr_no !== o.pr_no || r.vendor !== o.vendor) {
-      const msg = 'พัสดุ: ' + PSTEP[r.step] + (r.pr_no ? ' · PR ' + r.pr_no : '') + (r.po_no ? ' · PO ' + r.po_no : '') + (r.vendor ? ' · ' + r.vendor : '');
+      const msg = 'พัสดุ: ' + PSTEP[r.step] + (r.po_no ? ' · PO ' + r.po_no : '') + (r.vendor ? ' · ' + r.vendor : '');
       addEv(t, 'procure', { message: msg }); notify(t, 'procure', msg);
     }
     return r;
