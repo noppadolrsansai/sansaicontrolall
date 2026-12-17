@@ -1,0 +1,1 @@
+-- sm_19: ผู้ประสานงานสร้าง/แก้ไขทีมได้เหมือนผู้ดูแลระบบ (sm_api_save_team) · Applied to xfqhyuxljqvgemrjpain (2026-12-17)

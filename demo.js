@@ -238,8 +238,8 @@ const DEMO = (() => {
       case 'sm_api_move_ticket': { const t = move(findW(a.p_id), a.p_status, a.p_note, a.p); if (a.p_sort != null) t.sort_key = a.p_sort; return t }
       case 'sm_api_assign_ticket': { if (!CO()) throw new Error('เฉพาะผู้ดูแลระบบหรือผู้ประสานงาน'); const t = find(a.p_id), u = a.p_tech ? user(a.p_tech) : null, old = t.assigned_to; if (old && old !== (u && u.id)) notify(t, 'assign', 'งาน ' + t.no + ' ถูกเปลี่ยนช่างโดย ' + meUser().display_name, old); cancelXf(t); const dropT = !!(t.team_id && u && !inTeam(u.id, t.team_id)); if (dropT) t.team_id = null; t.assigned_to = u ? u.id : null; t.assignee_name = u ? u.display_name : null; t.updated_at = iso(Date.now());
         addEv(t, 'assign', { message: u ? 'มอบหมายให้ ' + u.display_name + (dropT ? ' (ถอดงานออกจากทีม)' : '') : 'ยกเลิกการมอบหมาย' }); if (u) notify(t, 'assign', 'มอบหมายงานให้ ' + u.display_name); return t }
-      case 'sm_api_save_team': { const p = a.p || {}; let x = p.id && st.teams.find(y => y.id === p.id); const isAdm = role === 'admin';
-        if (!(isAdm || (x && role === 'technician' && x.lead_id === meUser().id))) throw new Error('เฉพาะผู้ดูแลระบบ หรือหัวหน้าทีม (เฉพาะการจัดการสมาชิก)');
+      case 'sm_api_save_team': { const p = a.p || {}; let x = p.id && st.teams.find(y => y.id === p.id); const isAdm = CO();
+        if (!(isAdm || (x && role === 'technician' && x.lead_id === meUser().id))) throw new Error('เฉพาะผู้ดูแลระบบ ผู้ประสานงาน หรือหัวหน้าทีม (หัวหน้าทีมจัดการได้เฉพาะสมาชิก)');
         const mem = Array.from(new Set(p.members || []));
         if (isAdm) { const nm = String(p.name || '').trim(); if (nm.length < 2) throw new Error('กรุณาตั้งชื่อทีมอย่างน้อย 2 ตัวอักษร'); if (st.teams.some(y => y !== x && y.name.trim().toLowerCase() === nm.toLowerCase())) throw new Error('มีทีมชื่อนี้อยู่แล้ว');
           if (!x) { x = { id: 'd-tm' + (100 + (++st.wid)), members: [] }; st.teams.push(x) } if (!p.lead_id) throw new Error('ทีมต้องมีหัวหน้า 1 คน กรุณาเลือกหัวหน้าทีม'); x.name = nm; x.lead_id = p.lead_id; x.active = p.active !== false }
