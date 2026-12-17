@@ -616,7 +616,7 @@ function landing(){
  const back=!!S.me,on=k=>pubTab===k;
  $('#root').innerHTML=`<div class="pub">
  <header class="pbar"><a class="brand" href="#/track" data-go-track title="หน้าติดตามงานซ่อม">${logo()}<div>Sansai Maintenance System<small>งานซ่อมบำรุง โรงพยาบาลสันทราย</small></div></a><div class="sp"></div>
- <a class="btn" href="docs/user-manual-v1.2.pdf" target="_blank" rel="noopener" title="เปิดคู่มือการใช้งาน (PDF)" aria-label="คู่มือการใช้งาน">${ic('info')}<span class="hide-s">คู่มือ</span></a>
+ <a class="btn" href="docs/user-manual-v1.1.pdf" target="_blank" rel="noopener" title="เปิดคู่มือการใช้งาน (PDF)" aria-label="คู่มือการใช้งาน">${ic('info')}<span class="hide-s">คู่มือ</span></a>
  ${back?`<button class="btn p" id="bk">${ic('cl')}กลับระบบงานซ่อม</button>`:`<a class="btn hide-s" href="#/register">ขอสร้างบัญชี</a><a class="btn p" href="#/login">เข้าสู่ระบบ</a>`}</header>
  <main class="hero"><div class="bgs" aria-hidden="true"><i style="background-image:url(images/hospital-aerial.webp)"></i><i style="background-image:url(images/hospital-building.webp)"></i><i style="background-image:url(images/hospital-sign.webp)"></i></div>
  <section class="hs"><h1>ติดตามงานซ่อม<br>โรงพยาบาลสันทราย</h1>
@@ -670,7 +670,7 @@ function authView(reg){
  <button class="btn p" id="ab" style="width:100%;min-height:46px">${reg?'ส่งคำขอสร้างบัญชี':'เข้าสู่ระบบ'}</button>
  ${!reg&&CFG.lineLoginId?`<a class="btn" href="?line=1" style="width:100%;min-height:46px;margin-top:10px">เข้าสู่ระบบด้วย LINE (สำหรับช่าง)</a>`:''}
  <p class="sm" style="text-align:center;margin-top:16px">${reg?'<a href="#/login">มีบัญชีแล้ว เข้าสู่ระบบ</a>':'<a href="#/register">ยังไม่มีบัญชี ขอสร้างบัญชี</a>'} · <a href="#/track">กลับหน้าติดตามงาน</a></p>
- <p class="sm" style="text-align:center;margin-top:8px"><a href="docs/user-manual-v1.2.pdf" target="_blank" rel="noopener">คู่มือการใช้งาน (PDF)</a></p></form>${creditLine()}</div>`;
+ <p class="sm" style="text-align:center;margin-top:8px"><a href="docs/user-manual-v1.1.pdf" target="_blank" rel="noopener">คู่มือการใช้งาน (PDF)</a></p></form>${creditLine()}</div>`;
  $('#au').focus();
  $('#af').onsubmit=e=>{e.preventDefault();$('#ae').textContent='';act($('#ab'),async()=>{
   try{if(reg){await rpc('sm_api_register',{p_username:$('#au').value,p_password:$('#aw').value,p_name:$('#an').value,p_dept:$('#ad').value,p_phone:$('#ap').value});location.hash='#/login';toast('ส่งคำขอแล้ว รอผู้ดูแลระบบอนุมัติก่อนเข้าใช้งาน')}
@@ -702,7 +702,7 @@ function shell(){
  $('#addt').onclick=e=>pop(e.currentTarget,`<div class="cap">เปิดแท็บใหม่</div>`+navFor(S.me.role).map(n=>`<button data-n="${n}">${ic(NAV[n][1])}${NAV[n][0]}</button>`).join(''),{}).onclick=e=>{const b=e.target.closest('[data-n]');if(b){closePop();addTab(b.dataset.n)}};
  $('#bell').onclick=toggleNotif;
  $('#more').onclick=e=>{const p=pop(e.currentTarget,`${isStandalone()?'':`<button data-a="install">${ic('plus')}ติดตั้งแอปบนหน้าจอหลัก</button>`}<button data-a="manual">${ic('info')}คู่มือการใช้งาน</button><button data-a="me">${ic('user')}ข้อมูลส่วนตัว</button><button data-a="pw">${ic('key')}เปลี่ยนรหัสผ่าน</button><button data-a="about">${ic('info')}เกี่ยวกับระบบ</button>${S.me.role==='admin'&&!S.demo?`<button data-a="demo">${ic('flask')}โหมดจำลองข้อมูล</button>`:''}<button data-a="close" ${S.tabs.length<2?'disabled':''}>${ic('x')}ปิดแท็บทั้งหมด</button><hr><button data-a="out" style="color:var(--err)">${ic('out')}ออกจากระบบ</button>`,{right:true});
-  p.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;closePop();if(a==='me')profileDlg();if(a==='manual')window.open('docs/user-manual-v1.2.pdf','_blank','noopener');if(a==='install')installApp();if(a==='pw')pwDialog(false);if(a==='about')aboutDlg();if(a==='close'){S.tabs=[S.tabs.find(t=>t.id===S.active)||S.tabs[0]];S.active=S.tabs[0].id;paintTabs()}if(a==='demo')startDemo('admin').catch(x=>toast(x.message,1));if(a==='out')signOut()}};
+  p.onclick=e=>{const a=e.target.closest('[data-a]')?.dataset.a;if(!a)return;closePop();if(a==='me')profileDlg();if(a==='manual')window.open('docs/user-manual-v1.1.pdf','_blank','noopener');if(a==='install')installApp();if(a==='pw')pwDialog(false);if(a==='about')aboutDlg();if(a==='close'){S.tabs=[S.tabs.find(t=>t.id===S.active)||S.tabs[0]];S.active=S.tabs[0].id;paintTabs()}if(a==='demo')startDemo('admin').catch(x=>toast(x.message,1));if(a==='out')signOut()}};
  paintNav();paintTabs();paintView()}
 function navSheet(){const o=document.createElement('div');o.innerHTML=`<div class="scrim"></div><aside class="nsheet" role="dialog" aria-label="เมนูหลัก"><div class="sh"><a class="bl" href="#/track" data-go-track title="หน้าติดตามงานซ่อม">${brandHtml()}</a><button class="ib" aria-label="ปิด">${ic('x')}</button></div><nav class="nv">${navFor(S.me.role).map(navBtn).join('')}</nav><div class="uf"><div class="av">${avIn(S.me)}</div><div class="t"><b>${esc(S.me.display_name)}</b><span>${ROLE[S.me.role]}</span></div></div></aside>`;
  document.body.append(o);$('.ib',o).focus();o.onclick=e=>{const b=e.target.closest('[data-n]');if(b)setNav(b.dataset.n);if(b||e.target.closest('.scrim')||e.target.closest('.ib')||e.target.closest('[data-go-track]'))o.remove()};o.onkeydown=e=>{if(e.key==='Escape'){o.remove();$('#mbtn')?.focus()}}}
