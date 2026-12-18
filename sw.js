@@ -3,7 +3,7 @@
    - หน้าเว็บ: ลองโหลดจากเครือข่ายก่อน (ได้เวอร์ชันใหม่เสมอ) ถ้าออฟไลน์ใช้ฉบับที่แคชไว้
    - ไฟล์นิ่ง (ไอคอน โลโก้ รูป): ใช้แคชก่อน แล้วอัปเดตเบื้องหลัง
    เปลี่ยนเลข VERSION เมื่อต้องการให้เครื่องผู้ใช้ล้างแคชเก่า */
-const VERSION = 'sm-v8';
+const VERSION = 'sm-v9';
 const SHELL = ['./', 'index.html', 'demo.js', 'logo.png', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

@@ -412,10 +412,12 @@ input[type=radio]{width:18px;min-height:18px;height:18px;padding:0;accent-color:
 .tcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
 .tcard h3{margin:0;font-size:17px;line-height:1.3}
 .tmem{display:flex;flex-wrap:wrap;gap:6px}
-.tws{border-top:1px solid var(--line);padding-top:6px;display:grid;gap:2px}
-.tw{display:flex;gap:8px;align-items:center;padding:8px 6px;border-radius:8px;width:100%;background:none;border:0;cursor:pointer;min-height:44px;text-align:left;font:inherit;color:inherit}
+.tws{border-top:1px solid var(--line);padding-top:6px;display:grid;grid-template-columns:minmax(0,1fr);gap:2px;min-width:0}
+.tw{display:flex;flex-direction:column;gap:2px;align-items:stretch;min-width:0;padding:8px 6px;border-radius:8px;width:100%;background:none;border:0;cursor:pointer;min-height:44px;text-align:left;font:inherit;color:inherit}
 .tw:hover,.tw:active{background:rgba(16,24,40,.05)}
-.twt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.twh{display:flex;gap:8px;align-items:center;justify-content:space-between;min-width:0}.twh>.sm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.twh>.chip{flex:none}
+.tcard{overflow:hidden}.tcard>.row:first-child{flex-wrap:nowrap;align-items:flex-start}.tcard>.row:first-child .sp{display:none}.tcard>.row:first-child h3{flex:1 1 auto;min-width:0;overflow-wrap:anywhere}.tcard>.row:first-child>.btn,.tcard>.row:first-child>.chip{flex:none}
 .tmb{flex-wrap:wrap}
 @media(max-width:800px){.rrow{grid-template-columns:minmax(0,1fr)!important;gap:8px}.rrow>span:last-child{flex-wrap:wrap!important}}
 .tmm{margin:-4px 0 10px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -1176,7 +1178,7 @@ function vTeams(v){
   <div class="sm"><span class="mut">หัวหน้าทีม</span> <b>${esc(x.lead_name||'ยังไม่กำหนด')}</b></div>
   <div class="tmem">${x.members.map(m=>`<span class="chip" style="--c:${m.id===x.lead_id?'#0e7090':'#475467'}">${esc(m.display_name)}${m.id===x.lead_id?' · หัวหน้า':''}</span>`).join('')||'<span class="sm mut">ยังไม่มีสมาชิก</span>'}</div>
   <div class="row sm" style="gap:14px"><span><b>${x.open}</b> งานค้าง</span>${x.overdue?`<span style="color:var(--err)">เกินกำหนด <b>${x.overdue}</b></span>`:''}</div>
-  ${tk.length?`<div class="tws">${tk.slice(0,5).map(t=>`<button class="tw" data-ot="${t.id}"><span class="sm mut">${esc(t.no)}</span><span class="twt">${esc(t.title)}</span>${chip(t.status)}</button>`).join('')}${tk.length>5?`<div class="sm mut" style="padding:4px 6px">และอีก ${tk.length-5} รายการ</div>`:''}</div>`:'<div class="sm mut">ยังไม่มีงานค้างของทีมนี้</div>'}</article>`}).join('')}</div>`:`<div class="empty">${ic('team')}<p>${adm?'ยังไม่มีทีม กด “เพิ่มทีม” เพื่อสร้างทีมแรก':'ยังไม่มีทีมในระบบ'}</p></div>`}`;
+  ${tk.length?`<div class="tws">${tk.slice(0,5).map(t=>`<button class="tw" data-ot="${t.id}"><span class="twh"><span class="sm mut">${fidI(t)}</span>${chip(t.status)}</span><span class="twt">${esc(t.title)}</span></button>`).join('')}${tk.length>5?`<div class="sm mut" style="padding:4px 6px">และอีก ${tk.length-5} รายการ</div>`:''}</div>`:'<div class="sm mut">ยังไม่มีงานค้างของทีมนี้</div>'}</article>`}).join('')}</div>`:`<div class="empty">${ic('team')}<p>${adm?'ยังไม่มีทีม กด “เพิ่มทีม” เพื่อสร้างทีมแรก':'ยังไม่มีทีมในระบบ'}</p></div>`}`;
  if($('#tn'))$('#tn').onclick=()=>teamDlg(null);
  $$('[data-te]',v).forEach(b=>b.onclick=()=>teamDlg(ts.find(x=>x.id===b.dataset.te)));
  $$('[data-ot]',v).forEach(b=>b.onclick=()=>openT(b.dataset.ot))}
