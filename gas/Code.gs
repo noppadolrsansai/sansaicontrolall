@@ -27,6 +27,7 @@ var KIND_FOLDER = { before: 'ก่อนซ่อม', after: 'หลังซ�
 function doPost(e) {
   try {
     var req = JSON.parse((e && e.postData && e.postData.contents) || '{}');
+    if (req.action === 'photo') return out_(photo_(req));   // อ่านรูปจาก Drive ให้หน้าเว็บ (ใช้เมื่อรูปย่อจาก Drive แสดงตรงๆ ไม่ได้)
     if (req.action !== 'upload') return out_({ ok: false, error: 'bad action' });
     if (!KIND_FOLDER.hasOwnProperty(req.kind)) return out_({ ok: false, error: 'ประเภทรูปไม่ถูกต้อง' });
     if (!/^[0-9a-f-]{36}$/i.test(String(req.ticket || ''))) return out_({ ok: false, error: 'เลขใบงานไม่ถูกต้อง' });
@@ -54,6 +55,37 @@ function doPost(e) {
   } catch (err) {
     return out_({ ok: false, error: String(err && err.message || err) });
   }
+}
+
+/** ส่งไฟล์รูปกลับเป็น base64 หลังตรวจว่าผู้ใช้เห็นใบงานนั้น และไฟล์นี้เป็นรูปของใบงานนั้นจริง
+ *  ทำงานในนามเจ้าของโฟลเดอร์ จึงแสดงรูปได้แม้องค์กรปิดการแชร์ไฟล์ภายนอก */
+function photo_(req) {
+  if (!req.token) throw new Error('กรุณาเข้าสู่ระบบใหม่');
+  if (!/^[0-9a-f-]{36}$/i.test(String(req.ticket || ''))) throw new Error('เลขใบงานไม่ถูกต้อง');
+  if (!/^[\w-]{10,80}$/.test(String(req.id || ''))) throw new Error('รหัสไฟล์ไม่ถูกต้อง');
+  var r = UrlFetchApp.fetch(SUPABASE_URL + '/rest/v1/rpc/sm_api_ticket_detail', {
+    method: 'post', contentType: 'application/json', muteHttpExceptions: true,
+    headers: { apikey: SUPABASE_KEY },
+    payload: JSON.stringify({ p_token: req.token, p_id: req.ticket })
+  });
+  var j = null; try { j = JSON.parse(r.getContentText()); } catch (x) {}
+  if (r.getResponseCode() !== 200 || !j) throw new Error((j && j.message) || 'ตรวจสิทธิ์ไม่สำเร็จ');
+  var found = (j.photos || []).some(function (p) { return p.drive_id === req.id; });
+  if (!found) throw new Error('ไม่พบรูปนี้ในใบงาน');
+  var f = DriveApp.getFileById(req.id), b = f.getBlob();
+  if (b.getBytes().length > 6 * 1024 * 1024) { try { b = f.getThumbnail(); } catch (x) {} }
+  return { ok: true, mime: b.getContentType(), data: Utilities.base64Encode(b.getBytes()) };
+}
+
+/** กด Run 1 ครั้ง: ตั้งค่าไฟล์เก่าในโฟลเดอร์ทั้งหมดเป็น "ทุกคนที่มีลิงก์ดูได้" (ถ้าองค์กรอนุญาต) */
+function fixSharing() {
+  var n = 0, bad = 0;
+  (function walk(folder) {
+    var fs = folder.getFiles();
+    while (fs.hasNext()) { var f = fs.next(); try { f.setSharing(DriveApp.Access.ANYONE_WITH_LINK, DriveApp.Permission.VIEW); n++; } catch (x) { bad++; } }
+    var ds = folder.getFolders(); while (ds.hasNext()) walk(ds.next());
+  })(DriveApp.getFolderById(ROOT_FOLDER_ID));
+  Logger.log('ตั้งค่าแชร์สำเร็จ ' + n + ' ไฟล์ · ไม่สำเร็จ ' + bad + ' ไฟล์ (ถ้าไม่สำเร็จ แปลว่าองค์กรปิดการแชร์ภายนอก ระบบจะใช้ photo_ แสดงรูปแทน)');
 }
 
 function doGet() { return out_({ ok: true, service: 'sansai-maintenance-upload' }); }
